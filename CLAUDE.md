@@ -14,7 +14,8 @@ The framing memo is the starting point for any cost-layer work: `docs/superpower
 
 ### Where things stand
 
-- **Ledger:** whiteboard session `ecp-cost-layer-production-build`, tab "Progress" (https://bae.tailf67313.ts.net:9443/#ecp-cost-layer-production-build/Progress). Update it whenever a piece changes status or Ryan makes a call.
+- **Ledger:** whiteboard session `ecp-cost-layer-progress` (https://bae.tailf67313.ts.net:9443/#ecp-cost-layer-progress/Progress). It holds one page, "Progress", and nothing else. Update it only when the overall plan moves (a piece changes status, or Ryan makes a call); never add tabs to it.
+- **Whiteboard bin:** `ecp`. Every whiteboard session for this repo goes there. Design working pages are in session `ecp-cost-layer-production-build`.
 - **Work items:** `bd list`. One epic per piece, `ecp-1-foundations` to `ecp-6-performance-doorway`, worked in that order. The store is local to this checkout (`.beads/` is excluded from git because the repo is public).
 - **Handoffs:** `docs/superpowers/handoffs/`, newest first. Read the latest before starting.
 
