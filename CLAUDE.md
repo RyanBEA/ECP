@@ -46,7 +46,7 @@ The calculations are correct and reliable: there is a written methodology for ev
 - **Deep modules, strictly.** Each module has a small interface that hides its behaviour. Ryan must be able to follow every module's interface and what crosses each seam between modules, without reading front-end internals.
 - **The cost-system seam.** Prices will come from an external cost system over an API. The path from that call to what the builder sees must be easy to follow end to end.
 - **Tests first.** Write the failing test from the methodology, then the code.
-- **Vocabulary** goes in `CONTEXT.md` at the repo root and **decisions** go in `docs/adr/`, one file per decision. Neither exists yet; create them with the first design work. ADRs cover code in this repo only. Project-wide decisions are recorded in the consulting project folder and are cited from ADRs, not copied.
+- **Vocabulary** goes in `CONTEXT.md` at the repo root and **decisions** go in `docs/adr/`, one file per decision. Read `CONTEXT.md` before reading code, and `docs/adr/README.md` before writing an ADR. Add a term or an ADR when a design introduces one. ADRs cover code in this repo only. Project-wide decisions are recorded in the consulting project folder and are cited from ADRs, not copied.
 
 ### Public repository
 
