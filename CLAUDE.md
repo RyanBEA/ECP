@@ -10,7 +10,7 @@ This checkout exists to build the **cost layer**: three capabilities added to th
 
 ## Cost layer development
 
-The framing memo is the starting point for any cost-layer work. It is outside this repo, in the consulting project folder: `/srv/clients/BTZx/cost-DB-and-ECP/25_Working/ECP_Tool/framing/2026-11-10-production-build-of-cost-layer.md`. The rules below come from it (Ryan, 2026-11-10).
+The framing memo is the starting point for any cost-layer work: `docs/superpowers/framing/2026-11-10-production-build-of-cost-layer.md`. Everything under `docs/superpowers/` (framing, designs, plans) is git-ignored, so it exists only in this checkout and never reaches the public repo. The rules below come from the memo (Ryan, 2026-11-10).
 
 ### Branches and environments
 
