@@ -28,6 +28,6 @@ site; `main` is production. `main` receives no cost-layer code until the cost sy
 
 ## Consequences
 
-- Unpushed work on `dev` has no copy on the remote. It needs another backup.
+- Unpushed work on `dev` has no copy on the remote. On the development server it is covered by the nightly offsite backup of `/opt`, so up to a day of work is at risk.
 - Anything pushed to `staging` is public, so licensed price data can never be committed.
 - A builder who ignores costing sees the tool exactly as it is on `main`.
