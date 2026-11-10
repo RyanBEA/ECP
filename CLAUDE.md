@@ -12,6 +12,12 @@ This checkout exists to build the **cost layer**: three capabilities added to th
 
 The framing memo is the starting point for any cost-layer work: `docs/superpowers/framing/2026-11-10-production-build-of-cost-layer.md`. Everything under `docs/superpowers/` (framing, designs, plans) is git-ignored, so it exists only in this checkout and never reaches the public repo. The rules below come from the memo (Ryan, 2026-11-10).
 
+### Where things stand
+
+- **Ledger:** whiteboard session `ecp-cost-layer-production-build`, tab "Progress" (https://bae.tailf67313.ts.net:9443/#ecp-cost-layer-production-build/Progress). Update it whenever a piece changes status or Ryan makes a call.
+- **Work items:** `bd list`. One epic per piece, `ecp-1-foundations` to `ecp-6-performance-doorway`, worked in that order. The store is local to this checkout (`.beads/` is excluded from git because the repo is public).
+- **Handoffs:** `docs/superpowers/handoffs/`, newest first. Read the latest before starting.
+
 ### Branches and environments
 
 | Branch | Where it runs | Rule |
