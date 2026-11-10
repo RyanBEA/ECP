@@ -1,10 +1,95 @@
 # CLAUDE.md
 
-Project context for Claude Code (claude.ai/code) when working in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
 ECP Calculator is a React web app for calculating Energy Conservation Points (ECP) under NBC 2020. Builders and building officials use it to determine if a residential design meets Tier 2 (10 pts) or Tier 3 (20 pts) prescriptive energy performance thresholds for Climate Zone 6 (Nova Scotia).
+
+This checkout exists to build the **cost layer**: three capabilities added to the calculator (1 prescriptive cost calculation, 2 prescriptive cost optimization, 3 performance doorway). "Tier" means an NBC tier and nothing else; the three things the tool does are "capabilities", never "phases".
+
+## Cost layer development
+
+The framing memo is the starting point for any cost-layer work. It is outside this repo, in the consulting project folder: `/srv/clients/BTZx/cost-DB-and-ECP/25_Working/ECP_Tool/framing/2026-11-10-production-build-of-cost-layer.md`. The rules below come from it (Ryan, 2026-11-10).
+
+### Branches and environments
+
+| Branch | Where it runs | Rule |
+|---|---|---|
+| `dev` | this machine only | Never pushed. All cost-layer work happens here. |
+| `staging` | Railway test site | Pushed when there is something to test in a browser. |
+| `main` | Railway production, ecp.baselineenergy.ca | Auto-deploys on push. Gets no cost-layer code until the cost system's API exists. |
+
+A builder who ignores costing must see the tool exactly as it is on `main` today.
+
+### The prototype is a reference, not a base
+
+Working prototypes of all three capabilities exist on `origin/cost-ui-2` (Capabilities 1 and 2, the below-grade wall builder) and on the local-only branch `cost-ui-2-cap3` in the older checkout at `/srv/clients/BTZx/job-aids/20_Endorsed/D06_Job_Aid_v0.5_Alpha/ECPTool/ecp-calculator`. They were written quickly and are not understood well enough to ship.
+
+- Read them for what the tool should do and why: `git show origin/cost-ui-2:docs/cost-layer.md` and `git show origin/cost-ui-2:docs/optimize-tab.md` are the as-built notes.
+- Do not merge, cherry-pick or copy code from them. Production code is written fresh on `dev`.
+- Their tests state design intent. Re-derive tests from them where they agree with current direction; do not carry the files over.
+- Their comments cite ruling numbers (`R23`, `I2-3`) and spec sections that are not in this repo. Do not reproduce those citations; a reason belongs in an ADR or in the code itself.
+
+### What "production-ready" means here
+
+The calculations are correct and reliable: there is a written methodology for every figure the tool shows, Ryan has checked it, and tests show the code follows it. The user interface matters, but the engineering is what the tool's reputation rests on. Above-ground effective RSI on `main` has had that scrutiny; nothing in the prototypes has.
+
+### How the code is organized
+
+- **Deep modules, strictly.** Each module has a small interface that hides its behaviour. Ryan must be able to follow every module's interface and what crosses each seam between modules, without reading front-end internals.
+- **The cost-system seam.** Prices will come from an external cost system over an API. The path from that call to what the builder sees must be easy to follow end to end.
+- **Tests first.** Write the failing test from the methodology, then the code.
+- **Vocabulary** goes in `CONTEXT.md` at the repo root and **decisions** go in `docs/adr/`, one file per decision. Neither exists yet; create them with the first design work. ADRs cover code in this repo only. Project-wide decisions are recorded in the consulting project folder and are cited from ADRs, not copied.
+
+### Public repository
+
+This repo is public on GitHub. Licensed or confidential price data, and anything about contracts or commercial terms, must never be committed.
+
+## Development Commands
+
+```bash
+npm install                         # Install dependencies (once)
+npm run dev                         # Dev server at localhost:5173
+npm run build                       # Production build to dist/
+npm run start                       # Serve dist/ plus the print telemetry API (what Railway runs)
+npm test                            # Run all tests once (Vitest)
+npm run test:watch                  # Watch mode
+npx vitest run src/data/ecpData.test.js      # One test file
+npx vitest run -t "name of the test"         # Tests matching a name
+npm run generate                    # Rebuild JSON from YAML materials
+npm run generate:audit              # Generate + produce the audit Excel workbook
+npm run generate:validate           # Generate + validate against existing JSON
+```
+
+There is no lint script.
+
+On this server the dev server must bind to the tailnet address, never `0.0.0.0` or `localhost`. Pick a free port with `ss -tln` first:
+
+```bash
+npx vite --host 100.88.218.122 --port 5210 --strictPort    # then open http://bae:5210/
+```
+
+`vite.config.js` already allows the `bae` host.
+
+## Architecture
+
+- **All state in App.jsx** — no context providers, no state libraries
+- **YAML-driven data pipeline** — material properties in YAML, build script generates JSON, React app imports JSON
+- **Shared formulas** — `scripts/compute.js` holds the thermal RSI formulas and is used by both the build pipeline and the React app (through the `@scripts` alias in `vite.config.js`)
+- **CSS variables for theming** — dark mode inverts gray scale via custom properties
+- **Progressive disclosure** — wall builder shows only relevant fields per wall type
+- **Dual wall input modes** — direct RSI selection or assembly-based calculation
+- **Client-side Excel export** — ExcelJS dynamically imported, no server component
+- **Print telemetry** — `server/` (Express + Postgres) records an anonymous event on every "Save / Print" click. It records the tier, point totals, and category/wall selections (indices and enum-like fields) only. It does **not** record the Project / Address, Permit Number, or Applicant fields, IP addresses, or any other free-text/identifying input. See [docs/infrastructure.md](docs/infrastructure.md#print-telemetry).
+
+## Data Flow
+
+```
+data/materials/*.yaml → scripts/generate.js → src/data/generated/*.json → ecpData.js → React components
+```
+
+After editing any YAML file, run `npm run generate` to regenerate JSON, then `npm test` to validate.
 
 ## Key Files
 
@@ -25,35 +110,6 @@ ECP Calculator is a React web app for calculating Energy Conservation Points (EC
 | `scripts/compute.js` | Thermal RSI formulas (shared between pipeline and React app) |
 | `data/materials/*.yaml` | Source of truth for all material properties |
 | `src/data/generated/*.json` | Pre-computed lookups (committed, regenerated by pipeline) |
-
-## Development Commands
-
-```bash
-npm install              # Install dependencies (once)
-npm run dev              # Dev server at localhost:5173
-npm run build            # Production build to dist/
-npm test                 # Run all tests (Vitest, 398 tests)
-npm run generate         # Rebuild JSON from YAML materials
-npm run generate:audit   # Generate + compare against previous JSON
-```
-
-## Architecture
-
-- **All state in App.jsx** — no context providers, no state libraries
-- **YAML-driven data pipeline** — material properties in YAML, build script generates JSON, React app imports JSON
-- **CSS variables for theming** — dark mode inverts gray scale via custom properties
-- **Progressive disclosure** — wall builder shows only relevant fields per wall type
-- **Dual wall input modes** — direct RSI selection or assembly-based calculation
-- **Client-side Excel export** — ExcelJS dynamically imported, no server component
-- **Print telemetry** — `server/` (Express + Postgres) records an anonymous event on every "Save / Print" click. It records the tier, point totals, and category/wall selections (indices and enum-like fields) only. It does **not** record the Project / Address, Permit Number, or Applicant fields, IP addresses, or any other free-text/identifying input. See [docs/infrastructure.md](docs/infrastructure.md#print-telemetry).
-
-## Data Flow
-
-```
-data/materials/*.yaml → scripts/generate.js → src/data/generated/*.json → ecpData.js → React components
-```
-
-After editing any YAML file, run `npm run generate` to regenerate JSON, then `npm test` to validate.
 
 ## Wall Types
 
@@ -90,13 +146,16 @@ Eight scoring categories, each with point thresholds from NBC 2020 Tables 9.36.8
 
 ## Versioning
 
-**Before every push to remote, always:**
+**Before every push to `staging` or `main`, always:**
 
 1. Bump the patch version in `package.json` (e.g. `1.0.1` → `1.0.2`)
-2. Update the footer string in `src/App.jsx` to match — both the version number and today's date:
+2. Update the constants at the top of `src/App.jsx` to match — both the version number and today's date:
    ```jsx
-   <span className="footer-version">v1.0.2 — Updated YYYY-MM-DD</span>
+   const APP_VERSION = '1.0.2'
+   const APP_UPDATED = 'YYYY-MM-DD'
    ```
+   `APP_VERSION` is also what the print telemetry records as `app_version`.
+3. On a minor or major bump, update the "Generated by ECP Calculator vX.Y" footer in `src/components/PrintSummary.jsx` too.
 
 Use semantic versioning: patch (`x.x.N`) for bug fixes and minor updates, minor (`x.N.0`) for significant new features.
 
