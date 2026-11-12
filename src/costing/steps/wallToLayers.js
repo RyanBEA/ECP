@@ -100,7 +100,7 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
     if (assemblyType !== 'single') return NOT_FINISHED
     const entry = spacingData.materials[w.cavityMaterial]?.[w.cavityType]
     if (!entry) return NOT_FINISHED
-    if (w.contInsType) {
+    if (w.contInsType && !hasServiceWall) {
       if (w.contInsThickness === undefined || w.contInsThickness === null) return NOT_FINISHED
       if (w.contInsThickness !== 'None') {
         if (!contInsKnown(w.contInsType, w.contInsThickness)) return NOT_FINISHED
@@ -123,12 +123,12 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
     const svcSpacing = noInch(w.serviceSpacing)
     const svcEntry = wood.spacings[svcSpacing]?.materials[w.serviceCavityMaterial]?.[w.serviceCavityType]
     const material = w.interiorLayerMaterial
-    if (!svcEntry || !material) return NOT_FINISHED
+    if (!svcEntry) return NOT_FINISHED
     const isPanel = boundaryOptions.sheathing.options.some((o) => o.id === material)
-    if (!isPanel && !contInsKnown(material, w.interiorLayerThickness)) return NOT_FINISHED
+    if (material && !isPanel && !contInsKnown(material, w.interiorLayerThickness)) return NOT_FINISHED
     continuous = null
     service = [
-      isPanel
+      !material ? null : isPanel
         ? layer('interiorLayer', 'interior_layer', material, pickBy, optionLabel('sheathing', material))
         : layer('interiorLayer', 'interior_layer', `${material}|${w.interiorLayerThickness}`, pickBy,
           `${material} ${w.interiorLayerThickness}`),
@@ -137,8 +137,9 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
       layer('serviceCavityInsulation', 'cavity_insulation', `wood|${w.serviceCavityMaterial}|${w.serviceCavityType}`,
         pickBy, `${w.serviceCavityMaterial} ${w.serviceCavityType}`),
     ]
+    service = service.filter(Boolean)
     const svcRow = builtIn.taxonomyLookup.cavity_insulation[`wood|${w.serviceCavityMaterial}|${w.serviceCavityType}`]
-    if (svcRow?.per_inch) service[2].depthIn = wood.studs[svcEntry.stud].depth_mm / MM_PER_IN
+    if (svcRow?.per_inch) service[service.length - 1].depthIn = wood.studs[svcEntry.stud].depth_mm / MM_PER_IN
   }
   if (assemblyType === 'doubleStud') continuous = null
 

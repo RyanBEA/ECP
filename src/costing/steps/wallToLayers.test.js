@@ -81,6 +81,42 @@ describe('wallToLayers', () => {
     expect(r.layers.find((l) => l.slot === 'interiorLayer').lookup).toEqual({ section: 'interior_layer', key: 'XPS|1"' })
   })
 
+  const svcBase = {
+    wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
+    cavityType: '2x6 R20', hasServiceWall: true, serviceSpacing: '16"', serviceCavityMaterial: 'Fiberglass Batt',
+    serviceCavityType: '2x4 R12', interiorLayerMaterial: 'osb_11',
+  }
+
+  it('on a service wall, continuous insulation fields are never read or validated', () => {
+    for (const extra of [{ contInsType: 'XPS' }, { contInsType: 'XPS', contInsThickness: '9"' }]) {
+      const r = wallToLayers({ ...svcBase, ...extra }, builtIn)
+      expect(r.status).toBe('ok')
+      expect(slots(r)).not.toContain('continuousInsulation')
+      expect(slots(r)).not.toContain('strapping')
+    }
+  })
+
+  it('on a double stud, continuous insulation fields are never validated', () => {
+    expect(wallToLayers(ds('2x10', { contInsType: 'XPS' }), builtIn).status).toBe('ok')
+  })
+
+  it('a service wall with no interior layer material is finished and has no interiorLayer', () => {
+    for (const interiorLayerMaterial of [undefined, null, '']) {
+      const r = wallToLayers({ ...svcBase, interiorLayerMaterial }, builtIn)
+      expect(r.status).toBe('ok')
+      expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation', 'vapourBarrier',
+        'serviceFraming', 'serviceCavityInsulation', 'interiorFinish'])
+    }
+  })
+
+  it('a rigid interior layer with a missing or unknown thickness, or an unknown material, is not finished', () => {
+    expect(wallToLayers({ ...svcBase, interiorLayerMaterial: 'XPS' }, builtIn).reason).toBe('wall not finished')
+    expect(wallToLayers({ ...svcBase, interiorLayerMaterial: 'XPS', interiorLayerThickness: '9"' }, builtIn).reason)
+      .toBe('wall not finished')
+    expect(wallToLayers({ ...svcBase, interiorLayerMaterial: 'cork', interiorLayerThickness: '1"' }, builtIn).reason)
+      .toBe('wall not finished')
+  })
+
   it('steel with 2 in XPS has strapping and poly', () => {
     const wall = {
       wallType: 'steel', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
