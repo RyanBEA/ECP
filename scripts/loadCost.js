@@ -1,6 +1,8 @@
 // Loads the cost layer's built-in values from data/cost/*.yaml and checks each file against a
 // plain schema. Any unknown key, missing required key or wrong type throws an Error naming the
 // file and the key. Files absent from `dir` are skipped (later tasks add their own).
+// The taxonomy lookup is also checked against the taxonomy snapshot kept beside it: every
+// target_id it names must be in the snapshot.
 import { existsSync, readFileSync } from 'fs'
 import { load } from 'js-yaml'
 import { dirname, join } from 'path'
@@ -8,6 +10,12 @@ import { fileURLToPath } from 'url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 export const defaultCostDir = join(__dirname, '..', 'data', 'cost')
+// The taxonomy snapshot, relative to the cost directory.
+export const SNAPSHOT_FILE = join('reference', 'taxonomy-snapshot-2026-10-15.csv')
+const SNAPSHOT_COLUMNS = [
+  'record_type', 'component_id', 'layer_id', 'layer_option_count', 'slug',
+  'target_id', 'label', 'pricing_model', 'display',
+]
 
 const WALL_TYPES = ['wood', 'steel', 'icf']
 
@@ -91,10 +99,98 @@ function validateLayerRules(file, data) {
   }
 }
 
+// Splits CSV text into rows of fields: double-quoted fields may hold commas, line breaks and
+// doubled quotes; rows end in LF or CRLF.
+function parseCsv(text) {
+  const rows = []
+  let row = []
+  let field = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++ }
+      else if (ch === '"') quoted = false
+      else field += ch
+    } else if (ch === '"') quoted = true
+    else if (ch === ',') { row.push(field); field = '' }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++
+      row.push(field); rows.push(row); row = []; field = ''
+    } else field += ch
+  }
+  if (field !== '' || row.length > 0) { row.push(field); rows.push(row) }
+  return rows
+}
+
+// Reads the taxonomy snapshot CSV at `path` into one object per option row, keyed by column.
+export function readTaxonomySnapshot(path) {
+  const [header, ...rows] = parseCsv(readFileSync(path, 'utf8'))
+  if (header.join(',') !== SNAPSHOT_COLUMNS.join(',')) {
+    throw new Error(`${path}: expected the columns ${SNAPSHOT_COLUMNS.join(',')}`)
+  }
+  return rows.map((fields, i) => {
+    if (fields.length !== header.length) {
+      throw new Error(`${path}: row ${i + 2} has ${fields.length} fields, expected ${header.length}`)
+    }
+    return Object.fromEntries(header.map((column, j) => [column, fields[j]]))
+  })
+}
+
+function readTaxonomyIds(file, dir) {
+  const path = join(dir, SNAPSHOT_FILE)
+  if (!existsSync(path)) throw new Error(`${file}: taxonomy snapshot ${SNAPSHOT_FILE} not found in ${dir}`)
+  return readTaxonomySnapshot(path).map((row) => row.target_id).sort()
+}
+
+// One section per kind of wall-builder option; each maps the option's key to a row.
+const LOOKUP_SECTIONS = [
+  'framing', 'service_framing', 'cavity_insulation', 'fill', 'continuous_insulation',
+  'interior_layer', 'sheathing', 'cladding', 'icf_form', 'interior_finish', 'rule_layers',
+]
+const LOOKUP_ROW_KEYS = ['target_id', 'match', 'stands_in_for', 'per_inch']
+
+function validateTaxonomyLookup(file, data, dir) {
+  if (!isObject(data)) throw new Error(`${file}: must be a mapping of section to rows`)
+  const ids = new Set(readTaxonomyIds(file, dir))
+  for (const [section, rows] of Object.entries(data)) {
+    if (!LOOKUP_SECTIONS.includes(section)) {
+      throw new Error(`${file}: unknown section "${section}" (allowed: ${LOOKUP_SECTIONS.join(', ')})`)
+    }
+    if (!isObject(rows)) throw new Error(`${file}: ${section} must be a mapping of option to row`)
+    for (const [key, row] of Object.entries(rows)) {
+      const where = `${section}.${key}`
+      if (!isObject(row)) throw new Error(`${file}: "${where}" must be a mapping`)
+      for (const k of Object.keys(row)) {
+        if (!LOOKUP_ROW_KEYS.includes(k)) throw new Error(`${file}: unknown key "${where}.${k}"`)
+      }
+      if (!isString(row.target_id)) throw new Error(`${file}: key "${where}.target_id" must be a string`)
+      if (!ids.has(row.target_id)) {
+        throw new Error(`${file}: "${where}" names ${row.target_id}, which is not in the taxonomy snapshot`)
+      }
+      if (row.match === 'nearest') {
+        if (!isString(row.stands_in_for)) {
+          throw new Error(`${file}: "${where}" is a nearest match and needs a stands_in_for`)
+        }
+      } else if (row.match === 'exact') {
+        if ('stands_in_for' in row) {
+          throw new Error(`${file}: "${where}" is an exact match and must not have a stands_in_for`)
+        }
+      } else {
+        throw new Error(`${file}: key "${where}.match" must be exact or nearest`)
+      }
+      if ('per_inch' in row && row.per_inch !== true) {
+        throw new Error(`${file}: key "${where}.per_inch" must be true when present`)
+      }
+    }
+  }
+}
+
 const FILES = [
   { prop: 'settings', file: 'settings.yaml', validate: validateSettings, required: true },
   { prop: 'houseDefaults', file: 'house-defaults.yaml', validate: validateHouseDefaults, required: true },
   { prop: 'layerRules', file: 'layer-rules.yaml', validate: validateLayerRules, required: true },
+  { prop: 'taxonomyLookup', file: 'taxonomy-lookup.yaml', validate: validateTaxonomyLookup, required: true },
 ]
 
 export function loadCost(dir = defaultCostDir) {
@@ -107,8 +203,9 @@ export function loadCost(dir = defaultCostDir) {
       continue
     }
     const data = load(readFileSync(path, 'utf8'))
-    validate(file, data)
+    validate(file, data, dir)
     out[prop] = data
   }
+  if (out.taxonomyLookup) out.taxonomyIds = readTaxonomyIds('taxonomy-lookup.yaml', dir)
   return out
 }

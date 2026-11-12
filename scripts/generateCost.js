@@ -1,4 +1,5 @@
-// Writes one JSON file per cost-layer YAML file into src/data/generated/cost/.
+// Writes one JSON file per cost-layer YAML file into src/data/generated/cost/, plus
+// taxonomy-ids.json: the sorted target_ids of the taxonomy snapshot.
 import { mkdirSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
@@ -11,6 +12,8 @@ const OUTPUT_NAMES = {
   settings: 'settings.json',
   houseDefaults: 'house-defaults.json',
   layerRules: 'layer-rules.json',
+  taxonomyLookup: 'taxonomy-lookup.json',
+  taxonomyIds: 'taxonomy-ids.json',
 }
 
 export function generateCost() {

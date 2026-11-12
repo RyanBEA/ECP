@@ -1,0 +1,663 @@
+# Taxonomy lookup: for each option the wall builder offers, the item the tool asks the cost system
+# to price, named by its taxonomy ID.
+# Built-in values (ADR 0004). Every target_id is checked against the taxonomy snapshot of 2026-10-15
+# (reference/taxonomy-snapshot-2026-10-15.csv), Volta's draft taxonomy; it is not final, so IDs may
+# change.
+# Each row: target_id; match: exact (the snapshot has this option) or nearest (it does not, and this
+# is the closest ID that exists); stands_in_for on every nearest row, saying what the option is and
+# why this ID is the closest; per_inch: true where the ID is a fill priced per inch of depth (the
+# depth comes from the stud or plate).
+# Exact rows sit on one line; nearest rows are written out over several. The nearest rows are BEA's
+# judgements and are placeholders until checked; `npm run cost:nearest` lists them.
+# Keys are the wall builder's own values: spacings in inches without the inch mark, thicknesses as
+# the wall builder labels them.
+
+# framing: '<wall type>|<stud>|<spacing>' -> the wall's framing. Wood, then steel; by stud size,
+# then spacing.
+# Wood: the snapshot names a wood stud and spacing only for 2x3 and 2x4 at 24 in and 2x6 at 16 and
+# 24 in (plus a rough-cut 2x4 with no spacing). A missing spacing takes the same stud at the nearest
+# spacing the snapshot has (19 in goes to 16 in, the nearer). Studs deeper than 2x6 take the 2x6 at
+# the same or nearest spacing. The spacing-only IDs (wall.framing.16oc, 19oc, 24oc) are not used:
+# they name no stud.
+# Steel: the snapshot's steel framing IDs name a size but no spacing, so every steel row is a
+# nearest match and the three spacings cost the same. The 3-5/8 in stud is asked for as steel 2x4,
+# the size the wall builder treats it as. The other candidate is wall.framing.steel_1_2x3_6in, which
+# reads as a 1-1/4 x 3-5/8 in stud but is unlabelled in the snapshot.
+framing:
+  # wood
+  'wood|2x4|16':
+    target_id: wall.framing.stud_2x4_24oc
+    match: nearest
+    stands_in_for: >-
+      2x4 studs at 16 in. The snapshot has 2x4 studs only at 24 in; the same stud at a wider
+      spacing is closer in cost than a 2x6 at 16 in, but it leaves out a third of the studs.
+  'wood|2x4|19':
+    target_id: wall.framing.stud_2x4_24oc
+    match: nearest
+    stands_in_for: >-
+      2x4 studs at 19 in. The snapshot has 2x4 studs only at 24 in, the nearest spacing it offers
+      for this stud; it leaves out a few studs.
+  'wood|2x4|24': { target_id: wall.framing.stud_2x4_24oc, match: exact }
+  'wood|2x6|16': { target_id: wall.framing.stud_2x6_16oc, match: exact }
+  'wood|2x6|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x6 studs at 19 in. The snapshot has 2x6 studs at 16 and 24 in; 16 in is the nearer spacing,
+      and it counts a few studs too many rather than too few.
+  'wood|2x6|24': { target_id: wall.framing.stud_2x6_24oc, match: exact }
+  'wood|2x8|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x8 studs at 16 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  'wood|2x8|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x8 studs at 19 in. The snapshot has no wood stud deeper than 2x6 and no 19 in spacing; the
+      2x6 at 16 in, the nearer spacing, is the closest, and understates the deeper lumber.
+  'wood|2x8|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      2x8 studs at 24 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  'wood|2x10|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x10 studs at 16 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  'wood|2x10|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x10 studs at 19 in. The snapshot has no wood stud deeper than 2x6 and no 19 in spacing; the
+      2x6 at 16 in, the nearer spacing, is the closest, and understates the deeper lumber.
+  'wood|2x10|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      2x10 studs at 24 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  'wood|2x12|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x12 studs at 16 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  'wood|2x12|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      2x12 studs at 19 in. The snapshot has no wood stud deeper than 2x6 and no 19 in spacing; the
+      2x6 at 16 in, the nearer spacing, is the closest, and understates the deeper lumber.
+  'wood|2x12|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      2x12 studs at 24 in. The snapshot has no wood stud deeper than 2x6; the 2x6 at the same
+      spacing is the closest, and understates the deeper lumber.
+  # steel
+  'steel|2x3-5/8|16':
+    target_id: wall.framing.steel_2x4in
+    match: nearest
+    stands_in_for: >-
+      3-5/8 in steel studs at 16 in. The snapshot's steel framing has no spacing, and steel 2x4 is
+      the size this stud stands for (the wall builder lists its batts as 2x4), so all three
+      spacings ask for this one item.
+  'steel|2x3-5/8|19':
+    target_id: wall.framing.steel_2x4in
+    match: nearest
+    stands_in_for: >-
+      3-5/8 in steel studs at 19 in. The snapshot's steel framing has no spacing, and steel 2x4 is
+      the size this stud stands for (the wall builder lists its batts as 2x4), so all three
+      spacings ask for this one item.
+  'steel|2x3-5/8|24':
+    target_id: wall.framing.steel_2x4in
+    match: nearest
+    stands_in_for: >-
+      3-5/8 in steel studs at 24 in. The snapshot's steel framing has no spacing, and steel 2x4 is
+      the size this stud stands for (the wall builder lists its batts as 2x4), so all three
+      spacings ask for this one item.
+  'steel|2x6|16':
+    target_id: wall.framing.steel_2x6in
+    match: nearest
+    stands_in_for: >-
+      Steel 2x6 studs at 16 in. The snapshot's steel 2x6 framing has no spacing, so all three
+      spacings ask for this one item and cost the same.
+  'steel|2x6|19':
+    target_id: wall.framing.steel_2x6in
+    match: nearest
+    stands_in_for: >-
+      Steel 2x6 studs at 19 in. The snapshot's steel 2x6 framing has no spacing, so all three
+      spacings ask for this one item and cost the same.
+  'steel|2x6|24':
+    target_id: wall.framing.steel_2x6in
+    match: nearest
+    stands_in_for: >-
+      Steel 2x6 studs at 24 in. The snapshot's steel 2x6 framing has no spacing, so all three
+      spacings ask for this one item and cost the same.
+
+# service_framing: '<stud>|<spacing>' -> the framing of an interior service wall. By stud size, then
+# spacing.
+# The snapshot's only service-wall ID is 2x4 at 24 in. Other 2x4 spacings use it. Deeper studs use
+# the same ID as the framing row for that stud and spacing above: wall framing priced as a bearing
+# wall, for a wall that bears nothing.
+service_framing:
+  '2x4|16':
+    target_id: wall.framing.stud_2x4_24oc_service
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x4 studs at 16 in. The snapshot's only service-wall framing is 2x4 at 24 in;
+      same stud and purpose, but it leaves out a third of the studs.
+  '2x4|19':
+    target_id: wall.framing.stud_2x4_24oc_service
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x4 studs at 19 in. The snapshot's only service-wall framing is 2x4 at 24 in;
+      same stud and purpose at the nearest spacing it has, leaving out a few studs.
+  '2x4|24': { target_id: wall.framing.stud_2x4_24oc_service, match: exact }
+  '2x6|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x6 studs at 16 in. The snapshot has no 2x6 service-wall framing; the 2x6 wall
+      framing at 16 in is the same lumber and spacing, though priced as a bearing wall.
+  '2x6|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x6 studs at 19 in. The snapshot has no 2x6 service-wall framing; the 2x6 wall
+      framing at 16 in, the nearer spacing, is the closest, though priced as a bearing wall.
+  '2x6|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x6 studs at 24 in. The snapshot has no 2x6 service-wall framing; the 2x6 wall
+      framing at 24 in is the same lumber and spacing, though priced as a bearing wall.
+  '2x8|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x8 studs at 16 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in is the closest.
+  '2x8|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x8 studs at 19 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in, the nearer spacing, is the
+      closest.
+  '2x8|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x8 studs at 24 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 24 in is the closest.
+  '2x10|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x10 studs at 16 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in is the closest.
+  '2x10|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x10 studs at 19 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in, the nearer spacing, is the
+      closest.
+  '2x10|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x10 studs at 24 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 24 in is the closest.
+  '2x12|16':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x12 studs at 16 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in is the closest.
+  '2x12|19':
+    target_id: wall.framing.stud_2x6_16oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x12 studs at 19 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 16 in, the nearer spacing, is the
+      closest.
+  '2x12|24':
+    target_id: wall.framing.stud_2x6_24oc
+    match: nearest
+    stands_in_for: >-
+      Service-wall 2x12 studs at 24 in. The snapshot has no service-wall framing deeper than 2x4
+      and no wood stud deeper than 2x6; the 2x6 wall framing at 24 in is the closest.
+
+# cavity_insulation: '<wall type>|<cavity material>|<cavity type>' -> the insulation in the stud
+# cavity. Wood, then steel; batts by stud size and R-value, then blown fills by stud size.
+# Batts: the snapshot's batt IDs name an R-value and stud size but no material. They are read as
+# fibreglass batts, the common product, so fibreglass rows are exact and mineral wool batt rows are
+# nearest matches. Steel-stud batts use the same IDs: the wall builder lists them under the same 2x4
+# and 2x6 names.
+# Blown fills carry per_inch: true. Loose-fill cellulose (R-3.6/in in the wall builder) is the
+# snapshot's blown cellulose at R-3.6/in. Dense-pack cellulose has a per-inch ID only under
+# continuous insulation, as a double-stud gap fill, used here as a nearest match. The alternative is
+# wall.cavity_insulation.blown_cellulose_r3_4_per_in: its R-3.4/in matches the wall builder's dense-
+# pack value (R-3.46/in), but nothing in the snapshot says it is dense-pack. The fixed-R dense-pack
+# IDs (r12, r19, r22_dense_pack_cellulose) are not used because they are not priced per inch. Loose-
+# fill fibreglass has no ID; blown mineral fibre stands in.
+cavity_insulation:
+  # wood: fibreglass batt
+  'wood|Fiberglass Batt|2x4 R12': { target_id: wall.cavity_insulation.r12_batt_2x4, match: exact }
+  'wood|Fiberglass Batt|2x4 R14': { target_id: wall.cavity_insulation.r14_batt_2x4, match: exact }
+  'wood|Fiberglass Batt|2x6 R20': { target_id: wall.cavity_insulation.r20_batt_2x6, match: exact }
+  'wood|Fiberglass Batt|2x6 R22': { target_id: wall.cavity_insulation.r22_batt_2x6, match: exact }
+  'wood|Fiberglass Batt|2x6 R24': { target_id: wall.cavity_insulation.r24_batt_2x6, match: exact }
+  'wood|Fiberglass Batt|2x8 R28': { target_id: wall.cavity_insulation.r28_batt_2x8, match: exact }
+  'wood|Fiberglass Batt|2x10 R31': { target_id: wall.cavity_insulation.r31_batt_2x10, match: exact }
+  'wood|Fiberglass Batt|2x12 R40': { target_id: wall.cavity_insulation.r40_batt_2x12, match: exact }
+  # wood: mineral wool batt
+  'wood|Mineral Wool Batt|2x4 R14':
+    target_id: wall.cavity_insulation.r14_batt_2x4
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R14 in a 2x4 cavity. The snapshot's batts name no material and are read
+      as fibreglass; this is the same R-value and cavity, but mineral wool usually costs more.
+  'wood|Mineral Wool Batt|2x6 R22':
+    target_id: wall.cavity_insulation.r22_batt_2x6
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R22 in a 2x6 cavity. The snapshot's batts name no material and are read
+      as fibreglass; this is the same R-value and cavity, but mineral wool usually costs more.
+  'wood|Mineral Wool Batt|2x6 R24':
+    target_id: wall.cavity_insulation.r24_batt_2x6
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R24 in a 2x6 cavity. The snapshot's batts name no material and are read
+      as fibreglass; this is the same R-value and cavity, but mineral wool usually costs more.
+  'wood|Mineral Wool Batt|2x8 R28':
+    target_id: wall.cavity_insulation.r28_batt_2x8
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R28 in a 2x8 cavity. The snapshot's batts name no material and are read
+      as fibreglass; this is the same R-value and cavity, but mineral wool usually costs more.
+  # wood: blown fills, priced per inch of stud depth
+  'wood|Loose Fill Cellulose|2x4': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'wood|Loose Fill Cellulose|2x6': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'wood|Loose Fill Cellulose|2x8': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'wood|Loose Fill Cellulose|2x10': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'wood|Loose Fill Cellulose|2x12': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'wood|Dense Pack Cellulose|2x4':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 2x4 cavity. The snapshot's only dense-pack per-inch ID is
+      filed under continuous insulation as a double-stud gap fill; the material and installation
+      are the same in a stud cavity.
+  'wood|Dense Pack Cellulose|2x6':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 2x6 cavity. The snapshot's only dense-pack per-inch ID is
+      filed under continuous insulation as a double-stud gap fill; the material and installation
+      are the same in a stud cavity.
+  'wood|Dense Pack Cellulose|2x8':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 2x8 cavity. The snapshot's only dense-pack per-inch ID is
+      filed under continuous insulation as a double-stud gap fill; the material and installation
+      are the same in a stud cavity.
+  'wood|Dense Pack Cellulose|2x10':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 2x10 cavity. The snapshot's only dense-pack per-inch ID is
+      filed under continuous insulation as a double-stud gap fill; the material and installation
+      are the same in a stud cavity.
+  'wood|Dense Pack Cellulose|2x12':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 2x12 cavity. The snapshot's only dense-pack per-inch ID is
+      filed under continuous insulation as a double-stud gap fill; the material and installation
+      are the same in a stud cavity.
+  'wood|Loose Fill Fiberglass|2x4':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 2x4 cavity. The snapshot
+      has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch fill of the
+      same family.
+  'wood|Loose Fill Fiberglass|2x6':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 2x6 cavity. The snapshot
+      has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch fill of the
+      same family.
+  'wood|Loose Fill Fiberglass|2x8':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 2x8 cavity. The snapshot
+      has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch fill of the
+      same family.
+  'wood|Loose Fill Fiberglass|2x10':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 2x10 cavity. The snapshot
+      has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch fill of the
+      same family.
+  'wood|Loose Fill Fiberglass|2x12':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 2x12 cavity. The snapshot
+      has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch fill of the
+      same family.
+  # steel: fibreglass batt
+  'steel|Fiberglass Batt|2x4 R12': { target_id: wall.cavity_insulation.r12_batt_2x4, match: exact }
+  'steel|Fiberglass Batt|2x4 R14': { target_id: wall.cavity_insulation.r14_batt_2x4, match: exact }
+  'steel|Fiberglass Batt|2x6 R20': { target_id: wall.cavity_insulation.r20_batt_2x6, match: exact }
+  'steel|Fiberglass Batt|2x6 R22': { target_id: wall.cavity_insulation.r22_batt_2x6, match: exact }
+  'steel|Fiberglass Batt|2x6 R24': { target_id: wall.cavity_insulation.r24_batt_2x6, match: exact }
+  # steel: mineral wool batt
+  'steel|Mineral Wool Batt|2x4 R14':
+    target_id: wall.cavity_insulation.r14_batt_2x4
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R14 in a 3-5/8 in steel-stud cavity. The snapshot's batts name no
+      material and are read as fibreglass; this is the same R-value and cavity, but mineral wool
+      usually costs more.
+  'steel|Mineral Wool Batt|2x6 R22':
+    target_id: wall.cavity_insulation.r22_batt_2x6
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R22 in a steel 2x6 cavity. The snapshot's batts name no material and are
+      read as fibreglass; this is the same R-value and cavity, but mineral wool usually costs
+      more.
+  'steel|Mineral Wool Batt|2x6 R24':
+    target_id: wall.cavity_insulation.r24_batt_2x6
+    match: nearest
+    stands_in_for: >-
+      Mineral wool batt, R24 in a steel 2x6 cavity. The snapshot's batts name no material and are
+      read as fibreglass; this is the same R-value and cavity, but mineral wool usually costs
+      more.
+  # steel: blown fills, priced per inch of stud depth
+  'steel|Loose Fill Cellulose|2x3-5/8': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'steel|Loose Fill Cellulose|2x6': { target_id: wall.cavity_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'steel|Dense Pack Cellulose|2x3-5/8':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a 3-5/8 in steel-stud cavity. The snapshot's only dense-pack
+      per-inch ID is filed under continuous insulation as a double-stud gap fill; the material and
+      installation are the same in a stud cavity.
+  'steel|Dense Pack Cellulose|2x6':
+    target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Dense-pack cellulose blown into a steel 2x6 cavity. The snapshot's only dense-pack per-inch
+      ID is filed under continuous insulation as a double-stud gap fill; the material and
+      installation are the same in a stud cavity.
+  'steel|Loose Fill Fiberglass|2x3-5/8':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a 3-5/8 in steel-stud
+      cavity. The snapshot has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest
+      per-inch fill of the same family.
+  'steel|Loose Fill Fiberglass|2x6':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) blown into a steel 2x6 cavity. The
+      snapshot has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch
+      fill of the same family.
+
+# fill: '<double-stud fill material>' -> the blown fill of a double-stud wall, used for both stud
+# cavities and the gap between the rows, each at its own depth (per_inch: true).
+# The two cellulose fills are the snapshot's double-stud gap fills, named for this wall. The R per
+# inch in an ID is the snapshot's rating; the RSI calculation uses the wall builder's own values.
+fill:
+  'Loose Fill Cellulose': { target_id: wall.continuous_insulation.blown_cellulose_r3_6_per_in, match: exact, per_inch: true }
+  'Dense Pack Cellulose': { target_id: wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in, match: exact, per_inch: true }
+  'Loose Fill Fiberglass':
+    target_id: wall.cavity_insulation.mineral_fibre_r2_7_per_in
+    match: nearest
+    per_inch: true
+    stands_in_for: >-
+      Loose-fill fibreglass (R-4.2/in in the wall builder) filling a double-stud wall. The
+      snapshot has no blown fibreglass; blown mineral fibre at R-2.7/in is the closest per-inch
+      fill of the same family.
+
+# continuous_insulation: '<type>|<thickness>' -> exterior rigid insulation board. By type, then
+# thickness. Rows carry an anchor (&name) so interior_layer below can reuse them.
+# A thickness the snapshot lacks takes the same material at the nearest thickness it has, rounding
+# up when the option falls between two so the thicker board's cost is not understated; where the
+# material stops short, its thickest board.
+# The wall builder's EPS (RSI 0.026/mm) is Type I. The two mineral wool types are matched across the
+# snapshot's semi-rigid fibreglass boards (1 and 2 in) and its mineral wool boards (3 in R-12, the
+# rock wool value of R-4/in, and 4 in R-16), taken as one family of board.
+# PIC is the wall builder's old name for Polyiso; its rows are aliases (*name) of the Polyiso rows.
+continuous_insulation:
+  # EPS
+  'EPS|1"': &eps_1 { target_id: wall.continuous_insulation.eps_i_1in, match: exact }
+  'EPS|1-1/2"': &eps_1_5 { target_id: wall.continuous_insulation.eps_i_1_5in, match: exact }
+  'EPS|2"': &eps_2 { target_id: wall.continuous_insulation.eps_i_2in, match: exact }
+  'EPS|2-1/2"': &eps_2_5
+    target_id: wall.continuous_insulation.eps_i_3in
+    match: nearest
+    stands_in_for: >-
+      EPS (Type I) board, 2-1/2 in. The snapshot has EPS Type I at 2 and 3 in but not 2-1/2 in;
+      the 3 in board, the next thickness up, is used so the thicker option's cost is not
+      understated.
+  'EPS|3"': &eps_3 { target_id: wall.continuous_insulation.eps_i_3in, match: exact }
+  # XPS
+  'XPS|1"': &xps_1 { target_id: wall.continuous_insulation.xps_iv_1in, match: exact }
+  'XPS|1-1/2"': &xps_1_5 { target_id: wall.continuous_insulation.xps_iv_1_5in, match: exact }
+  'XPS|2"': &xps_2 { target_id: wall.continuous_insulation.xps_iv_2in, match: exact }
+  'XPS|2-1/2"': &xps_2_5 { target_id: wall.continuous_insulation.xps_iv_2_5in, match: exact }
+  'XPS|3"': &xps_3 { target_id: wall.continuous_insulation.xps_iv_3in, match: exact }
+  # Polyiso
+  'Polyiso|1"': &polyiso_1 { target_id: wall.continuous_insulation.isocyanurate_1in, match: exact }
+  'Polyiso|1-1/2"': &polyiso_1_5 { target_id: wall.continuous_insulation.isocyanurate_1_5in, match: exact }
+  'Polyiso|2"': &polyiso_2 { target_id: wall.continuous_insulation.isocyanurate_2in, match: exact }
+  'Polyiso|2-1/2"': &polyiso_2_5
+    target_id: wall.continuous_insulation.isocyanurate_2in
+    match: nearest
+    stands_in_for: >-
+      Polyiso board, 2-1/2 in. The snapshot's polyisocyanurate boards stop at 2 in; the 2 in board
+      is the closest of the same material, and understates the thicker board.
+  'Polyiso|3"': &polyiso_3
+    target_id: wall.continuous_insulation.isocyanurate_2in
+    match: nearest
+    stands_in_for: >-
+      Polyiso board, 3 in. The snapshot's polyisocyanurate boards stop at 2 in; the 2 in board is
+      the closest of the same material, and understates the thicker board.
+  # Mineral wool, rock wool
+  'Mineral Wool (Rock Wool)|1"': &rock_1
+    target_id: wall.continuous_insulation.semi_rigid_fiberglass_1in
+    match: nearest
+    stands_in_for: >-
+      Rock wool board, 1 in. The snapshot's only rock wool board is 3 in; semi-rigid fibreglass
+      board at the same 1 in thickness is the closest mineral wool board.
+  'Mineral Wool (Rock Wool)|1-1/2"': &rock_1_5
+    target_id: wall.continuous_insulation.semi_rigid_fiberglass_2in
+    match: nearest
+    stands_in_for: >-
+      Rock wool board, 1-1/2 in. The snapshot has no rock wool board under 3 in; semi-rigid
+      fibreglass board at 2 in, the next thickness up, is the closest mineral wool board.
+  'Mineral Wool (Rock Wool)|2"': &rock_2
+    target_id: wall.continuous_insulation.semi_rigid_fiberglass_2in
+    match: nearest
+    stands_in_for: >-
+      Rock wool board, 2 in. The snapshot has no rock wool board under 3 in; semi-rigid fibreglass
+      board at the same 2 in thickness is the closest mineral wool board.
+  'Mineral Wool (Rock Wool)|2-1/2"': &rock_2_5
+    target_id: wall.continuous_insulation.mineral_wool_board_3in_r12
+    match: nearest
+    stands_in_for: >-
+      Rock wool board, 2-1/2 in. The snapshot has mineral wool board at 3 in (R-12) but not 2-1/2
+      in; the 3 in board, the next thickness up, is used.
+  'Mineral Wool (Rock Wool)|3"': &rock_3 { target_id: wall.continuous_insulation.mineral_wool_board_3in_r12, match: exact }
+  # Mineral wool, glass fibre
+  'Mineral Wool (Glass Fibre)|1"': &glass_1 { target_id: wall.continuous_insulation.semi_rigid_fiberglass_1in, match: exact }
+  'Mineral Wool (Glass Fibre)|1-1/2"': &glass_1_5
+    target_id: wall.continuous_insulation.semi_rigid_fiberglass_2in
+    match: nearest
+    stands_in_for: >-
+      Glass fibre mineral wool board, 1-1/2 in. The snapshot has semi-rigid fibreglass board at 1
+      and 2 in; the 2 in board, the next thickness up, is used.
+  'Mineral Wool (Glass Fibre)|2"': &glass_2 { target_id: wall.continuous_insulation.semi_rigid_fiberglass_2in, match: exact }
+  'Mineral Wool (Glass Fibre)|2-1/2"': &glass_2_5
+    target_id: wall.continuous_insulation.mineral_wool_board_3in_r12
+    match: nearest
+    stands_in_for: >-
+      Glass fibre mineral wool board, 2-1/2 in. The snapshot's semi-rigid fibreglass boards stop
+      at 2 in; the 3 in mineral wool board, the next thickness up in the same family, is used.
+  'Mineral Wool (Glass Fibre)|3"': &glass_3
+    target_id: wall.continuous_insulation.mineral_wool_board_3in_r12
+    match: nearest
+    stands_in_for: >-
+      Glass fibre mineral wool board, 3 in. The snapshot's semi-rigid fibreglass boards stop at 2
+      in; the 3 in mineral wool board (R-12, a rock wool rating) is the same thickness of mineral
+      wool board.
+  # PIC, the old name for Polyiso
+  'PIC|1"': *polyiso_1
+  'PIC|1-1/2"': *polyiso_1_5
+  'PIC|2"': *polyiso_2
+  'PIC|2-1/2"': *polyiso_2_5
+  'PIC|3"': *polyiso_3
+
+# sheathing: '<sheathing id>' -> the exterior sheathing panel. Rows carry an anchor for
+# interior_layer.
+sheathing:
+  'osb_11': &osb_11 { target_id: wall.sheathing.waferboard_osb_7_16in, match: exact }
+  'osb_9_5': &osb_9_5 { target_id: wall.sheathing.waferboard_osb_3_8in, match: exact }
+  'plywood_sw_9_5': &plywood_sw_9_5 { target_id: wall.sheathing.plywood_particle_board_3_8in, match: exact }
+  'plywood_sw_12_5': &plywood_sw_12_5 { target_id: wall.sheathing.plywood_particle_board_1_2in, match: exact }
+  'gypsum_12_7': &gypsum_12_7 { target_id: wall.sheathing.gypsum_sheathing_1_2in, match: exact }
+
+# cladding: '<cladding id>' -> the cladding. The wall builder's two vinyl/metal options are asked
+# for as vinyl, the common product; its separate metal option is asked for as metal.
+cladding:
+  'vinyl_siding': { target_id: wall.cladding.vinyl_siding, match: exact }
+  'vinyl_insulated': { target_id: wall.cladding.insulated_vinyl_siding, match: exact }
+  'wood_bevel_200':
+    target_id: wall.cladding.wood_bevel
+    match: nearest
+    stands_in_for: >-
+      Wood bevel siding, 200 mm boards. The snapshot has one wood bevel siding item with no board
+      size, so the 200 and 250 mm options ask for the same item.
+  'wood_bevel_250':
+    target_id: wall.cladding.wood_bevel
+    match: nearest
+    stands_in_for: >-
+      Wood bevel siding, 250 mm boards. The snapshot has one wood bevel siding item with no board
+      size, so the 200 and 250 mm options ask for the same item.
+  'fiber_cement': { target_id: wall.cladding.fiber_cement, match: exact }
+  'metal_siding': { target_id: wall.cladding.metal_siding, match: exact }
+  'brick_veneer': { target_id: wall.cladding.brick_veneer, match: exact }
+  'stucco_19': { target_id: wall.cladding.stucco, match: exact }
+
+# interior_layer: '<sheathing id>' or '<type>|<thickness>' -> the layer between a wall and its
+# interior service wall: a sheathing panel or a rigid insulation board. Each row is the same item as
+# the sheathing or continuous_insulation row of that name (aliases, *name), so each judgement is
+# made once. This layer is never exterior continuous insulation.
+interior_layer:
+  'osb_11': *osb_11
+  'osb_9_5': *osb_9_5
+  'plywood_sw_9_5': *plywood_sw_9_5
+  'plywood_sw_12_5': *plywood_sw_12_5
+  'gypsum_12_7': *gypsum_12_7
+  'EPS|1"': *eps_1
+  'EPS|1-1/2"': *eps_1_5
+  'EPS|2"': *eps_2
+  'EPS|2-1/2"': *eps_2_5
+  'EPS|3"': *eps_3
+  'XPS|1"': *xps_1
+  'XPS|1-1/2"': *xps_1_5
+  'XPS|2"': *xps_2
+  'XPS|2-1/2"': *xps_2_5
+  'XPS|3"': *xps_3
+  'Polyiso|1"': *polyiso_1
+  'Polyiso|1-1/2"': *polyiso_1_5
+  'Polyiso|2"': *polyiso_2
+  'Polyiso|2-1/2"': *polyiso_2_5
+  'Polyiso|3"': *polyiso_3
+  'Mineral Wool (Rock Wool)|1"': *rock_1
+  'Mineral Wool (Rock Wool)|1-1/2"': *rock_1_5
+  'Mineral Wool (Rock Wool)|2"': *rock_2
+  'Mineral Wool (Rock Wool)|2-1/2"': *rock_2_5
+  'Mineral Wool (Rock Wool)|3"': *rock_3
+  'Mineral Wool (Glass Fibre)|1"': *glass_1
+  'Mineral Wool (Glass Fibre)|1-1/2"': *glass_1_5
+  'Mineral Wool (Glass Fibre)|2"': *glass_2
+  'Mineral Wool (Glass Fibre)|2-1/2"': *glass_2_5
+  'Mineral Wool (Glass Fibre)|3"': *glass_3
+
+# icf_form: '<EPS form thickness, per side>' -> the ICF wall's forms and concrete core as one item.
+# The wall builder's ICF is two layers of EPS around a 6 in concrete core.
+# The snapshot has no above-ground ICF item that varies with form thickness.
+# wall.framing.concrete_6_25in_2layer_eps_ii, read as a 6-1/4 in concrete core between two layers of
+# EPS Type II, is the nearest wall item. basement_wall.framing.icf is named ICF but is a foundation-
+# wall item, so it is not used.
+icf_form:
+  '2-1/2"':
+    target_id: wall.framing.concrete_6_25in_2layer_eps_ii
+    match: nearest
+    stands_in_for: >-
+      ICF wall, 2-1/2 in of EPS each side of a 6 in concrete core. The snapshot's nearest wall
+      item is a 6-1/4 in concrete core between two layers of EPS Type II with no form thickness,
+      so all four form thicknesses ask for it.
+  '2-3/4"':
+    target_id: wall.framing.concrete_6_25in_2layer_eps_ii
+    match: nearest
+    stands_in_for: >-
+      ICF wall, 2-3/4 in of EPS each side of a 6 in concrete core. The snapshot's nearest wall
+      item is a 6-1/4 in concrete core between two layers of EPS Type II with no form thickness,
+      so all four form thicknesses ask for it.
+  '3-1/8"':
+    target_id: wall.framing.concrete_6_25in_2layer_eps_ii
+    match: nearest
+    stands_in_for: >-
+      ICF wall, 3-1/8 in of EPS each side of a 6 in concrete core. The snapshot's nearest wall
+      item is a 6-1/4 in concrete core between two layers of EPS Type II with no form thickness,
+      so all four form thicknesses ask for it.
+  '4-1/4"':
+    target_id: wall.framing.concrete_6_25in_2layer_eps_ii
+    match: nearest
+    stands_in_for: >-
+      ICF wall, 4-1/4 in of EPS each side of a 6 in concrete core. The snapshot's nearest wall
+      item is a 6-1/4 in concrete core between two layers of EPS Type II with no form thickness,
+      so all four form thicknesses ask for it.
+
+# interior_finish: the wall builder's fixed 1/2 in drywall, which the RSI calculation assumes on
+# every wall; not a choice.
+interior_finish:
+  'drywall': { target_id: wall.interior_finish.gypsum_1_2in, match: exact }
+
+# rule_layers: '<layer>' -> the layers added by layer-rules.yaml, keyed by each rule's `adds`.
+rule_layers:
+  'vapourBarrier': { target_id: wall.control_layer.poly_vapour_6mil, match: exact }
+  'strapping': { target_id: wall.strapping.1x3_16oc, match: exact }
