@@ -28,8 +28,14 @@ building code. The cost layer adds what that design costs against a baseline hou
   cheapest package that reaches a Tier, (3) the performance doorway. _Avoid:_ "phase", "mode".
 - **Cost system.** The external service that stores construction costs and serves them through an API. Every cost
   figure in the tool comes from it (ADR 0003). _Avoid:_ "the database", "the API" alone.
-- **Stand-in.** A local substitute that answers in the cost system's assumed schema until the real API exists.
-  Its numbers are placeholders.
+- **Stand-in.** The module (`src/costSystemStandIn/`) that answers in place of the cost system until its API
+  exists, exactly as the contract says, from a table of invented unit costs. It is the one module meant to be
+  deleted (ADR 0010).
+- **Contract.** The written statement of what the tool sends to the cost system and needs back
+  (`docs/cost-system-contract.md`), each point marked as from D1, from Volta's draft, or BEA's placeholder. It is
+  the document Volta is shown.
+- **Cost system client.** The tool's side of the cost-system seam (`src/costSystem/`): one function,
+  `getUnitCosts`. It survives the arrival of the real API.
 - **Cost-system seam.** The path from the request sent to the cost system through to what the builder sees. It must be
   possible to follow it end to end.
 - **This design.** The house the builder has described on the Points tab. _Avoid:_ "proposed house", "yours".
@@ -43,6 +49,35 @@ building code. The cost layer adds what that design costs against a baseline hou
 - **Difference.** This design's cost minus the baseline's, per category and for the whole house. The tool shows
   differences, not absolute prices.
 - **Package.** One complete set of picks for a house that reaches the target Tier (Capability 2).
+
+## Walls and layers
+
+- **Layer.** One costed part of a wall: framing, cavity insulation, continuous insulation, sheathing, cladding,
+  interior finish, and so on. A wall is costed for exactly the layers the wall builder lets a builder choose for
+  its type (ADR 0011).
+- **Layer slot.** The kind of layer, with an instance number where a wall has two of a kind (a double stud's
+  outer and inner framing). Two houses are compared slot by slot.
+- **Layer rule.** A rule that adds a layer the builder never chooses (poly; strapping over thick exterior
+  insulation). Rules live in `data/cost/layer-rules.yaml`.
+- **RSI level.** One of the effective-RSI values in the code's points table for above-ground walls, plus the
+  2.97 minimum.
+- **Assumed wall.** The wall the tool assumes for an RSI level when a wall is picked by RSI only
+  (`data/cost/assumed-walls.yaml`, ADR 0008). _Avoid:_ "assumed assembly".
+- **Rim joist.** The band of wall at each floor line. It is counted as wall area (methodology M1).
+- **Made of.** The breakdown of a difference into its layers: what changed between the two houses and what each
+  change costs.
+
+## Matching and answering
+
+- **Taxonomy snapshot.** The copy of the cost system's draft taxonomy the tool is checked against
+  (`data/cost/reference/taxonomy-snapshot-2026-10-15.csv`). It is a dated draft, not a finished catalogue.
+  _Avoid:_ "Volta's catalogue".
+- **Exact match / nearest match.** How a wall-builder option is tied to a taxonomy ID in
+  `data/cost/taxonomy-lookup.yaml`. Exact: the snapshot has that item. Nearest: it does not, and the lookup names
+  the closest item that exists and says what it stands in for. A nearest match is the tool's choice.
+- **Drawn from.** What the cost system based an answer on when it had no data for the exact item asked (for
+  example 2.5 in of XPS drawn from all XPS of 2 in and over). Drawn from is the cost system's doing; nearest match
+  is the tool's. The record keeps them apart (ADR 0007).
 
 ## Kinds of data
 
@@ -69,5 +104,5 @@ its kind.
 
 - **Storeys.** The Points tab counts total levels for heated volume. The cost house details need above-ground storeys
   only, because the foundation wall is counted separately. The two need different words; not settled.
-- **A wall picked by RSI only.** Whether the tool supplies an assembly for that RSI or the cost system answers for
-  the RSI is not known until the cost system's API exists.
+- **A wall picked by RSI only.** Resolved in the tool for now, through the assumed walls (ADR 0008). Whether that
+  stays or moves to the cost system is decided when its API exists.

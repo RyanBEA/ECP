@@ -1,9 +1,17 @@
 ---
 adr: 0004
 status: accepted
-governs: []
-enforced_by: []
-last_verified: 2026-11-10
+governs:
+  - data/cost/
+  - scripts/loadCost.js
+  - scripts/generateCost.js
+  - src/costing/builtIn.js
+enforced_by:
+  - scripts/loadCost.test.js
+  - scripts/loadTaxonomyLookup.test.js
+  - src/costing/assumedWalls.test.js
+  - src/costing/costHouse.test.js
+last_verified: 2026-11-12
 ---
 # 0004 — Built-in values live in readable data files
 

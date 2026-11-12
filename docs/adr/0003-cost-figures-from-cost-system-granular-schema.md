@@ -1,9 +1,16 @@
 ---
 adr: 0003
 status: accepted
-governs: []
-enforced_by: []
-last_verified: 2026-11-10
+governs:
+  - docs/cost-system-contract.md
+  - src/costSystem/
+  - src/costSystemStandIn/
+  - src/costing/engine.js
+enforced_by:
+  - src/costSystemStandIn/contractSuite.js
+  - src/costing/costHouse.test.js
+  - src/structure.test.js
+last_verified: 2026-11-12
 ---
 # 0003 — All cost figures come from the cost system, to an assumed granular schema
 
@@ -35,5 +42,7 @@ Quantities are worked out by the tool and are never sent.
 ## Consequences
 
 - The assumed schema is a placeholder and must be marked as one wherever it appears.
-- A wall picked by RSI only has no layers to send. How that case is priced is not known yet.
+- A wall picked by RSI only has no layers to send. It is resolved in the tool, through a built-in table of assumed
+  walls (ADR 0008, amended 2026-11-12).
+- The assumed schema is written down in one place, `docs/cost-system-contract.md` (ADR 0010).
 - When the real API arrives, the change should be confined to the module at the seam.

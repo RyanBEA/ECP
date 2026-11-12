@@ -1,9 +1,12 @@
 ---
 adr: 0006
 status: accepted
-governs: []
-enforced_by: []
-last_verified: 2026-11-10
+governs:
+  - src/costing/steps/resolveHouses.js
+enforced_by:
+  - src/costing/steps/resolveHouses.test.js
+  - src/costing/costHouse.test.js
+last_verified: 2026-11-12
 ---
 # 0006 — An unpicked card means the selected baseline's pick
 

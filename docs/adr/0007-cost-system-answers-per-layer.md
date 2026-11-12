@@ -9,6 +9,7 @@ enforced_by:
   - src/costSystemStandIn/contractSuite.js
   - src/costSystemStandIn/standIn.test.js
   - src/costSystem/costSystem.test.js
+  - src/costing/costHouse.test.js
 last_verified: 2026-11-12
 ---
 # 0007 — The cost system answers per layer, possibly from something close

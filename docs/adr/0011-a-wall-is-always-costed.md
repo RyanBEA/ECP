@@ -10,6 +10,7 @@ enforced_by:
   - src/costing/taxonomyLookup.test.js
   - src/costing/steps/wallToLayers.test.js
   - src/costing/steps/layersToItems.test.js
+  - src/costing/alwaysCosted.test.js
 last_verified: 2026-11-12
 ---
 # 0011 — A wall is always costed; where the taxonomy has no item, the lookup names a nearest match

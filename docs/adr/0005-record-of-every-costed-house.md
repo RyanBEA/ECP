@@ -1,9 +1,14 @@
 ---
 adr: 0005
 status: accepted
-governs: []
-enforced_by: []
-last_verified: 2026-11-10
+governs:
+  - src/costing/engine.js
+  - src/costing/values.js
+  - src/costing/records/
+  - scripts/costRecord.js
+enforced_by:
+  - src/costing/costHouse.test.js
+last_verified: 2026-11-12
 ---
 # 0005 — Every costed house has a machine-readable record
 

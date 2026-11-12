@@ -3,7 +3,9 @@ adr: 0009
 status: accepted
 governs:
   - src/costing/index.js
-enforced_by: []
+  - src/costing/engine.js
+enforced_by:
+  - src/structure.test.js
 last_verified: 2026-11-12
 ---
 # 0009 — The record is the only thing a screen reads about cost
