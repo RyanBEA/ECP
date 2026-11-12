@@ -1,0 +1,413 @@
+{
+  "wall.cavity_insulation.blown_cellulose_r3_6_per_in": {
+    "amount_overall": 0.2,
+    "per_inch": true,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost per inch of installed depth for wall.cavity_insulation.blown_cellulose_r3_6_per_in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.mineral_fibre_r2_7_per_in": {
+    "amount_overall": 0.17,
+    "per_inch": true,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost per inch of installed depth for wall.cavity_insulation.mineral_fibre_r2_7_per_in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r12_batt_2x4": {
+    "amount_overall": 1.05,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r12_batt_2x4, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r14_batt_2x4": {
+    "amount_overall": 1.2,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r14_batt_2x4, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r20_batt_2x6": {
+    "amount_overall": 1.45,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r20_batt_2x6, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r22_batt_2x6": {
+    "amount_overall": 1.55,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r22_batt_2x6, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r24_batt_2x6": {
+    "amount_overall": 1.6,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r24_batt_2x6, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r28_batt_2x8": {
+    "amount_overall": 1.9,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r28_batt_2x8, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r31_batt_2x10": {
+    "amount_overall": 2.25,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r31_batt_2x10, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cavity_insulation.r40_batt_2x12": {
+    "amount_overall": 3.1,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r40_batt_2x12, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.brick_veneer": {
+    "amount_overall": 14.8,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.brick_veneer, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.fiber_cement": {
+    "amount_overall": 5.6,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.fiber_cement, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.insulated_vinyl_siding": {
+    "amount_overall": 5.1,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.insulated_vinyl_siding, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.metal_siding": {
+    "amount_overall": 5.3,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.metal_siding, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.stucco": {
+    "amount_overall": 6,
+    "resolution_applied": {
+      "target_match": "backstop",
+      "drawn_from": [
+        "wall.cladding.fiber_cement",
+        "wall.cladding.wood_bevel"
+      ]
+    },
+    "derivation": "Placeholder: an invented backstop answer for stucco, drawn from other cladding rows because the cost system has no data close to it. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.vinyl_siding": {
+    "amount_overall": 4.05,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.cladding.wood_bevel": {
+    "amount_overall": 6.4,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.cladding.wood_bevel, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.blown_cellulose_r3_6_per_in": {
+    "amount_overall": 0.19,
+    "per_inch": true,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost per inch of installed depth for wall.continuous_insulation.blown_cellulose_r3_6_per_in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in": {
+    "amount_overall": 0.24,
+    "per_inch": true,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost per inch of installed depth for wall.continuous_insulation.dense_pack_cellulose_r3_7_per_in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.eps_i_1_5in": {
+    "amount_overall": 1.45,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.eps_i_1_5in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.eps_i_1in": {
+    "amount_overall": 1.1,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.eps_i_1in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.eps_i_2in": {
+    "amount_overall": 1.9,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.eps_i_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.eps_i_3in": {
+    "amount_overall": 2.7,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.eps_i_3in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.isocyanurate_1_5in": {
+    "amount_overall": 2.4,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.isocyanurate_1_5in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.isocyanurate_1in": {
+    "amount_overall": 1.85,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.isocyanurate_1in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.isocyanurate_2in": {
+    "amount_overall": 3,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.isocyanurate_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.mineral_wool_board_3in_r12": {
+    "amount_overall": 4.2,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.mineral_wool_board_3in_r12, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.semi_rigid_fiberglass_1in": {
+    "amount_overall": 1.5,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.semi_rigid_fiberglass_1in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.semi_rigid_fiberglass_2in": {
+    "amount_overall": 2.6,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.semi_rigid_fiberglass_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.xps_iv_1_5in": {
+    "amount_overall": 1.6,
+    "resolution_applied": {
+      "target_match": "context_band",
+      "band": "under_2in",
+      "drawn_from": [
+        "wall.continuous_insulation.xps_iv_1in"
+      ]
+    },
+    "derivation": "Placeholder: an invented answer drawn from the band under 2 in (XPS 1 in), as a cost system does when it has no data for 1.5 in. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.xps_iv_1in": {
+    "amount_overall": 1.6,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_1in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.xps_iv_2_5in": {
+    "amount_overall": 3.3,
+    "resolution_applied": {
+      "target_match": "context_band",
+      "band": "2in_plus",
+      "drawn_from": [
+        "wall.continuous_insulation.xps_iv_2in",
+        "wall.continuous_insulation.xps_iv_3in"
+      ]
+    },
+    "derivation": "Placeholder: an invented answer drawn from the band 2 in and over (XPS 2 in and 3 in), as a cost system does when it has no data for 2.5 in. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.xps_iv_2in": {
+    "amount_overall": 2.9,
+    "amount_material": 2.4,
+    "amount_labour": 0.5,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_2in, with an invented material and labour split, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.continuous_insulation.xps_iv_3in": {
+    "amount_overall": 3.7,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_3in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.control_layer.poly_vapour_6mil": {
+    "amount_overall": 0.23,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.control_layer.poly_vapour_6mil, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.concrete_6_25in_2layer_eps_ii": {
+    "amount_overall": 14.5,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.concrete_6_25in_2layer_eps_ii, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.steel_2x4in": {
+    "amount_overall": 4.6,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.steel_2x4in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.steel_2x6in": {
+    "amount_overall": 5.4,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.steel_2x6in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.stud_2x4_24oc": {
+    "amount_overall": 2.7,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x4_24oc, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.stud_2x4_24oc_service": {
+    "amount_overall": 2.5,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x4_24oc_service, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.stud_2x6_16oc": {
+    "amount_overall": 3.5,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_16oc, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.framing.stud_2x6_24oc": {
+    "amount_overall": 3,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_24oc, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.interior_finish.gypsum_1_2in": {
+    "amount_overall": 1.65,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.sheathing.gypsum_sheathing_1_2in": {
+    "amount_overall": 0.9,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.sheathing.gypsum_sheathing_1_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.sheathing.plywood_particle_board_1_2in": {
+    "amount_overall": 1.3,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.sheathing.plywood_particle_board_1_2in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.sheathing.plywood_particle_board_3_8in": {
+    "amount_overall": 1.05,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.sheathing.plywood_particle_board_3_8in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.sheathing.waferboard_osb_3_8in": {
+    "amount_overall": 0.78,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_3_8in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.sheathing.waferboard_osb_7_16in": {
+    "amount_overall": 0.85,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_7_16in, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  },
+  "wall.strapping.1x3_16oc": {
+    "amount_overall": 0.95,
+    "resolution_applied": {
+      "target_match": "exact"
+    },
+    "derivation": "Placeholder: an invented unit cost for wall.strapping.1x3_16oc, standing in for a cost system answer. Not a price.",
+    "placeholder": true
+  }
+}
