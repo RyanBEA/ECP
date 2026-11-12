@@ -1,0 +1,149 @@
+// @vitest-environment node
+// Every option the wall builder offers must produce a costed wall. Option lists are read from the
+// generated JSON the wall builder reads, never typed here.
+import { describe, it, expect } from 'vitest'
+import { costHouse } from './index.js'
+import wallData from '../data/generated/wall-data.json'
+import doubleStudData from '../data/generated/double-stud-data.json'
+import continuousIns from '../data/generated/continuous-ins.json'
+import boundaryOptions from '../data/generated/boundary-options.json'
+import icfData from '../data/generated/icf-data.json'
+import assumedWalls from '../data/generated/cost/assumed-walls.json'
+
+const houseDetails = { houseType: 'singleDetached' }
+const cost = (wall, baselineId = 'typicalTier2') =>
+  costHouse({ houseDetails, designPicks: { aboveGroundWalls: { kind: 'built', wall } }, baselineId })
+
+const boundary = (wallType) => {
+  const out = {}
+  const sheathing = boundaryOptions.sheathing.defaults?.[wallType]
+  const cladding = boundaryOptions.cladding.defaults?.[wallType]
+  if (sheathing) out.sheathingId = sheathing
+  if (cladding) out.claddingId = cladding
+  return out
+}
+
+const singleWood = { wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt', cavityType: '2x6 R20', ...boundary('wood') }
+const doubleStud = {
+  wallType: 'wood', assemblyType: 'doubleStud', studSpacing: '16"', outerStud: '2x4', innerStud: '2x4',
+  plate: '2x10', doubleStudMaterial: 'Loose Fill Cellulose', ...boundary('wood'),
+}
+const steel = { wallType: 'steel', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt', cavityType: '2x6 R20', ...boundary('steel') }
+const icf = { wallType: 'icf', icfFormThickness: '2-1/2"', ...boundary('icf') }
+const service = {
+  hasServiceWall: true, serviceSpacing: '16"', serviceCavityMaterial: 'Fiberglass Batt',
+  serviceCavityType: '2x4 R12', interiorLayerMaterial: 'osb_11',
+}
+
+const withInch = (n) => `${n}"`
+const cavities = (wallType) => {
+  const out = []
+  for (const [spacing, sd] of Object.entries(wallData[wallType].spacings)) {
+    for (const [material, types] of Object.entries(sd.materials)) {
+      for (const type of Object.keys(types)) out.push({ studSpacing: withInch(spacing), cavityMaterial: material, cavityType: type })
+    }
+  }
+  return out
+}
+const spacings = (wallType) => Object.keys(wallData[wallType].spacings).map((s) => ({ studSpacing: withInch(s) }))
+const contIns = () => Object.entries(continuousIns).flatMap(([type, d]) =>
+  Object.keys(d.thicknesses).map((thickness) => ({ contInsType: type, contInsThickness: thickness })))
+const boundaryVariants = (wallType) => {
+  const out = []
+  for (const group of ['sheathing', 'cladding']) {
+    const g = boundaryOptions[group]
+    if (!g.applies_to.includes(wallType)) continue
+    for (const o of g.options) out.push({ [`${group}Id`]: o.id })
+  }
+  return out
+}
+const doubleStuds = () => Object.entries(doubleStudData).flatMap(([spacing, entries]) =>
+  Object.values(entries).map((e) => ({
+    studSpacing: withInch(spacing), outerStud: e.outerStud, innerStud: e.innerStud, plate: e.plate, doubleStudMaterial: e.material,
+  })))
+const serviceCavities = () => cavities('wood').map((c) => ({
+  serviceSpacing: c.studSpacing, serviceCavityMaterial: c.cavityMaterial, serviceCavityType: c.cavityType,
+}))
+const interiorLayers = () => [
+  { interiorLayerMaterial: undefined },
+  ...boundaryOptions.sheathing.options.map((o) => ({ interiorLayerMaterial: o.id })),
+  ...contIns().map((c) => ({ interiorLayerMaterial: c.contInsType, interiorLayerThickness: c.contInsThickness })),
+]
+
+// Costs every variant of a base wall; returns the walls that did not come out costed with a difference.
+async function failures(base, variants) {
+  const failed = []
+  for (const v of variants) {
+    const wall = { ...base, ...v }
+    try {
+      const r = await cost(wall)
+      const status = r.houses.design.aboveGroundWalls.status
+      if (status !== 'costed' || r.differences.aboveGroundWalls == null) {
+        failed.push(`${JSON.stringify(wall)} -> ${status}${r.houses.design.aboveGroundWalls.reason ? `: ${r.houses.design.aboveGroundWalls.reason}` : ''}`)
+      }
+    } catch (e) {
+      failed.push(`${JSON.stringify(wall)} -> threw ${e.message}`)
+    }
+  }
+  return failed
+}
+
+// One test per group: all variants run, every failing wall is named in the message.
+function group(name, base, variantsOf) {
+  it(name, async () => {
+    const variants = variantsOf()
+    expect(variants.length).toBeGreaterThan(0)
+    const failed = await failures(base, variants)
+    expect(failed, `${failed.length} of ${variants.length} walls not costed:\n${failed.join('\n')}`).toEqual([])
+  })
+}
+
+describe('single wood wall', () => {
+  group('every spacing, cavity material and cavity type', singleWood, () => cavities('wood'))
+  group('every continuous insulation type and thickness', singleWood, contIns)
+  group('every sheathing and cladding option', singleWood, () => boundaryVariants('wood'))
+})
+
+describe('double stud wall', () => {
+  group('every spacing, stud pair, plate and fill material', doubleStud, doubleStuds)
+  group('every sheathing and cladding option', doubleStud, () => boundaryVariants('wood'))
+})
+
+describe('steel wall', () => {
+  group('every spacing, cavity material and cavity type', steel, () => cavities('steel'))
+  group('every spacing', steel, () => spacings('steel'))
+  group('every continuous insulation type and thickness', steel, contIns)
+  group('every sheathing and cladding option', steel, () => boundaryVariants('steel'))
+})
+
+describe('ICF wall', () => {
+  group('every form', icf, () => icfData.forms.map((f) => ({ icfFormThickness: f.label })))
+  group('every cladding option', icf, () => boundaryVariants('icf'))
+})
+
+describe('single wood wall with a service wall', () => {
+  const base = { ...singleWood, ...service }
+  group('every service cavity', base, serviceCavities)
+  group('every interior layer', base, interiorLayers)
+  group('every primary spacing, cavity material and cavity type', base, () => cavities('wood'))
+})
+
+describe('double stud wall with a service wall', () => {
+  const base = { ...doubleStud, ...service }
+  group('every service cavity', base, serviceCavities)
+  group('every interior layer', base, interiorLayers)
+  group('every primary spacing, stud pair, plate and fill material', base, doubleStuds)
+})
+
+describe('assumed walls', () => {
+  const levels = assumedWalls.map((w) => w.rsiLevel)
+  it('covers twelve levels', () => expect(levels).toHaveLength(12))
+  it.each(['typicalTier2', 'codeMinimum'])('every level is costed against %s', async (baselineId) => {
+    const failed = []
+    for (const rsi of levels) {
+      const r = await costHouse({ houseDetails, designPicks: { aboveGroundWalls: { kind: 'rsiLevel', rsi } }, baselineId })
+      if (r.houses.design.aboveGroundWalls.status !== 'costed' || r.differences.aboveGroundWalls == null) failed.push(`RSI ${rsi}`)
+    }
+    expect(failed, failed.join('\n')).toEqual([])
+  })
+})
