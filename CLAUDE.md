@@ -66,7 +66,7 @@ npx vitest run src/data/ecpData.test.js      # One test file
 npx vitest run -t "name of the test"         # Tests matching a name
 npm run generate                    # Rebuild JSON from YAML materials
 npm run generate:audit              # Generate + produce the audit Excel workbook
-npm run generate:validate           # Generate + validate against existing JSON
+npm run generate:validate           # Same as `npm run generate` today: generate.js has no --validate flag
 npm run --silent cost:record -- house.json   # Print the record of a costed house (inputs, formulas, costs)
 npm run --silent cost:nearest       # List the taxonomy lookup's nearest-match rows
 ```
