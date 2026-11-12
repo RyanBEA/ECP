@@ -12,6 +12,8 @@ const OUTPUT_NAMES = {
   settings: 'settings.json',
   houseDefaults: 'house-defaults.json',
   layerRules: 'layer-rules.json',
+  assumedWalls: 'assumed-walls.json',
+  baselines: 'baselines.json',
   taxonomyLookup: 'taxonomy-lookup.json',
   taxonomyIds: 'taxonomy-ids.json',
 }

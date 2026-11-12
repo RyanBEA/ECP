@@ -25,7 +25,7 @@ const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 const isString = (v) => typeof v === 'string' && v.length > 0
 
 // A schema is { key: type } where every key is required. Types: 'string' | 'integer' | 'number'.
-const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber }
+const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject }
 
 function checkObject(file, where, value, schema) {
   if (!isObject(value)) throw new Error(`${file}: ${where} must be a mapping`)
@@ -186,10 +186,75 @@ function validateTaxonomyLookup(file, data, dir) {
   }
 }
 
+const WALL_SCHEMA = {
+  wallType: 'string',
+  assemblyType: 'string',
+  studSpacing: 'string',
+  cavityMaterial: 'string',
+  cavityType: 'string',
+  sheathingId: 'string',
+  claddingId: 'string',
+}
+const WALL_OPTIONAL = ['contInsType', 'contInsThickness']
+
+// A wall-builder selection object: the required keys, and continuous insulation as a pair or not at all.
+function validateWall(file, where, wall) {
+  if (!isObject(wall)) throw new Error(`${file}: ${where} must be a mapping`)
+  const { contInsType, contInsThickness, ...required } = wall
+  checkObject(file, where, required, WALL_SCHEMA)
+  for (const key of WALL_OPTIONAL) {
+    if (key in wall && !isString(wall[key])) throw new Error(`${file}: key "${where}${key}" must be a string`)
+  }
+  if ((contInsType === undefined) !== (contInsThickness === undefined)) {
+    throw new Error(`${file}: "${where}" needs both contInsType and contInsThickness, or neither`)
+  }
+}
+
+function validateAssumedWalls(file, data) {
+  if (!Array.isArray(data) || data.length === 0) throw new Error(`${file}: must be a non-empty list of rows`)
+  const seen = new Set()
+  data.forEach((row, i) => {
+    const where = `[${i}].`
+    checkObject(file, where, row, { rsiLevel: 'number', wall: 'wall' })
+    if (seen.has(row.rsiLevel)) throw new Error(`${file}: rsiLevel ${row.rsiLevel} appears twice`)
+    seen.add(row.rsiLevel)
+    validateWall(file, `${where}wall.`, row.wall)
+  })
+}
+
+// `assumed` is the list of assumed walls already loaded; a baseline may name only their levels.
+function validateBaselines(file, data, dir, assumed = []) {
+  if (!isObject(data)) throw new Error(`${file}: must be a mapping of baseline to picks`)
+  const levels = assumed.map((row) => row.rsiLevel)
+  for (const [baseline, cards] of Object.entries(data)) {
+    if (!isObject(cards)) throw new Error(`${file}: ${baseline} must be a mapping`)
+    for (const [card, pick] of Object.entries(cards)) {
+      const where = `${baseline}.${card}`
+      if (card !== 'aboveGroundWalls') {
+        throw new Error(`${file}: unknown key "${where}" (allowed: aboveGroundWalls)`)
+      }
+      if (!isObject(pick)) throw new Error(`${file}: "${where}" must be a mapping`)
+      if (pick.kind === 'rsiLevel') {
+        checkObject(file, `${where}.`, pick, { kind: 'string', rsi: 'number' })
+        if (!levels.includes(pick.rsi)) {
+          throw new Error(`${file}: "${where}" names rsi ${pick.rsi}, which has no assumed wall (levels: ${levels.join(', ')})`)
+        }
+      } else if (pick.kind === 'built') {
+        checkObject(file, `${where}.`, pick, { kind: 'string', wall: 'wall' })
+        validateWall(file, `${where}.wall.`, pick.wall)
+      } else {
+        throw new Error(`${file}: key "${where}.kind" must be rsiLevel or built`)
+      }
+    }
+  }
+}
+
 const FILES = [
   { prop: 'settings', file: 'settings.yaml', validate: validateSettings, required: true },
   { prop: 'houseDefaults', file: 'house-defaults.yaml', validate: validateHouseDefaults, required: true },
   { prop: 'layerRules', file: 'layer-rules.yaml', validate: validateLayerRules, required: true },
+  { prop: 'assumedWalls', file: 'assumed-walls.yaml', validate: validateAssumedWalls, required: true },
+  { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
   { prop: 'taxonomyLookup', file: 'taxonomy-lookup.yaml', validate: validateTaxonomyLookup, required: true },
 ]
 
@@ -203,7 +268,7 @@ export function loadCost(dir = defaultCostDir) {
       continue
     }
     const data = load(readFileSync(path, 'utf8'))
-    validate(file, data, dir)
+    validate(file, data, dir, out.assumedWalls)
     out[prop] = data
   }
   if (out.taxonomyLookup) out.taxonomyIds = readTaxonomyIds('taxonomy-lookup.yaml', dir)

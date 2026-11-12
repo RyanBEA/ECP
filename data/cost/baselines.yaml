@@ -1,0 +1,19 @@
+# What each baseline house contains, per card. Only the above-ground walls card is covered so far.
+# A pick is either { kind: rsiLevel, rsi } (the wall assumed for that RSI level, from
+# assumed-walls.yaml) or { kind: built, wall } (a wall-builder selection object).
+# Built-in values (ADR 0004). Placeholders: what each baseline contains is BEA's to define.
+codeMinimum:
+  aboveGroundWalls: { kind: rsiLevel, rsi: 2.97 }
+typicalTier2:
+  aboveGroundWalls:
+    kind: built
+    wall:
+      wallType: wood
+      assemblyType: single
+      studSpacing: '16"'
+      cavityMaterial: Fiberglass Batt
+      cavityType: 2x6 R24
+      contInsType: XPS
+      contInsThickness: '1"'
+      sheathingId: osb_11
+      claddingId: vinyl_siding

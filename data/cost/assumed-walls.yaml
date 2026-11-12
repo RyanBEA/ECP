@@ -1,0 +1,133 @@
+# The wall assumed for each RSI level: what the tool prices when a builder picks an above-ground
+# wall by its RSI only. One row per level of the above-ground wall table (the code minimum, then
+# each level that earns points). Each wall is a wall-builder selection object.
+# Built-in values (ADR 0004). Placeholders: these rows are starting choices, not BEA's decision.
+# Which wall each RSI level stands for is BEA's to define.
+- rsiLevel: 2.97
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R22
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 3.08
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 3.69
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R20
+    contInsType: Polyiso
+    contInsThickness: '1"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 3.85
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R22
+    contInsType: XPS
+    contInsThickness: '1"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 3.96
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    contInsType: XPS
+    contInsThickness: '1"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 4.29
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R22
+    contInsType: Polyiso
+    contInsThickness: '1-1/2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 4.40
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R20
+    contInsType: XPS
+    contInsThickness: '2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 4.57
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R22
+    contInsType: XPS
+    contInsThickness: '2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 4.73
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    contInsType: XPS
+    contInsThickness: '2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 4.84
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    contInsType: Polyiso
+    contInsThickness: '2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 5.01
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    contInsType: XPS
+    contInsThickness: '2-1/2"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
+- rsiLevel: 5.45
+  wall:
+    wallType: wood
+    assemblyType: single
+    studSpacing: '16"'
+    cavityMaterial: Fiberglass Batt
+    cavityType: 2x6 R24
+    contInsType: XPS
+    contInsThickness: '3"'
+    sheathingId: osb_11
+    claddingId: vinyl_siding
