@@ -24,56 +24,110 @@ const SPEC = [
 ]
 const rel = (p) => path.relative(SRC, p).split(path.sep).join('/')
 
-const imports = walk(SRC).flatMap((file) => {
-  const text = fs.readFileSync(file, 'utf8')
+// Relative specifiers in a source text, each once.
+function extractSpecifiers(text) {
   const found = new Set()
   for (const re of SPEC) for (const m of text.matchAll(re)) found.add(m[1])
-  return [...found].filter((s) => s.startsWith('.')).map((s) => ({
-    from: rel(file), to: rel(path.resolve(path.dirname(file), s)),
-  }))
-})
+  return [...found].filter((s) => s.startsWith('.'))
+}
+
+// The src-relative file a specifier names, seen from the importing file (src-relative). A directory
+// becomes <dir>/index.js; an extensionless name tries .js, .jsx, then /index.js; a name that matches
+// nothing is kept as written so the rules still see its directory.
+function resolveSpecifier(fromRel, specifier) {
+  const target = path.resolve(SRC, path.dirname(fromRel), specifier)
+  const isFile = (p) => fs.existsSync(p) && fs.statSync(p).isFile()
+  const candidates = [target, `${target}.js`, `${target}.jsx`, path.join(target, 'index.js')]
+  return rel(candidates.find(isFile) ?? target)
+}
 
 const inDir = (p, dir) => p.startsWith(`${dir}/`)
 const isTest = (p) => /\.test\.jsx?$/.test(p)
-const offending = (pred) => imports.filter(pred).map((i) => `${i.from} -> ${i.to}`)
+const COST_DIRS = ['costing', 'costSystem', 'costSystemStandIn']
+
+// Each rule says whether one { from, to } import breaks it.
+const RULES = {
+  costSystemPrivate: {
+    title: 'nothing outside src/costing/ imports src/costSystem/',
+    breaks: (i) => !inDir(i.from, 'costing') && !inDir(i.from, 'costSystem') && inDir(i.to, 'costSystem'),
+  },
+  costingPublicOnly: {
+    title: 'nothing outside src/costing/ imports a file under src/costing/ other than index.js',
+    breaks: (i) => !inDir(i.from, 'costing') && inDir(i.to, 'costing') && i.to !== 'costing/index.js',
+  },
+  costSystemNotCosting: {
+    title: 'src/costSystem/ imports nothing from src/costing/',
+    breaks: (i) => inDir(i.from, 'costSystem') && inDir(i.to, 'costing'),
+  },
+  standInOnlyTransport: {
+    title: 'only src/costSystem/transport.js (and tests in src/costSystem/) import src/costSystemStandIn/',
+    breaks: (i) => inDir(i.to, 'costSystemStandIn') && !inDir(i.from, 'costSystemStandIn')
+      && i.from !== 'costSystem/transport.js' && !(isTest(i.from) && inDir(i.from, 'costSystem')),
+  },
+  standInSelfContained: {
+    title: 'src/costSystemStandIn/ imports nothing from src/ except src/data/generated/',
+    breaks: (i) => inDir(i.from, 'costSystemStandIn') && !inDir(i.to, 'costSystemStandIn') && !inDir(i.to, 'data/generated'),
+  },
+  noComponents: {
+    title: 'the cost modules import nothing from src/components/ or src/App.jsx',
+    breaks: (i) => COST_DIRS.some((d) => inDir(i.from, d)) && (inDir(i.to, 'components') || i.to === 'App.jsx'),
+  },
+  noEcpDataInCosting: {
+    title: 'src/costing/ imports src/data/ecpData.js only in test files',
+    breaks: (i) => inDir(i.from, 'costing') && !isTest(i.from) && i.to === 'data/ecpData.js',
+  },
+}
+
+const imports = walk(SRC).flatMap((file) => {
+  const from = rel(file)
+  return extractSpecifiers(fs.readFileSync(file, 'utf8')).map((s) => ({ from, to: resolveSpecifier(from, s) }))
+})
+const offending = (rule, pairs = imports) => pairs.filter(RULES[rule].breaks).map((i) => `${i.from} -> ${i.to}`)
 const expectNone = (list) => expect(list, list.join('\n')).toEqual([])
+const pair = (from, specifier) => ({ from, to: resolveSpecifier(from, specifier) })
 
 describe('module boundaries', () => {
-  it('the scanner sees the import of ./transport.js in src/costSystem/index.js', () => {
+  for (const [rule, { title }] of Object.entries(RULES)) {
+    it(title, () => expectNone(offending(rule)))
+  }
+})
+
+describe('the scanner and the rule checks', () => {
+  it('sees the import of ./transport.js in src/costSystem/index.js', () => {
     expect(imports).toContainEqual({ from: 'costSystem/index.js', to: 'costSystem/transport.js' })
   })
 
-  it('nothing outside src/costing/ imports src/costSystem/', () => {
-    expectNone(offending((i) => !inDir(i.from, 'costing') && !inDir(i.from, 'costSystem') && inDir(i.to, 'costSystem')))
+  it('resolves a directory specifier to its index.js', () => {
+    expect(resolveSpecifier('components/x.jsx', '../costing')).toBe('costing/index.js')
   })
 
-  it('nothing outside src/costing/ imports a file under src/costing/ other than index.js', () => {
-    expectNone(offending((i) => !inDir(i.from, 'costing') && inDir(i.to, 'costing') && i.to !== 'costing/index.js'))
+  it('resolves an extensionless specifier to the file that exists', () => {
+    expect(resolveSpecifier('components/x.jsx', '../costing/index')).toBe('costing/index.js')
   })
 
-  it('src/costSystem/ imports nothing from src/costing/', () => {
-    expectNone(offending((i) => inDir(i.from, 'costSystem') && inDir(i.to, 'costing')))
+  it('extracts import, side-effect import, re-export and dynamic import specifiers', () => {
+    const text = "import a from './a.js'\nimport './b.js'\nexport { c } from './c.js'\nconst d = import('./d.js')\nimport e from 'react'"
+    expect(extractSpecifiers(text).sort()).toEqual(['./a.js', './b.js', './c.js', './d.js'])
   })
 
-  it('only src/costSystem/transport.js (and tests in src/costSystem/) import src/costSystemStandIn/', () => {
-    expectNone(offending((i) => inDir(i.to, 'costSystemStandIn') && !inDir(i.from, 'costSystemStandIn')
-      && i.from !== 'costSystem/transport.js'
-      && !(isTest(i.from) && inDir(i.from, 'costSystem'))))
+  it.each([
+    ['costSystemPrivate', 'components/Foo.jsx', '../costSystem'],
+    ['costingPublicOnly', 'components/Foo.jsx', '../costing/engine.js'],
+    ['costSystemNotCosting', 'costSystem/index.js', '../costing'],
+    ['standInOnlyTransport', 'components/Foo.jsx', '../costSystemStandIn'],
+    ['standInSelfContained', 'costSystemStandIn/index.js', '../costing/index.js'],
+    ['standInOnlyTransport', 'costing/engine.js', '../costSystemStandIn/index.js'],
+    ['noComponents', 'costing/engine.js', '../components/WallBuilder.jsx'],
+    ['noEcpDataInCosting', 'costing/engine.js', '../data/ecpData.js'],
+  ])('%s flags %s importing %s', (rule, from, specifier) => {
+    expect(offending(rule, [pair(from, specifier)])).toHaveLength(1)
   })
 
-  it('src/costSystemStandIn/ imports nothing from src/ except src/data/generated/', () => {
-    expectNone(offending((i) => inDir(i.from, 'costSystemStandIn') && !inDir(i.to, 'costSystemStandIn')
-      && !inDir(i.to, 'data/generated')))
-  })
-
-  it('the cost modules import nothing from src/components/ or src/App.jsx', () => {
-    expectNone(offending((i) => ['costing', 'costSystem', 'costSystemStandIn'].some((d) => inDir(i.from, d))
-      && (inDir(i.to, 'components') || i.to === 'App.jsx')))
-  })
-
-  it('src/costing/ imports src/data/ecpData.js only in test files', () => {
-    expectNone(offending((i) => inDir(i.from, 'costing') && !isTest(i.from) && i.to === 'data/ecpData.js'))
-  })
+  it.each(['../costing/index.js', '../costing/index', '../costing'])(
+    'components/Foo.jsx importing %s breaks no rule', (specifier) => {
+      const p = pair('components/Foo.jsx', specifier)
+      for (const rule of Object.keys(RULES)) expect(offending(rule, [p])).toEqual([])
+    })
 })
 
 const mainExists = (() => {
@@ -85,7 +139,8 @@ const mainExists = (() => {
 
 describe('production untouched', () => {
   const run = mainExists ? it : it.skip
-  run('src/components, App, ecpData, compute.js and the YAML materials are unchanged from main', () => {
+  const title = `production files untouched since main${mainExists ? '' : ' (skipped: no main branch in this checkout)'}`
+  run(title, () => {
     const out = execFileSync('git', ['diff', '--name-only', 'main', '--',
       'src/components', 'src/App.jsx', 'src/App.css', 'src/data/ecpData.js', 'scripts/compute.js', 'data/materials'],
     { cwd: ROOT, encoding: 'utf8' })
