@@ -12,6 +12,9 @@ const FIELDS = {
 
 export function resolveHouseDetails(houseDetails, builtIn) {
   const validTypes = Object.keys(builtIn.houseDefaults)
+  if (houseDetails === null || typeof houseDetails !== 'object' || Array.isArray(houseDetails)) {
+    throw new Error(`houseDetails is required and must be an object with a houseType; valid house types: ${validTypes.join(', ')}`)
+  }
   const { houseType } = houseDetails
   if (!validTypes.includes(houseType)) {
     throw new Error(`houseType ${JSON.stringify(houseType)} is not one of: ${validTypes.join(', ')}`)

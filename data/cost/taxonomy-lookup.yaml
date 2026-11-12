@@ -605,6 +605,11 @@ interior_layer:
   'Polyiso|2"': *polyiso_2
   'Polyiso|2-1/2"': *polyiso_2_5
   'Polyiso|3"': *polyiso_3
+  'PIC|1"': *polyiso_1
+  'PIC|1-1/2"': *polyiso_1_5
+  'PIC|2"': *polyiso_2
+  'PIC|2-1/2"': *polyiso_2_5
+  'PIC|3"': *polyiso_3
   'Mineral Wool (Rock Wool)|1"': *rock_1
   'Mineral Wool (Rock Wool)|1-1/2"': *rock_1_5
   'Mineral Wool (Rock Wool)|2"': *rock_2

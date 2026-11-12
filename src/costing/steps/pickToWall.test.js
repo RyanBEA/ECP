@@ -15,8 +15,11 @@ describe('pickToWall', () => {
     expect(pickToWall({ kind: 'built', wall }, builtIn)).toEqual({ wall, assumedWall: false })
   })
 
-  it('matches by numeric equality after rounding to 2 decimals', () => {
-    expect(pickToWall({ kind: 'rsiLevel', rsi: 3.9600001 }, builtIn).assumedWall).toEqual({ rsiLevel: 3.96 })
+  it('accepts only a number equal to a level: no rounding, no strings', () => {
+    expect(pickToWall({ kind: 'rsiLevel', rsi: 3.96 }, builtIn).assumedWall).toEqual({ rsiLevel: 3.96 })
+    for (const rsi of [3.964, 3.9600001, '3.96']) {
+      expect(() => pickToWall({ kind: 'rsiLevel', rsi }, builtIn)).toThrow(/valid levels: 2\.97/)
+    }
   })
 
   it('an unknown level throws, naming the valid levels', () => {

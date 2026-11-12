@@ -18,11 +18,19 @@ const OUTPUT_NAMES = {
   taxonomyIds: 'taxonomy-ids.json',
 }
 
+export const generatedCostDir = outDir
+
+// The content of every generated cost file, by file name, built from data/cost/ without writing.
+export function buildCostJson() {
+  const out = {}
+  for (const [prop, data] of Object.entries(loadCost())) out[OUTPUT_NAMES[prop]] = data
+  return out
+}
+
 export function generateCost() {
   mkdirSync(outDir, { recursive: true })
-  const cost = loadCost()
-  for (const [prop, data] of Object.entries(cost)) {
-    writeFileSync(join(outDir, OUTPUT_NAMES[prop]), JSON.stringify(data, null, 2) + '\n')
-    console.log(`  cost/${OUTPUT_NAMES[prop]}`)
+  for (const [name, data] of Object.entries(buildCostJson())) {
+    writeFileSync(join(outDir, name), JSON.stringify(data, null, 2) + '\n')
+    console.log(`  cost/${name}`)
   }
 }

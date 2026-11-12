@@ -49,7 +49,7 @@ function wallBuilderKeys() {
     cavity_insulation: cavity,
     fill,
     continuous_insulation: new Set([...ciTypeThickness, ...pic]),
-    interior_layer: new Set([...sheathing, ...ciTypeThickness]),
+    interior_layer: new Set([...sheathing, ...ciTypeThickness, ...pic]),
     sheathing: new Set(sheathing),
     cladding: new Set(boundaryOptions.cladding.options.map((o) => o.id)),
     icf_form: new Set(icfData.forms.map((f) => f.label)),
@@ -149,6 +149,8 @@ describe('taxonomy lookup', () => {
       const polyiso = lookup.continuous_insulation[`Polyiso|${thickness}`]
       expect(polyiso).toBeDefined()
       expect(lookup.continuous_insulation[`PIC|${thickness}`]).toEqual(polyiso)
+      expect(lookup.interior_layer[`Polyiso|${thickness}`]).toEqual(polyiso)
+      expect(lookup.interior_layer[`PIC|${thickness}`]).toEqual(polyiso)
     }
   })
 

@@ -23,6 +23,12 @@ describe('opaqueWallArea (M1)', () => {
 })
 
 describe('resolveHouseDetails', () => {
+  it('missing or non-object houseDetails throws a clear error naming the house types', () => {
+    for (const bad of [undefined, null, 'singleDetached', ['singleDetached']]) {
+      expect(() => resolveHouseDetails(bad, builtIn)).toThrow(/houseDetails is required.*singleDetached/)
+    }
+  })
+
   it('marks supplied fields user and defaulted fields builtIn with their source', () => {
     const d = resolveHouseDetails({ houseType: 'singleDetached', storeys: 3 }, builtIn)
     expect(d.houseType).toEqual({ value: 'singleDetached', unit: null, kind: 'user' })

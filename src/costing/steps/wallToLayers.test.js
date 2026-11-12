@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import builtIn from '../builtIn.js'
 import wallToLayers from './wallToLayers.js'
+import layersToItems from './layersToItems.js'
 
 const worked = {
   wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
@@ -79,6 +80,22 @@ describe('wallToLayers', () => {
     }
     const r = wallToLayers(wall, builtIn)
     expect(r.layers.find((l) => l.slot === 'interiorLayer').lookup).toEqual({ section: 'interior_layer', key: 'XPS|1"' })
+  })
+
+  it('a service wall with PIC as its interior layer is costed as Polyiso', () => {
+    const svc = (material) => ({
+      wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
+      cavityType: '2x6 R20', hasServiceWall: true, serviceSpacing: '16"', serviceCavityMaterial: 'Fiberglass Batt',
+      serviceCavityType: '2x4 R12', interiorLayerMaterial: material, interiorLayerThickness: '1"',
+    })
+    const layer = (r) => r.layers.find((l) => l.slot === 'interiorLayer')
+    const pic = wallToLayers(svc('PIC'), builtIn)
+    expect(pic.status).toBe('ok')
+    expect(layer(pic).lookup).toEqual({ section: 'interior_layer', key: 'PIC|1"' })
+    const picItem = layersToItems(pic.layers, builtIn)
+    const polyItem = layersToItems(wallToLayers(svc('Polyiso'), builtIn).layers, builtIn)
+    expect(picItem.status).toBe('ok')
+    expect(layer(picItem).item).toEqual(layer(polyItem).item)
   })
 
   const svcBase = {
@@ -170,5 +187,25 @@ describe('wallToLayers', () => {
     expect(by.interiorFinish).toBe('wall builder default')
     expect(wallToLayers(worked, builtIn).layers[0].addedBy).toBe('pick')
     expect(r.layers.every((l) => l.description.length > 0)).toBe(true)
+  })
+
+  it('the two rule layers are described by the rules in the YAML', () => {
+    const r = wallToLayers(worked, builtIn)
+    const by = (slot) => r.layers.find((l) => l.slot === slot).description
+    expect(by('vapourBarrier')).toBe(builtIn.layerRules.vapour_barrier.description)
+    expect(by('strapping')).toBe(builtIn.layerRules.strapping.description)
+    expect(by('vapourBarrier')).toBe('6 mil poly')
+    expect(by('strapping')).toBe('1x3 strapping')
+  })
+
+  it('a rule that applies but adds a layer the tool has no place for throws, naming the rule', () => {
+    const extended = {
+      ...builtIn,
+      layerRules: {
+        ...builtIn.layerRules,
+        air_barrier: { adds: 'airBarrier', description: 'air barrier', applies_to: ['wood'], when: 'always' },
+      },
+    }
+    expect(() => wallToLayers(worked, extended)).toThrow(/air_barrier/)
   })
 })

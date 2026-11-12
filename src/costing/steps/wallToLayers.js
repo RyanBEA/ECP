@@ -9,6 +9,8 @@ import icfData from '../../data/generated/icf-data.json'
 
 const MM_PER_IN = 25.4
 const NOT_FINISHED = { status: 'notCosted', reason: 'wall not finished' }
+// The rule layers this function knows where to place.
+const RULE_PLACED = ['vapourBarrier', 'strapping']
 const noInch = (spacing) => (spacing || '').replace('"', '')
 
 // '1-1/2"' -> 1.5
@@ -148,8 +150,10 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
   const exterior = [cladding, ...(continuous ? [continuous] : [])]
   for (const [ruleId, rule] of Object.entries(builtIn.layerRules)) {
     if (!ruleApplies(rule, wallType, exterior)) continue
-    ruleLayers[rule.adds] = layer(rule.adds, 'rule_layers', rule.adds, `rule:${ruleId}`,
-      rule.adds === 'vapourBarrier' ? '6 mil poly' : '1x3 strapping')
+    if (!RULE_PLACED.includes(rule.adds)) {
+      throw new Error(`Layer rule ${ruleId} adds "${rule.adds}", which wallToLayers has no place for`)
+    }
+    ruleLayers[rule.adds] = layer(rule.adds, 'rule_layers', rule.adds, `rule:${ruleId}`, rule.description)
   }
 
   const outside = assemblyType === 'doubleStud'

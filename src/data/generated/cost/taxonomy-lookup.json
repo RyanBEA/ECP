@@ -681,6 +681,28 @@
       "match": "nearest",
       "stands_in_for": "Polyiso board, 3 in. The snapshot's polyisocyanurate boards stop at 2 in; the 2 in board is the closest of the same material, and understates the thicker board."
     },
+    "PIC|1\"": {
+      "target_id": "wall.continuous_insulation.isocyanurate_1in",
+      "match": "exact"
+    },
+    "PIC|1-1/2\"": {
+      "target_id": "wall.continuous_insulation.isocyanurate_1_5in",
+      "match": "exact"
+    },
+    "PIC|2\"": {
+      "target_id": "wall.continuous_insulation.isocyanurate_2in",
+      "match": "exact"
+    },
+    "PIC|2-1/2\"": {
+      "target_id": "wall.continuous_insulation.isocyanurate_2in",
+      "match": "nearest",
+      "stands_in_for": "Polyiso board, 2-1/2 in. The snapshot's polyisocyanurate boards stop at 2 in; the 2 in board is the closest of the same material, and understates the thicker board."
+    },
+    "PIC|3\"": {
+      "target_id": "wall.continuous_insulation.isocyanurate_2in",
+      "match": "nearest",
+      "stands_in_for": "Polyiso board, 3 in. The snapshot's polyisocyanurate boards stop at 2 in; the 2 in board is the closest of the same material, and understates the thicker board."
+    },
     "Mineral Wool (Rock Wool)|1\"": {
       "target_id": "wall.continuous_insulation.semi_rigid_fiberglass_1in",
       "match": "nearest",

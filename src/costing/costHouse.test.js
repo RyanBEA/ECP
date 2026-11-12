@@ -129,6 +129,10 @@ describe('an unfinished design wall', () => {
 })
 
 describe('input that cannot be used', () => {
+  it('missing houseDetails rejects with a clear error', async () => {
+    await expect(costHouse({ designPicks: built(design), baselineId: 'typicalTier2' })).rejects.toThrow(
+      /houseDetails is required/)
+  })
   it('an unknown baseline id rejects, naming the valid ids', async () => {
     await expect(run(built(design), 'typical')).rejects.toThrow(/codeMinimum, typicalTier2/)
   })

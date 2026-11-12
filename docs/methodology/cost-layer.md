@@ -137,7 +137,8 @@ for that wall type, which are also the layers the RSI calculation counts.
 | ICF | the form and core as one item; cladding; interior finish |
 
 - A double stud's three fills are the wall builder's one fill material. Each cavity fill is as deep as its
-  stud; the gap fill is the plate depth less the two stud depths.
+  stud; the gap fill is the plate depth less the two stud depths. Depths are sent in inches, converted from
+  the wall builder's millimetres without rounding.
 - Sheathing and cladding not chosen take the wall builder's defaults for the wall type. The interior finish
   is the 1/2 in drywall the RSI calculation assumes.
 

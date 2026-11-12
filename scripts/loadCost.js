@@ -49,7 +49,7 @@ const SETTINGS_SCHEMA = {
 }
 
 const HOUSE_SCHEMA = {
-  storeys: 'integer',
+  storeys: 'number',
   footprintLengthFt: 'number',
   footprintWidthFt: 'number',
   storeyHeightFt: 'number',
@@ -58,16 +58,39 @@ const HOUSE_SCHEMA = {
   rimJoistHeightFt: 'number',
 }
 
+// Range checks, applied after the type check. The house ranges match resolveHouseDetails in
+// src/costing/steps/quantities.js, so a default the loader accepts is one costHouse accepts.
+const checkRange = (file, key, value, ok, rule) => {
+  if (!ok(value)) throw new Error(`${file}: key "${key}" must be ${rule}, got ${value}`)
+}
+
+const HOUSE_RANGES = {
+  storeys: [(v) => v > 0, 'above 0'],
+  footprintLengthFt: [(v) => v > 0, 'above 0'],
+  footprintWidthFt: [(v) => v > 0, 'above 0'],
+  storeyHeightFt: [(v) => v > 0, 'above 0'],
+  glazingFraction: [(v) => v >= 0 && v < 1, 'at least 0 and below 1'],
+  rimJoistCount: [(v) => v >= 0 && Number.isInteger(v), 'a whole number, 0 or more'],
+  rimJoistHeightFt: [(v) => v >= 0, '0 or more'],
+}
+
 function validateSettings(file, data) {
   checkObject(file, '', data, SETTINGS_SCHEMA)
+  checkRange(file, 'rounding_unit_dollars', data.rounding_unit_dollars, (v) => v > 0, 'above 0')
 }
 
 function validateHouseDefaults(file, data) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping of house type to details`)
   for (const [houseType, details] of Object.entries(data)) {
     checkObject(file, `${houseType}.`, details, HOUSE_SCHEMA)
+    for (const [key, [ok, rule]] of Object.entries(HOUSE_RANGES)) {
+      checkRange(file, `${houseType}.${key}`, details[key], ok, rule)
+    }
   }
 }
+
+// The layer slots a rule may add. Adding one here means teaching wallToLayers where it goes.
+const RULE_SLOTS = ['vapourBarrier', 'strapping']
 
 function validateLayerRules(file, data) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping of rule name to rule`)
@@ -75,14 +98,18 @@ function validateLayerRules(file, data) {
     const where = `${name}.`
     if (!isObject(rule)) throw new Error(`${file}: ${name} must be a mapping`)
     for (const key of Object.keys(rule)) {
-      if (!['adds', 'applies_to', 'when'].includes(key)) {
+      if (!['adds', 'description', 'applies_to', 'when'].includes(key)) {
         throw new Error(`${file}: unknown key "${where}${key}"`)
       }
     }
-    for (const key of ['adds', 'applies_to', 'when']) {
+    for (const key of ['adds', 'description', 'applies_to', 'when']) {
       if (!(key in rule)) throw new Error(`${file}: missing required key "${where}${key}"`)
     }
     if (!isString(rule.adds)) throw new Error(`${file}: key "${where}adds" must be a string`)
+    if (!RULE_SLOTS.includes(rule.adds)) {
+      throw new Error(`${file}: key "${where}adds" is "${rule.adds}" (allowed: ${RULE_SLOTS.join(', ')})`)
+    }
+    if (!isString(rule.description)) throw new Error(`${file}: key "${where}description" must be a string`)
     if (!Array.isArray(rule.applies_to) || rule.applies_to.length === 0) {
       throw new Error(`${file}: key "${where}applies_to" must be a non-empty list`)
     }
@@ -95,6 +122,8 @@ function validateLayerRules(file, data) {
     }
     if (rule.when !== 'always') {
       checkObject(file, `${where}when.`, rule.when, { exterior_continuous_insulation_in_at_least: 'number' })
+      checkRange(file, `${where}when.exterior_continuous_insulation_in_at_least`,
+        rule.when.exterior_continuous_insulation_in_at_least, (v) => v >= 0, '0 or more')
     }
   }
 }

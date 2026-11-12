@@ -1,12 +1,15 @@
 # Which extra layers a wall gets beyond the ones the builder picked, and when.
 # Built-in values (ADR 0004). Placeholder: the rules and the 1.5 threshold are placeholders
 # pending review; the geometry and rounding unit live in the other cost files.
+# Each rule's description is the name its layer carries in the record.
 vapour_barrier:
   adds: vapourBarrier
+  description: 6 mil poly
   applies_to: [wood, steel]
   when: always
 strapping:
   adds: strapping
+  description: 1x3 strapping
   applies_to: [wood, steel]
   when:
     exterior_continuous_insulation_in_at_least: 1.5

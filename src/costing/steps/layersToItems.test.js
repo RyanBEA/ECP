@@ -30,13 +30,16 @@ describe('layersToItems', () => {
     expect(l.standsInFor.length).toBeGreaterThan(0)
   })
 
-  it('a double-stud fill carries installed_depth_in, rounded to 4 decimals', () => {
+  it('a double-stud fill carries installed_depth_in, in inches, as computed', () => {
     const r = items({
       wallType: 'wood', assemblyType: 'doubleStud', studSpacing: '16"', outerStud: '2x4', innerStud: '2x4',
       plate: '2x10', doubleStudMaterial: 'Loose Fill Cellulose',
     })
     const fills = r.layers.filter((l) => l.slot === 'cavityInsulation' || l.slot === 'gapFill')
-    expect(fills.map((l) => l.item.context.installed_depth_in)).toEqual([3.5039, 2.2441, 3.5039])
+    const depths = fills.map((l) => l.item.context.installed_depth_in)
+    ;[3.5039, 2.2441, 3.5039].forEach((d, i) => expect(depths[i]).toBeCloseTo(d, 4))
+    // unrounded: the outer cavity is 89 mm / 25.4
+    expect(depths[0]).toBe(89 / 25.4)
   })
 
   it('a layer whose key is missing from the lookup gives notCosted naming it', () => {
