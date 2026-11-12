@@ -1,0 +1,11 @@
+# House details the tool assumes for each house type until the builder changes them.
+# Built-in values (ADR 0004). Placeholder: the geometry (footprint, storey height, glazing,
+# rim joist) is a placeholder, not a checked figure.
+singleDetached:
+  storeys: 2
+  footprintLengthFt: 33
+  footprintWidthFt: 30
+  storeyHeightFt: 9
+  glazingFraction: 0.17
+  rimJoistCount: 2
+  rimJoistHeightFt: 1

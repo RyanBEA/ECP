@@ -1,0 +1,7 @@
+{
+  "region": "CA-NS",
+  "year": 2026,
+  "construction_context": "new_construction",
+  "wall_takeoff_unit": "per_sqft_wall",
+  "rounding_unit_dollars": 500
+}

@@ -20,6 +20,7 @@ import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import ExcelJS from 'exceljs'
 import { loadMaterials } from './loadMaterials.js'
+import { generateCost } from './generateCost.js'
 import { parallelPath, steelCavityPct, woodWallRsi, steelWallRsi } from './compute.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -476,6 +477,8 @@ async function main() {
   console.log(`  Wood single wall combos: ${woodCount}`)
   console.log(`  Steel single wall combos: ${steelCount}`)
   console.log(`  Double stud combos: ${dsCount}`)
+  generateCost()
+
   console.log('Done.')
 }
 

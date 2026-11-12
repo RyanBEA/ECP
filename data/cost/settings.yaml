@@ -1,0 +1,8 @@
+# Cost layer settings: which cost-system region and year the tool asks for, how a wall is
+# measured, and what dollar figure the differences are rounded to.
+# Built-in values (ADR 0004). Placeholder: rounding_unit_dollars is a placeholder, not a decision.
+region: CA-NS
+year: 2026
+construction_context: new_construction
+wall_takeoff_unit: per_sqft_wall
+rounding_unit_dollars: 500
