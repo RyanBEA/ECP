@@ -1,0 +1,1887 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "houseDetails": {
+      "houseType": {
+        "value": "singleDetached",
+        "unit": null,
+        "kind": "user"
+      },
+      "storeys": {
+        "value": 2,
+        "unit": "storeys",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.storeys"
+      },
+      "footprintLengthFt": {
+        "value": 33,
+        "unit": "ft",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.footprintLengthFt"
+      },
+      "footprintWidthFt": {
+        "value": 30,
+        "unit": "ft",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.footprintWidthFt"
+      },
+      "storeyHeightFt": {
+        "value": 9,
+        "unit": "ft",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.storeyHeightFt"
+      },
+      "glazingFraction": {
+        "value": 0.17,
+        "unit": "fraction",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.glazingFraction"
+      },
+      "rimJoistCount": {
+        "value": 2,
+        "unit": "count",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.rimJoistCount"
+      },
+      "rimJoistHeightFt": {
+        "value": 1,
+        "unit": "ft",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#singleDetached.rimJoistHeightFt"
+      }
+    },
+    "baseline": {
+      "id": {
+        "value": "typicalTier2",
+        "unit": null,
+        "kind": "user"
+      },
+      "picks": {
+        "value": {
+          "aboveGroundWalls": {
+            "kind": "built",
+            "wall": {
+              "wallType": "wood",
+              "assemblyType": "single",
+              "studSpacing": "16\"",
+              "cavityMaterial": "Fiberglass Batt",
+              "cavityType": "2x6 R24",
+              "contInsType": "XPS",
+              "contInsThickness": "1\"",
+              "sheathingId": "osb_11",
+              "claddingId": "vinyl_siding"
+            }
+          }
+        },
+        "unit": null,
+        "kind": "builtIn",
+        "from": "data/cost/baselines.yaml#typicalTier2"
+      }
+    },
+    "designPicks": {
+      "value": {
+        "aboveGroundWalls": {
+          "kind": "built",
+          "wall": {
+            "wallType": "wood",
+            "assemblyType": "single",
+            "studSpacing": "16\"",
+            "cavityMaterial": "Fiberglass Batt",
+            "cavityType": "2x6 R24",
+            "contInsType": "XPS",
+            "contInsThickness": "2\"",
+            "sheathingId": "osb_11",
+            "claddingId": "vinyl_siding"
+          }
+        }
+      },
+      "unit": null,
+      "kind": "user"
+    }
+  },
+  "quantities": {
+    "opaqueWallAreaSqFt": {
+      "value": 2134.44,
+      "unit": "sqft",
+      "kind": "calculated",
+      "formula": "M1",
+      "of": [
+        "storeyWallSqFt",
+        "rimJoistSqFt",
+        "openingsSqFt"
+      ]
+    },
+    "working": {
+      "perimeterFt": {
+        "value": 126,
+        "unit": "ft",
+        "kind": "calculated",
+        "formula": "M1",
+        "of": [
+          "footprintLengthFt",
+          "footprintWidthFt"
+        ]
+      },
+      "storeyWallSqFt": {
+        "value": 2268,
+        "unit": "sqft",
+        "kind": "calculated",
+        "formula": "M1",
+        "of": [
+          "perimeterFt",
+          "storeys",
+          "storeyHeightFt"
+        ]
+      },
+      "rimJoistSqFt": {
+        "value": 252,
+        "unit": "sqft",
+        "kind": "calculated",
+        "formula": "M1",
+        "of": [
+          "perimeterFt",
+          "rimJoistCount",
+          "rimJoistHeightFt"
+        ]
+      },
+      "openingsSqFt": {
+        "value": 385.56,
+        "unit": "sqft",
+        "kind": "calculated",
+        "formula": "M1",
+        "of": [
+          "storeyWallSqFt",
+          "glazingFraction"
+        ]
+      }
+    }
+  },
+  "houses": {
+    "design": {
+      "aboveGroundWalls": {
+        "status": "costed",
+        "pickFrom": "user",
+        "wallType": "singleStud",
+        "hasServiceWall": false,
+        "assumedWall": false,
+        "layers": [
+          {
+            "slot": "cladding",
+            "instance": 1,
+            "description": "Vinyl/Metal Siding (hollow-backed)",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.cladding.vinyl_siding",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#cladding.vinyl_siding"
+            },
+            "unitCost": {
+              "value": 4.05,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.cladding.vinyl_siding",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 4.05,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 8644.482,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "strapping",
+            "instance": 1,
+            "description": "1x3 strapping",
+            "addedBy": "rule:strapping",
+            "item": {
+              "itemId": "wall.strapping.1x3_16oc",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#rule_layers.strapping"
+            },
+            "unitCost": {
+              "value": 0.95,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.strapping.1x3_16oc",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 0.95,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.strapping.1x3_16oc, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 2027.7179999999998,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "continuousInsulation",
+            "instance": 1,
+            "description": "XPS 2\"",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.continuous_insulation.xps_iv_2in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#continuous_insulation.XPS|2\""
+            },
+            "unitCost": {
+              "value": 2.9,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.continuous_insulation.xps_iv_2in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 2.9,
+              "amount_material": 2.4,
+              "amount_labour": 0.5,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_2in, with an invented material and labour split, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 6189.876,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "sheathing",
+            "instance": 1,
+            "description": "7/16\" (11 mm) OSB",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.sheathing.waferboard_osb_7_16in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#sheathing.osb_11"
+            },
+            "unitCost": {
+              "value": 0.85,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.sheathing.waferboard_osb_7_16in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 0.85,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_7_16in, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 1814.274,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "framing",
+            "instance": 1,
+            "description": "2x6 studs at 16 in",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.framing.stud_2x6_16oc",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#framing.wood|2x6|16"
+            },
+            "unitCost": {
+              "value": 3.5,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.framing.stud_2x6_16oc",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 3.5,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_16oc, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 7470.54,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "cavityInsulation",
+            "instance": 1,
+            "description": "Fiberglass Batt 2x6 R24",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.cavity_insulation.r24_batt_2x6",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#cavity_insulation.wood|Fiberglass Batt|2x6 R24"
+            },
+            "unitCost": {
+              "value": 1.6,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.cavity_insulation.r24_batt_2x6",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 1.6,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r24_batt_2x6, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 3415.1040000000003,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "vapourBarrier",
+            "instance": 1,
+            "description": "6 mil poly",
+            "addedBy": "rule:vapour_barrier",
+            "item": {
+              "itemId": "wall.control_layer.poly_vapour_6mil",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#rule_layers.vapourBarrier"
+            },
+            "unitCost": {
+              "value": 0.23,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.control_layer.poly_vapour_6mil",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 0.23,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.control_layer.poly_vapour_6mil, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 490.92120000000006,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "interiorFinish",
+            "instance": 1,
+            "description": "1/2 in drywall",
+            "addedBy": "wall builder default",
+            "item": {
+              "itemId": "wall.interior_finish.gypsum_1_2in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#interior_finish.drywall"
+            },
+            "unitCost": {
+              "value": 1.65,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.interior_finish.gypsum_1_2in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 1.65,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 3521.826,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          }
+        ],
+        "unitTotal": {
+          "value": 15.73,
+          "unit": "$/sqft",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "layers.unitCost"
+          ]
+        },
+        "cost": {
+          "value": 33574.741200000004,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "layers.cost"
+          ]
+        }
+      }
+    },
+    "baseline": {
+      "aboveGroundWalls": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "wallType": "singleStud",
+        "hasServiceWall": false,
+        "assumedWall": false,
+        "layers": [
+          {
+            "slot": "cladding",
+            "instance": 1,
+            "description": "Vinyl/Metal Siding (hollow-backed)",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.cladding.vinyl_siding",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#cladding.vinyl_siding"
+            },
+            "unitCost": {
+              "value": 4.05,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.cladding.vinyl_siding",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 4.05,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 8644.482,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "continuousInsulation",
+            "instance": 1,
+            "description": "XPS 1\"",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.continuous_insulation.xps_iv_1in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#continuous_insulation.XPS|1\""
+            },
+            "unitCost": {
+              "value": 1.6,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.continuous_insulation.xps_iv_1in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 1.6,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_1in, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 3415.1040000000003,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "sheathing",
+            "instance": 1,
+            "description": "7/16\" (11 mm) OSB",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.sheathing.waferboard_osb_7_16in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#sheathing.osb_11"
+            },
+            "unitCost": {
+              "value": 0.85,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.sheathing.waferboard_osb_7_16in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 0.85,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_7_16in, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 1814.274,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "framing",
+            "instance": 1,
+            "description": "2x6 studs at 16 in",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.framing.stud_2x6_16oc",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#framing.wood|2x6|16"
+            },
+            "unitCost": {
+              "value": 3.5,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.framing.stud_2x6_16oc",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 3.5,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_16oc, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 7470.54,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "cavityInsulation",
+            "instance": 1,
+            "description": "Fiberglass Batt 2x6 R24",
+            "addedBy": "pick",
+            "item": {
+              "itemId": "wall.cavity_insulation.r24_batt_2x6",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#cavity_insulation.wood|Fiberglass Batt|2x6 R24"
+            },
+            "unitCost": {
+              "value": 1.6,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.cavity_insulation.r24_batt_2x6",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 1.6,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r24_batt_2x6, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 3415.1040000000003,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "vapourBarrier",
+            "instance": 1,
+            "description": "6 mil poly",
+            "addedBy": "rule:vapour_barrier",
+            "item": {
+              "itemId": "wall.control_layer.poly_vapour_6mil",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#rule_layers.vapourBarrier"
+            },
+            "unitCost": {
+              "value": 0.23,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.control_layer.poly_vapour_6mil",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 0.23,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.control_layer.poly_vapour_6mil, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 490.92120000000006,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          },
+          {
+            "slot": "interiorFinish",
+            "instance": 1,
+            "description": "1/2 in drywall",
+            "addedBy": "wall builder default",
+            "item": {
+              "itemId": "wall.interior_finish.gypsum_1_2in",
+              "kind": "sent"
+            },
+            "match": {
+              "value": "exact",
+              "kind": "builtIn",
+              "from": "data/cost/taxonomy-lookup.yaml#interior_finish.drywall"
+            },
+            "unitCost": {
+              "value": 1.65,
+              "unit": "$/sqft",
+              "kind": "returned"
+            },
+            "entry": {
+              "target_id": "wall.interior_finish.gypsum_1_2in",
+              "takeoff_unit": "per_sqft_wall",
+              "amount_overall": 1.65,
+              "amount_material": null,
+              "amount_labour": null,
+              "amount_components": null,
+              "field_availability": {
+                "n_total": 0,
+                "n_overall": 0,
+                "n_material": 0,
+                "n_labour": 0
+              },
+              "currency": "CAD",
+              "region_requested": "CA-NS",
+              "region_used": "CA-NS",
+              "year_requested": 2026,
+              "year_used": 2026,
+              "certainty": {
+                "tier": "low",
+                "sample_size": 0
+              },
+              "resolution_applied": {
+                "target_match": "exact"
+              },
+              "derivation": "Placeholder: an invented unit cost for wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+            },
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "cost": {
+              "value": 3521.826,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost",
+                "opaqueWallAreaSqFt"
+              ]
+            }
+          }
+        ],
+        "unitTotal": {
+          "value": 13.48,
+          "unit": "$/sqft",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "layers.unitCost"
+          ]
+        },
+        "cost": {
+          "value": 28772.2512,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "layers.cost"
+          ]
+        }
+      }
+    }
+  },
+  "requests": [
+    {
+      "house": "design",
+      "category": "aboveGroundWalls",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "wall.cladding.vinyl_siding",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.strapping.1x3_16oc",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.continuous_insulation.xps_iv_2in",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.sheathing.waferboard_osb_7_16in",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.framing.stud_2x6_16oc",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.cavity_insulation.r24_batt_2x6",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.control_layer.poly_vapour_6mil",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_wall"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "wall.cladding.vinyl_siding",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 4.05,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.strapping.1x3_16oc",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 0.95,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.strapping.1x3_16oc, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.continuous_insulation.xps_iv_2in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 2.9,
+            "amount_material": 2.4,
+            "amount_labour": 0.5,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_2in, with an invented material and labour split, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.sheathing.waferboard_osb_7_16in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 0.85,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_7_16in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.framing.stud_2x6_16oc",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 3.5,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_16oc, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.cavity_insulation.r24_batt_2x6",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 1.6,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r24_batt_2x6, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.control_layer.poly_vapour_6mil",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 0.23,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.control_layer.poly_vapour_6mil, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 1.65,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "baseline",
+      "category": "aboveGroundWalls",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "wall.cladding.vinyl_siding",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.sheathing.waferboard_osb_7_16in",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.framing.stud_2x6_16oc",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.cavity_insulation.r24_batt_2x6",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.control_layer.poly_vapour_6mil",
+            "takeoff_unit": "per_sqft_wall"
+          },
+          {
+            "target_id": "wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_wall"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "wall.cladding.vinyl_siding",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 4.05,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 1.6,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.continuous_insulation.xps_iv_1in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.sheathing.waferboard_osb_7_16in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 0.85,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.sheathing.waferboard_osb_7_16in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.framing.stud_2x6_16oc",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 3.5,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.framing.stud_2x6_16oc, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.cavity_insulation.r24_batt_2x6",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 1.6,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r24_batt_2x6, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.control_layer.poly_vapour_6mil",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 0.23,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.control_layer.poly_vapour_6mil, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_wall",
+            "amount_overall": 1.65,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    }
+  ],
+  "differences": {
+    "aboveGroundWalls": {
+      "exact": {
+        "value": 4802.490000000005,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.aboveGroundWalls.cost",
+          "houses.baseline.aboveGroundWalls.cost"
+        ]
+      },
+      "display": {
+        "value": 5000,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M4",
+        "of": [
+          "exact",
+          "settings.roundingUnitDollars"
+        ]
+      },
+      "madeOf": [
+        {
+          "slot": "cladding",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.cladding.vinyl_siding",
+            "description": "Vinyl/Metal Siding (hollow-backed)",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 4.05
+          },
+          "baseline": {
+            "itemId": "wall.cladding.vinyl_siding",
+            "description": "Vinyl/Metal Siding (hollow-backed)",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 4.05
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        },
+        {
+          "slot": "strapping",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.strapping.1x3_16oc",
+            "description": "1x3 strapping",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 0.95
+          },
+          "baseline": null,
+          "same": false,
+          "unitDifference": 0.95,
+          "difference": 2027.7179999999998
+        },
+        {
+          "slot": "continuousInsulation",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.continuous_insulation.xps_iv_2in",
+            "description": "XPS 2\"",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 2.9
+          },
+          "baseline": {
+            "itemId": "wall.continuous_insulation.xps_iv_1in",
+            "description": "XPS 1\"",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 1.6
+          },
+          "same": false,
+          "unitDifference": 1.2999999999999998,
+          "difference": 2774.7719999999995
+        },
+        {
+          "slot": "sheathing",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.sheathing.waferboard_osb_7_16in",
+            "description": "7/16\" (11 mm) OSB",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 0.85
+          },
+          "baseline": {
+            "itemId": "wall.sheathing.waferboard_osb_7_16in",
+            "description": "7/16\" (11 mm) OSB",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 0.85
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        },
+        {
+          "slot": "framing",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.framing.stud_2x6_16oc",
+            "description": "2x6 studs at 16 in",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 3.5
+          },
+          "baseline": {
+            "itemId": "wall.framing.stud_2x6_16oc",
+            "description": "2x6 studs at 16 in",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 3.5
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        },
+        {
+          "slot": "cavityInsulation",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.cavity_insulation.r24_batt_2x6",
+            "description": "Fiberglass Batt 2x6 R24",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 1.6
+          },
+          "baseline": {
+            "itemId": "wall.cavity_insulation.r24_batt_2x6",
+            "description": "Fiberglass Batt 2x6 R24",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 1.6
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        },
+        {
+          "slot": "vapourBarrier",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.control_layer.poly_vapour_6mil",
+            "description": "6 mil poly",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 0.23
+          },
+          "baseline": {
+            "itemId": "wall.control_layer.poly_vapour_6mil",
+            "description": "6 mil poly",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 0.23
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        },
+        {
+          "slot": "interiorFinish",
+          "instance": 1,
+          "design": {
+            "itemId": "wall.interior_finish.gypsum_1_2in",
+            "description": "1/2 in drywall",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 1.65
+          },
+          "baseline": {
+            "itemId": "wall.interior_finish.gypsum_1_2in",
+            "description": "1/2 in drywall",
+            "match": "exact",
+            "drawnFrom": {
+              "target_match": "exact"
+            },
+            "unitCost": 1.65
+          },
+          "same": true,
+          "unitDifference": 0,
+          "difference": 0
+        }
+      ]
+    },
+    "house": {
+      "exact": {
+        "value": 4802.490000000005,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "differences.aboveGroundWalls.exact"
+        ]
+      },
+      "display": {
+        "value": 5000,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M4",
+        "of": [
+          "exact",
+          "settings.roundingUnitDollars"
+        ]
+      }
+    }
+  },
+  "settings": {
+    "region": {
+      "value": "CA-NS",
+      "unit": null,
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#region"
+    },
+    "year": {
+      "value": 2026,
+      "unit": null,
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#year"
+    },
+    "constructionContext": {
+      "value": "new_construction",
+      "unit": null,
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#construction_context"
+    },
+    "wallTakeoffUnit": {
+      "value": "per_sqft_wall",
+      "unit": null,
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#wall_takeoff_unit"
+    },
+    "roundingUnitDollars": {
+      "value": 500,
+      "unit": "$",
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#rounding_unit_dollars"
+    }
+  }
+}
