@@ -118,6 +118,10 @@ The rounding unit is a built-in value (`data/cost/settings.yaml`), $500 while co
 Rounding is applied once, to a figure about to be shown. A rounded figure is never used in another
 calculation, and no intermediate value is rounded.
 
+Before the rounding step, the figure is taken to the nearest cent, so that arithmetic noise far smaller
+than a cent cannot move a figure off an exact half-way point. This applies only to deciding the displayed
+figure: the exact figure is kept unchanged in the record and in every sum.
+
 Worked: $4,802.49 is shown as **+$5,000**. Other cases: $4,235.49 shows $4,000; $750 shows $1,000;
 -$750 shows -$1,000; $250 shows $500.
 
