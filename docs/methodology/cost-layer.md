@@ -4,7 +4,7 @@ How the ECP Calculator works out a cost difference. Each formula has a number (M
 the tests and the record of a costed house cite. Formulas are few on purpose: values are checked in
 `data/cost/*.yaml`, formulas are checked here.
 
-Status: written 2026-11-12 for piece 1 (above-ground walls, single detached houses). Checked by Ryan: not yet.
+Status: written 2026-11-12 for piece 1 (above-ground walls, single detached houses). Checked by Ryan: 2026-11-12, no changes.
 
 Every dollar figure below uses invented placeholder unit costs. They show the arithmetic, not real prices.
 
