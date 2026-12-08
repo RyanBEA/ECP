@@ -14,7 +14,8 @@ The framing memo is the starting point for any cost-layer work: `docs/superpower
 
 ### Where things stand
 
-- **Ledger:** whiteboard session `ecp-cost-layer-progress` (https://bae.tailf67313.ts.net:9443/#ecp-cost-layer-progress/Progress). It holds one page, "Progress", and nothing else. Update it only when the overall plan moves (a piece changes status, or Ryan makes a call); never add tabs to it.
+- **Ledger:** whiteboard session `ecp-cost-layer-progress` (https://bae.tailf67313.ts.net:9443/#ecp-cost-layer-progress/Progress). It holds one page, "Progress", and nothing else. Update it only when the overall plan moves (a piece changes status, or a partner makes a call); never add tabs to it.
+- **Orientation:** whiteboard session `ecp-calculator-orientation` (https://bae.tailf67313.ts.net:9443/#ecp-calculator-orientation/Start%20here). The front door for someone new to the codebase: a snapshot of 2026-12-08 that links to the boards below. Its working files are in `docs/superpowers/tmp/orientation-board/`.
 - **Whiteboard bin:** `ecp`. Every whiteboard session for this repo goes there. Design working pages are in session `ecp-cost-layer-production-build`.
 - **Work items:** `bd list`. One epic per piece, `ecp-1-foundations` to `ecp-6-performance-doorway`, worked in that order. The store is local to this checkout (`.beads/` is excluded from git because the repo is public).
 - **Handoffs:** `docs/superpowers/handoffs/`, newest first. Read the latest before starting.
@@ -40,11 +41,11 @@ Working prototypes of all three capabilities exist on `origin/cost-ui-2` (Capabi
 
 ### What "production-ready" means here
 
-The calculations are correct and reliable: there is a written methodology for every figure the tool shows, Ryan has checked it, and tests show the code follows it. The user interface matters, but the engineering is what the tool's reputation rests on. Above-ground effective RSI on `main` has had that scrutiny; nothing in the prototypes has.
+The calculations are correct and reliable: there is a written methodology for every figure the tool shows, a partner (Ryan or Mark) has checked it, and tests show the code follows it. Either partner can make any decision or sign-off in this build (Ryan, 2026-12-08); do not record open items as waiting on one of them in particular. The user interface matters, but the engineering is what the tool's reputation rests on. Above-ground effective RSI on `main` has had that scrutiny; nothing in the prototypes has.
 
 ### How the code is organized
 
-- **Deep modules, strictly.** Each module has a small interface that hides its behaviour. Ryan must be able to follow every module's interface and what crosses each seam between modules, without reading front-end internals.
+- **Deep modules, strictly.** Each module has a small interface that hides its behaviour. Ryan and Mark must be able to follow every module's interface and what crosses each seam between modules, without reading front-end internals.
 - **The cost-system seam.** Prices will come from an external cost system over an API. The path from that call to what the builder sees must be easy to follow end to end.
 - **Tests first.** Write the failing test from the methodology, then the code.
 - **Vocabulary** goes in `CONTEXT.md` at the repo root and **decisions** go in `docs/adr/`, one file per decision. Read `CONTEXT.md` before reading code, and `docs/adr/README.md` before writing an ADR. Add a term or an ADR when a design introduces one. ADRs cover code in this repo only. Project-wide decisions are recorded in the consulting project folder and are cited from ADRs, not copied.
