@@ -7,8 +7,8 @@ import PrintSummary from './components/PrintSummary'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
 import { buildPrintEvent, sendPrintEvent } from './utils/printEvent'
 
-const APP_VERSION = '1.2.2'
-const APP_UPDATED = '2026-10-14'
+const APP_VERSION = '1.2.3'
+const APP_UPDATED = '2026-12-10'
 
 export default function App() {
   // Track dark mode - default to system preference
@@ -145,13 +145,14 @@ export default function App() {
       </header>
 
       <section className="app-intro">
-        <strong>Prescriptive Tier 2 Compliance Calculator</strong>
+        <strong>Prescriptive {selectedTier.label} Compliance Calculator</strong>
         <p>
           Estimate how many energy conservation points your building design earns under NBC 2020
-          Subsection 9.36.8 (Prescriptive Path) for Climate Zone 6. Tier 2 requires a minimum of
-          10 points from Tables 9.36.8.4 through 9.36.8.10. This tool makes several simplifying
-          assumptions—discuss your Tier 2 compliance strategy with your building official when
-          applying for your building permit.
+          Subsection 9.36.8 (Prescriptive Path) for Climate Zone 6. {selectedTier.label} requires
+          a minimum of {selectedTier.points} points from Tables 9.36.8.4 through 9.36.8.10. To
+          check a different tier, change it in the dropdown above. This tool makes several
+          simplifying assumptions—discuss your {selectedTier.label} compliance strategy with your
+          building official when applying for your building permit.
         </p>
       </section>
 

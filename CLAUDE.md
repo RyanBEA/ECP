@@ -93,9 +93,10 @@ Eight scoring categories, each with point thresholds from NBC 2020 Tables 9.36.8
 **Before every push to remote, always:**
 
 1. Bump the patch version in `package.json` (e.g. `1.0.1` → `1.0.2`)
-2. Update the footer string in `src/App.jsx` to match — both the version number and today's date:
+2. Update the footer constants near the top of `src/App.jsx` to match — both the version number and today's date:
    ```jsx
-   <span className="footer-version">v1.0.2 — Updated YYYY-MM-DD</span>
+   const APP_VERSION = '1.0.2'
+   const APP_UPDATED = 'YYYY-MM-DD'
    ```
 
 Use semantic versioning: patch (`x.x.N`) for bug fixes and minor updates, minor (`x.N.0`) for significant new features.

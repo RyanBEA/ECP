@@ -156,7 +156,7 @@ App
 │   └── PointsCounter
 │
 ├── <section class="app-intro">
-│   └── Prescriptive Tier 2 intro text + assumptions disclaimer
+│   └── Prescriptive intro text (tier label/points follow selected tier) + assumptions disclaimer
 │
 ├── <main>
 │   ├── WallBuilder (for category.type === 'wallBuilder')
