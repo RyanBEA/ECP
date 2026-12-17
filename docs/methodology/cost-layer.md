@@ -190,10 +190,11 @@ window area 442.26 - 40 = **402.26 sq ft**; doors **2**.
 ### M6 Below-grade wall area
 
 ```
-below-grade wall = exposed perimeter x basement (or crawl space) wall height
+below-grade wall = exposed perimeter x basement wall height
 ```
 
-None on a slab or a mini-home. Each layer of the assumed below-grade wall for the picked RSI level is costed
+None on a crawl space or a slab: a crawl space is taken as vented, with no insulated wall, and its exposed
+floor is out of scope (Ryan, 2026-12-17). A mini-home sits on a crawl space. Each layer of the assumed below-grade wall for the picked RSI level is costed
 per sq ft of this area, as M2 does above ground. Worked: 126 x 8 = **1,008 sq ft**.
 
 ### M7 Items costed once per house
@@ -254,8 +255,8 @@ heated volume = floor area above ground x storey height
               + footprint x basement wall height (basement only)
 ```
 
-Used only by the check that Typical Tier 2 reaches 10 points for every stored house. A crawl space is not
-counted until the crawl space question is settled. Worked: 1,980 x 9 + 990 x 8 = 25,740 cu ft =
+Used only by the check that Typical Tier 2 reaches 10 points for every stored house. A vented crawl space is not
+counted. Worked: 1,980 x 9 + 990 x 8 = 25,740 cu ft =
 **728.87 m³** (x 0.0283168).
 
 ## Rules that are not formulas
