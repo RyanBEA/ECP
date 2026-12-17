@@ -164,13 +164,18 @@ export default function buildDisplay(record, words, assumed) {
       unchanged: diff.madeOf.filter((row) => row.same).map((row) => compact({ slot: row.slot, instance: row.instance, description: row.description })),
     }
 
+    // Neither house has anything to price here (untested airtightness in both): say so, show no pair.
+    const nothingPriced = lines.design.length === 0 && lines.baseline.length === 0
     let split
-    if (diff.split.available) {
+    if (nothingPriced) {
+      split = { available: false, reason: words.split_words.noPair }
+    } else if (diff.split.available) {
       const [material, labour] = roundToAddUp([diff.split.material.value, diff.split.labour.value], figure.value, detailUnit)
       const of = [`differences.${category}.split.material`, `differences.${category}.split.labour`, ...figure.of]
       split = {
         available: true, material: calculated(material, '$', 'M9', of), labour: calculated(labour, '$', 'M9', of),
         ownPrice: { material: ownMarks([category], 'material'), labour: ownMarks([category], 'labour') },
+        signs: { material: signed(material), labour: signed(labour) },
       }
     } else {
       split = { available: false, reason: words.split_words.noPair }
@@ -226,7 +231,9 @@ export default function buildDisplay(record, words, assumed) {
       },
       pickDescriptions: pickDescriptions(category),
       costedAs: costedAs(category),
-      quantityLine: quantityLine(lines.design, words),
+      ...(nothingPriced
+        ? { nothingPriced: true, nothingPricedWords: builtInValue(words.nothing_priced_words, null, wordsSource('nothing_priced_words')) }
+        : { quantityLine: quantityLine(lines.design, words) }),
       madeOf,
       split,
       prices: [...prices.values()],

@@ -242,3 +242,28 @@ describe('gate 2, finding 3: RSI levels to two decimals, as on the Points tab', 
     expect(r.display.detail.aboveGroundWalls.pickDescriptions.design).toBe('RSI 3.96 wall')
   })
 })
+
+describe('gate 4: a signed pair, and a category with nothing priced says so', () => {
+  it('the material and labour pair carries a sign and its word', async () => {
+    const r = await run({ aboveGroundWalls: { kind: 'built', wall: wood({ contInsThickness: '1"', claddingId: 'fiber_cement' }) } })
+    const s = r.display.detail.aboveGroundWalls.split
+    expect(s.available).toBe(true)
+    for (const part of ['material', 'labour']) {
+      const sign = s[part].value > 0 ? 'more' : s[part].value < 0 ? 'less' : 'same'
+      expect(s.signs[part]).toMatchObject({ sign, signWord: { kind: 'builtIn', from: `data/cost/display-words.yaml#sign_words.${sign}` } })
+    }
+  })
+
+  it('a category neither house prices (untested airtightness in both) says so, with no pair, rows or editor', async () => {
+    const r = await run({})
+    const d = r.display.detail.airtightness
+    expect(d.nothingPriced).toBe(true)
+    expect(d.nothingPricedWords).toMatchObject({ value: 'Nothing in this category is priced for either house.', kind: 'builtIn' })
+    expect(d.split.available).toBe(false)
+    expect(d.split.material).toBeUndefined()
+    expect(d.madeOf.rows).toEqual([])
+    expect(d.prices).toEqual([])
+    expect(d.quantityLine).toBeUndefined()
+    expect(r.display.detail.ventilation.nothingPriced).toBeUndefined()
+  })
+})

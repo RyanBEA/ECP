@@ -7741,6 +7741,26 @@
               "design": false,
               "baseline": false
             }
+          },
+          "signs": {
+            "material": {
+              "sign": "more",
+              "signWord": {
+                "value": "more",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.more"
+              }
+            },
+            "labour": {
+              "sign": "more",
+              "signWord": {
+                "value": "more",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.more"
+              }
+            }
           }
         },
         "prices": [
@@ -8680,6 +8700,26 @@
               "design": false,
               "baseline": false
             }
+          },
+          "signs": {
+            "material": {
+              "sign": "same",
+              "signWord": {
+                "value": "the same",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.same"
+              }
+            },
+            "labour": {
+              "sign": "same",
+              "signWord": {
+                "value": "the same",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.same"
+              }
+            }
           }
         },
         "prices": [
@@ -8863,50 +8903,20 @@
           "baseline": "Not tested"
         },
         "costedAs": {},
-        "quantityLine": {
-          "text": "",
-          "of": []
+        "nothingPriced": true,
+        "nothingPricedWords": {
+          "value": "Nothing in this category is priced for either house.",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#nothing_priced_words"
         },
         "madeOf": {
           "rows": [],
           "unchanged": []
         },
         "split": {
-          "available": true,
-          "material": {
-            "value": 0,
-            "unit": "$",
-            "kind": "calculated",
-            "formula": "M9",
-            "of": [
-              "differences.airtightness.split.material",
-              "differences.airtightness.split.labour",
-              "differences.airtightness.exact",
-              "settings.detailRoundingUnitDollars"
-            ]
-          },
-          "labour": {
-            "value": 0,
-            "unit": "$",
-            "kind": "calculated",
-            "formula": "M9",
-            "of": [
-              "differences.airtightness.split.material",
-              "differences.airtightness.split.labour",
-              "differences.airtightness.exact",
-              "settings.detailRoundingUnitDollars"
-            ]
-          },
-          "ownPrice": {
-            "material": {
-              "design": false,
-              "baseline": false
-            },
-            "labour": {
-              "design": false,
-              "baseline": false
-            }
-          }
+          "available": false,
+          "reason": "Material and labour aren't shown because a price in this category comes as a total only."
         },
         "prices": []
       },
@@ -9134,6 +9144,26 @@
             "labour": {
               "design": false,
               "baseline": false
+            }
+          },
+          "signs": {
+            "material": {
+              "sign": "same",
+              "signWord": {
+                "value": "the same",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.same"
+              }
+            },
+            "labour": {
+              "sign": "same",
+              "signWord": {
+                "value": "the same",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.same"
+              }
             }
           }
         },

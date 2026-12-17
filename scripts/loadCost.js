@@ -414,7 +414,7 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
-    quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping',
+    quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping', nothing_priced_words: 'string',
     baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
   })
   checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))

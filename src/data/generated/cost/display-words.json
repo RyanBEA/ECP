@@ -31,6 +31,7 @@
     "less": "less",
     "same": "the same"
   },
+  "nothing_priced_words": "Nothing in this category is priced for either house.",
   "not_costed_words": {
     "heatedVolume": "earns points; not costed"
   },
