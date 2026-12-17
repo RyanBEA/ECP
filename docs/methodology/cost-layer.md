@@ -207,6 +207,9 @@ per sq ft of this area, as M2 does above ground. Worked: 126 x 8 = **1,008 sq ft
 
 Worked: 3 bedrooms, maximum 32 L/s, so the **45 L/s** class; a **50 gal** tank.
 
+A water heater part the cost system has no estimate for counts as $0, and the record says so; it does not make
+water heating "Not costed" (Ryan, 2026-12-17: "it depends on what the cost system has").
+
 ### M8 Material and labour
 
 ```
