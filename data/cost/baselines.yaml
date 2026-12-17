@@ -1,9 +1,18 @@
-# What each baseline house contains, per card. Only the above-ground walls card is covered so far.
-# A pick is either { kind: rsiLevel, rsi } (the wall assumed for that RSI level, from
+# What each baseline house contains, per card (cost tab design 5.4). Built-in values (ADR 0004).
+# Placeholders: what each baseline contains is BEA's to define.
+# aboveGroundWalls is { kind: rsiLevel, rsi } (the wall assumed for that RSI level, from
 # assumed-walls.yaml) or { kind: built, wall } (a wall-builder selection object).
-# Built-in values (ADR 0004). Placeholders: what each baseline contains is BEA's to define.
+# belowGradeWalls { rsi } names an assumed foundation wall; windowsDoors { u }, airtightness { ach }
+# (null: untested) and ventilation { sre } name rows of taxonomy-lookup.yaml; waterHeating { type }
+# names a water heater of that file. ventilation.onSlab, onCrawlSpace and miniHome, when present,
+# replace sre on that foundation, or on a mini-home (src/costing/baselineVentilation.js).
 codeMinimum:
   aboveGroundWalls: { kind: rsiLevel, rsi: 2.97 }
+  belowGradeWalls: { rsi: 2.98 }
+  windowsDoors: { u: 1.61 }
+  airtightness: { ach: null }
+  ventilation: { sre: 60 }
+  waterHeating: { type: electricTank }
 typicalTier2:
   aboveGroundWalls:
     kind: built
@@ -17,3 +26,8 @@ typicalTier2:
       contInsThickness: '1"'
       sheathingId: osb_11
       claddingId: vinyl_siding
+  belowGradeWalls: { rsi: 3.46 }
+  windowsDoors: { u: 1.61 }
+  airtightness: { ach: null }
+  ventilation: { sre: 65, onSlab: 75, onCrawlSpace: 75, miniHome: 65 }
+  waterHeating: { type: electricTank }

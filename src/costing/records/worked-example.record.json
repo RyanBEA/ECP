@@ -71,6 +71,24 @@
               "sheathingId": "osb_11",
               "claddingId": "vinyl_siding"
             }
+          },
+          "belowGradeWalls": {
+            "rsi": 3.46
+          },
+          "windowsDoors": {
+            "u": 1.61
+          },
+          "airtightness": {
+            "ach": null
+          },
+          "ventilation": {
+            "sre": 65,
+            "onSlab": 75,
+            "onCrawlSpace": 75,
+            "miniHome": 65
+          },
+          "waterHeating": {
+            "type": "electricTank"
           }
         },
         "unit": null,

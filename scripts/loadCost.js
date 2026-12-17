@@ -362,28 +362,76 @@ function validateAssumedWalls(file, data) {
   })
 }
 
-// `assumed` is the list of assumed walls already loaded; a baseline may name only their levels.
+// A baseline names a pick for each card; each must be one the cost layer can price: an assumed wall
+// for the above-ground and below-grade walls, a row of the taxonomy lookup for the other cards.
+const BASELINE_CARDS = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
+
 function validateBaselines(file, data, dir, loaded) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping of baseline to picks`)
   const levels = (loaded.assumedWalls ?? []).map((row) => row.rsiLevel)
+  const foundationLevels = (loaded.assumedFoundations ?? []).map((row) => row.rsiLevel)
+  const lookup = loaded.taxonomyLookup
+  const needRow = (where, category, key) => {
+    if (lookup && !Object.hasOwn(lookup[category], key)) {
+      throw new Error(`${file}: "${where}" names ${JSON.stringify(key)}, which is not a ${category} option of taxonomy-lookup.yaml (${Object.keys(lookup[category]).join(', ')})`)
+    }
+  }
   for (const [baseline, cards] of Object.entries(data)) {
     if (!isObject(cards)) throw new Error(`${file}: ${baseline} must be a mapping`)
     for (const [card, pick] of Object.entries(cards)) {
       const where = `${baseline}.${card}`
-      if (card !== 'aboveGroundWalls') {
-        throw new Error(`${file}: unknown key "${where}" (allowed: aboveGroundWalls)`)
+      if (!BASELINE_CARDS.includes(card)) {
+        throw new Error(`${file}: unknown key "${where}" (allowed: ${BASELINE_CARDS.join(', ')})`)
       }
       if (!isObject(pick)) throw new Error(`${file}: "${where}" must be a mapping`)
-      if (pick.kind === 'rsiLevel') {
-        checkObject(file, `${where}.`, pick, { kind: 'string', rsi: 'number' })
-        if (!levels.includes(pick.rsi)) {
-          throw new Error(`${file}: "${where}" names rsi ${pick.rsi}, which has no assumed wall (levels: ${levels.join(', ')})`)
+      switch (card) {
+        case 'aboveGroundWalls':
+          if (pick.kind === 'rsiLevel') {
+            checkObject(file, `${where}.`, pick, { kind: 'string', rsi: 'number' })
+            if (!levels.includes(pick.rsi)) {
+              throw new Error(`${file}: "${where}" names rsi ${pick.rsi}, which has no assumed wall (levels: ${levels.join(', ')})`)
+            }
+          } else if (pick.kind === 'built') {
+            checkObject(file, `${where}.`, pick, { kind: 'string', wall: 'wall' })
+            validateWall(file, `${where}.wall.`, pick.wall)
+          } else {
+            throw new Error(`${file}: key "${where}.kind" must be rsiLevel or built`)
+          }
+          break
+        case 'belowGradeWalls':
+          checkObject(file, `${where}.`, pick, { rsi: 'number' })
+          if (loaded.assumedFoundations && !foundationLevels.includes(pick.rsi)) {
+            throw new Error(`${file}: "${where}" names rsi ${pick.rsi}, which has no assumed foundation wall (levels: ${foundationLevels.join(', ')})`)
+          }
+          break
+        case 'windowsDoors':
+          checkObject(file, `${where}.`, pick, { u: 'number' })
+          needRow(where, 'windowsDoors', String(pick.u))
+          break
+        case 'airtightness':
+          if (!Object.hasOwn(pick, 'ach') || Object.keys(pick).length !== 1) {
+            throw new Error(`${file}: "${where}" must be { ach: <number or null> }`)
+          }
+          if (pick.ach !== null) {
+            checkObject(file, `${where}.`, pick, { ach: 'number' })
+            needRow(where, 'airtightness', String(pick.ach))
+          } else needRow(where, 'airtightness', 'untested')
+          break
+        case 'ventilation': {
+          const { onSlab, onCrawlSpace, miniHome, ...rest } = pick
+          checkObject(file, `${where}.`, rest, { sre: 'number' })
+          needRow(where, 'ventilation', String(pick.sre))
+          for (const [key, value] of Object.entries({ onSlab, onCrawlSpace, miniHome })) {
+            if (value === undefined) continue
+            if (!isNumber(value)) throw new Error(`${file}: key "${where}.${key}" must be a number`)
+            needRow(`${where}.${key}`, 'ventilation', String(value))
+          }
+          break
         }
-      } else if (pick.kind === 'built') {
-        checkObject(file, `${where}.`, pick, { kind: 'string', wall: 'wall' })
-        validateWall(file, `${where}.wall.`, pick.wall)
-      } else {
-        throw new Error(`${file}: key "${where}.kind" must be rsiLevel or built`)
+        case 'waterHeating':
+          checkObject(file, `${where}.`, pick, { type: 'string' })
+          needRow(where, 'waterHeating', pick.type)
+          break
       }
     }
   }
@@ -394,10 +442,10 @@ const FILES = [
   { prop: 'houseDefaults', file: 'house-defaults.yaml', validate: validateHouseDefaults, required: true },
   { prop: 'layerRules', file: 'layer-rules.yaml', validate: validateLayerRules, required: true },
   { prop: 'assumedWalls', file: 'assumed-walls.yaml', validate: validateAssumedWalls, required: true },
-  { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
   { prop: 'taxonomyLookup', file: 'taxonomy-lookup.yaml', validate: validateTaxonomyLookup, required: true },
   { prop: 'waterHeaterParts', file: 'water-heater-parts.yaml', validate: validateWaterHeaterParts, required: true },
   { prop: 'assumedFoundations', file: 'assumed-foundations.yaml', validate: validateAssumedFoundations, required: true },
+  { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
 ]
 
 export function loadCost(dir = defaultCostDir) {
