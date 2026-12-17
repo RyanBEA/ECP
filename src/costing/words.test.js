@@ -19,15 +19,18 @@ describe('baselineContents', () => {
 
   it('with the foundation unanswered, the HRV and the below-grade wall say they depend on it', () => {
     const lines = baselineContents('typicalTier2', {})
-    expect(line(lines, 'ventilation')).toEqual({ category: 'ventilation', description: 'HRV 65% SRE (75% on a slab or crawl space)', dependsOn: 'foundation' })
-    expect(line(lines, 'belowGradeWalls')).toMatchObject({ dependsOn: 'foundation' })
+    expect(line(baselineContents('typicalTier2', { houseType: 'rowEnd' }), 'ventilation'))
+      .toMatchObject({ description: 'HRV 65% SRE (75% on a slab or crawl space)', dependsOn: ['foundation'] })
+    expect(line(baselineContents('typicalTier2', { houseType: 'rowEnd' }), 'belowGradeWalls')).toMatchObject({ dependsOn: ['foundation'] })
+    expect(line(lines, 'belowGradeWalls').dependsOn).toEqual(['houseType', 'foundation'])
     expect(line(lines, 'belowGradeWalls').description).toMatch(/RSI 3\.46/)
     expect(line(lines, 'belowGradeWalls').description).toMatch(/basement/)
   })
 
   it('a mini-home answered: HRV 65% SRE, nothing depends on the foundation', () => {
     const lines = baselineContents('typicalTier2', { houseType: 'miniHome' })
-    expect(line(lines, 'ventilation')).toEqual({ category: 'ventilation', description: 'HRV 65% SRE' })
+    expect(line(lines, 'ventilation')).toMatchObject({ category: 'ventilation', description: 'HRV 65% SRE' })
+    expect(line(lines, 'ventilation').dependsOn).toBeUndefined()
     expect(line(lines, 'belowGradeWalls').dependsOn).toBeUndefined()
     expect(line(lines, 'belowGradeWalls').description).toMatch(/no below-grade wall/i)
   })
@@ -38,13 +41,16 @@ describe('baselineContents', () => {
     ['crawlSpace', 'HRV 75% SRE', 'No below-grade wall on a vented crawl space'],
   ])('foundation %s answered', (foundation, hrv, below) => {
     const lines = baselineContents('typicalTier2', { houseType: 'singleDetached', foundation })
-    expect(line(lines, 'ventilation')).toEqual({ category: 'ventilation', description: hrv })
-    expect(line(lines, 'belowGradeWalls')).toEqual({ category: 'belowGradeWalls', description: below })
+    expect(line(lines, 'ventilation')).toMatchObject({ category: 'ventilation', description: hrv })
+    expect(line(lines, 'ventilation').dependsOn).toBeUndefined()
+    expect(line(lines, 'belowGradeWalls')).toMatchObject({ category: 'belowGradeWalls', description: below })
+    expect(line(lines, 'belowGradeWalls').dependsOn).toBeUndefined()
   })
 
   it('Code minimum: one HRV whatever the foundation, its walls by RSI', () => {
     const lines = baselineContents('codeMinimum', {})
-    expect(line(lines, 'ventilation')).toEqual({ category: 'ventilation', description: 'HRV 60% SRE' })
+    expect(line(lines, 'ventilation')).toMatchObject({ category: 'ventilation', description: 'HRV 60% SRE' })
+    expect(line(lines, 'ventilation').dependsOn).toBeUndefined()
     expect(line(lines, 'aboveGroundWalls').description).toBe('RSI 2.97 wall')
     expect(line(lines, 'windowsDoors').description).toBe('U 1.61 windows and doors')
     expect(line(lines, 'airtightness').description).toBe('Not tested')
@@ -58,6 +64,48 @@ describe('baselineContents', () => {
 
   it('rejects an unknown baseline', () => {
     expect(() => baselineContents('nope', {})).toThrow(/Unknown baselineId/)
+  })
+})
+
+describe('baselineContents: names and every partial answer', () => {
+  it('each line carries the category\'s builder name, from the words file', () => {
+    expect(baselineContents('typicalTier2', {}).map((l) => l.name)).toEqual([
+      'Above-ground walls', 'Below-grade walls', 'Windows and doors', 'Airtightness', 'Ventilation', 'Water heating'])
+  })
+
+  it('house type unanswered: the HRV words are also true of a mini-home', () => {
+    const v = line(baselineContents('typicalTier2', {}), 'ventilation')
+    expect(v.description).toBe('HRV 65% SRE (75% on a slab or crawl space, except a mini-home)')
+    expect(v.dependsOn).toEqual(['houseType', 'foundation'])
+  })
+
+  it('house type unanswered, a crawl space answered: a mini-home could be the answer', () => {
+    const v = line(baselineContents('typicalTier2', { foundation: 'crawlSpace' }), 'ventilation')
+    expect(v).toMatchObject({ description: 'HRV 75% SRE (65% on a mini-home)', dependsOn: ['houseType'] })
+  })
+
+  it.each(['basement', 'slab'])('house type unanswered, %s answered: not a mini-home, so no dependency', (foundation) => {
+    const v = line(baselineContents('typicalTier2', { foundation }), 'ventilation')
+    expect(v.dependsOn).toBeUndefined()
+    expect(v.description).toBe(foundation === 'slab' ? 'HRV 75% SRE' : 'HRV 65% SRE')
+  })
+
+  it('Code minimum\'s HRV does not depend on anything', () => {
+    for (const partial of [{}, { houseType: 'rowEnd' }, { foundation: 'crawlSpace' }]) {
+      expect(line(baselineContents('codeMinimum', partial), 'ventilation').dependsOn).toBeUndefined()
+    }
+  })
+
+  it('below-grade wall, house type unanswered: true of a mini-home, and depends on both answers', () => {
+    const b = line(baselineContents('typicalTier2', {}), 'belowGradeWalls')
+    expect(b.description).toBe('RSI 3.46 below-grade wall (basement only)')
+    expect(b.dependsOn).toEqual(['houseType', 'foundation'])
+  })
+
+  it('below-grade wall, a basement answered with the type unanswered: no dependency', () => {
+    const b = line(baselineContents('typicalTier2', { foundation: 'basement' }), 'belowGradeWalls')
+    expect(b).toMatchObject({ description: 'RSI 3.46 below-grade wall' })
+    expect(b.dependsOn).toBeUndefined()
   })
 })
 
@@ -145,5 +193,24 @@ describe('words fail loudly', () => {
     ['a placeholder where the code fills none', 'Electric storage tank', 'Electric {tank} storage tank', /pick_words\.waterHeating\.electricTank/],
   ])('rejects %s', (_, from, to, message) => {
     withWords((t) => { expect(t).toContain(from); return t.replace(from, to) }, (dir) => expect(() => loadCost(dir)).toThrow(message))
+  })
+})
+
+describe('the material and labour reason, in builder words', () => {
+  it('says the pair is not shown because a price comes as a total only, with no tool terms', async () => {
+    const r = await costHouse({ houseDetails: full, baselineId: 'typicalTier2', designPicks: { belowGradeWalls: { rsi: 3.9 } } })
+    const reasons = Object.values(r.display.detail).filter((d) => !d.split.available).map((d) => d.split.reason)
+    expect(reasons.length).toBeGreaterThan(0)
+    for (const reason of reasons) {
+      expect(reason).toBe("Material and labour aren't shown because a price in this category comes as a total only.")
+    }
+  })
+
+  it('an unfinished wall reads as not finished on the Points tab; no other not-costed reason carries tool terms', async () => {
+    const r = await costHouse({
+      houseDetails: full, baselineId: 'typicalTier2', designPicks: { aboveGroundWalls: { kind: 'built', wall: { wallType: 'wood' } } },
+    })
+    const c = r.display.categories.find((x) => x.id === 'aboveGroundWalls')
+    expect(c).toMatchObject({ status: 'notCosted', reason: 'Wall not finished on the Points tab' })
   })
 })

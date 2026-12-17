@@ -415,7 +415,7 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
     quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping',
-    baseline_names: 'mapping', category_names: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
+    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
   })
   checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
@@ -441,6 +441,7 @@ const TEMPLATE_PLACEHOLDERS = {
   'pick_words.ventilationByFoundation': ['sre', 'variants'],
   'pick_words.ventilationVariant': ['sre', 'foundations'],
   'pick_words.belowGradeByFoundation': ['description'],
+  'pick_words.ventilationExceptMiniHome': ['sre', 'variants'],
   'pick_words.waterHeating.dhwElectric': ['value'],
   'pick_words.waterHeating.dhwGas': ['value'],
   'pick_words.wall.rsiLevel': ['rsi'],
@@ -464,12 +465,14 @@ function checkPlaceholders(file, where, value, data) {
 }
 
 function validateDisplayWordsMore(file, data) {
+  checkObject(file, 'split_words.', data.split_words, { noPair: 'string' })
+  checkObject(file, 'not_costed_reasons.', data.not_costed_reasons, { wallNotFinished: 'string', noPrice: 'string' })
   checkObject(file, 'baseline_names.', data.baseline_names, { codeMinimum: 'string', typicalTier2: 'string' })
   checkObject(file, 'foundation_words.', data.foundation_words, { basement: 'string', crawlSpace: 'string', slab: 'string' })
   const p = data.pick_words
   checkObject(file, 'pick_words.', p, {
     belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string', costedAs: 'string', costedWall: 'mapping',
-    ventilation: 'string', ventilationByFoundation: 'string', ventilationVariant: 'string', ventilationVariantJoin: 'string',
+    ventilation: 'string', ventilationByFoundation: 'string', ventilationVariant: 'string', ventilationVariantJoin: 'string', ventilationExceptMiniHome: 'string', miniHomeName: 'string',
     foundationJoin: 'string', belowGradeByFoundation: 'string', noBelowGrade: 'mapping', waterHeating: 'mapping', wall: 'mapping',
   })
   checkObject(file, 'pick_words.noBelowGrade.', p.noBelowGrade, { slab: 'string', crawlSpace: 'string' })
@@ -485,7 +488,7 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'house_words.storeys.', h.storeys, { one: 'string', other: 'string' })
   checkObject(file, 'house_words.size_band.', h.size_band, { under2000: 'string', atLeast2000: 'string' })
   checkObject(file, 'house_words.windows_band.', h.windows_band, { fewer: 'string', typical: 'string', more: 'string' })
-  for (const section of ['baseline_names', 'pick_words', 'foundation_words', 'house_words']) {
+  for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words']) {
     for (const [key, v] of Object.entries(data[section])) checkPlaceholders(file, `${section}.${key}`, v, data)
   }
 }

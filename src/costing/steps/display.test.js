@@ -88,7 +88,7 @@ describe('the display of the worked house, one wall picked', () => {
     const other = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood({ cavityType: '2x6 R22' }) } })
     const s = other.display.detail.aboveGroundWalls.split
     expect(s.available).toBe(false)
-    expect(s.reason).toMatch(/no material and labour split for/i)
+    expect(s.reason).toBe("Material and labour aren't shown because a price in this category comes as a total only.")
   })
 
   it('every item has a per-unit price to the cent for the own-price editor; no own price is in use', () => {

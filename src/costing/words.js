@@ -9,29 +9,43 @@ const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airt
 // A mini-home always sits on a crawl space, so its foundation is known once its type is.
 const foundationOf = ({ houseType, foundation }) => foundation ?? (houseType === 'miniHome' ? 'crawlSpace' : undefined)
 
-function ventilationLine(pick, partial, foundation, words) {
+// The HRV line for what is known of the house. A mini-home always sits on a crawl space and takes its own
+// value; the line says what depends on an answer still missing (dependsOn lists those fields).
+function ventilationLine(pick, { houseType }, foundation, words) {
   const p = words.pick_words
-  if (partial.houseType === 'miniHome' || foundation !== undefined) {
-    const sre = baselineVentilationSre(pick, partial.houseType, foundation)
-    return { description: fill(p.ventilation, { sre }) }
-  }
-  // Foundation unanswered: the values the foundations take beyond the plain one, grouped by value.
+  const known = houseType !== undefined
+  const mini = houseType === 'miniHome'
+  if (mini || (foundation !== undefined && known)) return { description: fill(p.ventilation, { sre: baselineVentilationSre(pick, houseType, foundation) }) }
+
+  // A mini-home is possible when the type is unanswered and the foundation is unanswered or a crawl space.
+  const miniPossible = !known && (foundation === undefined || foundation === 'crawlSpace')
+  const miniSre = miniPossible ? baselineVentilationSre(pick, 'miniHome', 'crawlSpace') : undefined
+  const plainSre = baselineVentilationSre(pick, 'singleDetached', foundation ?? 'basement')
+
+  // Other houses: the values the unanswered foundation could take, grouped by value.
   const bySre = new Map()
-  for (const [key, foundationId] of [['onSlab', 'slab'], ['onCrawlSpace', 'crawlSpace']]) {
-    if (pick[key] === undefined || pick[key] === pick.sre) continue
-    bySre.set(pick[key], [...(bySre.get(pick[key]) ?? []), words.foundation_words[foundationId]])
+  if (foundation === undefined) {
+    for (const [key, foundationId] of [['onSlab', 'slab'], ['onCrawlSpace', 'crawlSpace']]) {
+      if (pick[key] === undefined || pick[key] === pick.sre) continue
+      bySre.set(pick[key], [...(bySre.get(pick[key]) ?? []), words.foundation_words[foundationId]])
+    }
   }
-  if (bySre.size === 0) return { description: fill(p.ventilation, pick) }
   const variants = [...bySre].map(([sre, names]) => fill(p.ventilationVariant, { sre, foundations: names.join(p.foundationJoin) }))
-  return {
-    description: fill(p.ventilationByFoundation, { sre: pick.sre, variants: variants.join(p.ventilationVariantJoin) }),
-    dependsOn: 'foundation',
+  const dependsOn = []
+  if (miniPossible && (miniSre !== plainSre || variants.length > 0)) dependsOn.push('houseType')
+  if (variants.length > 0) dependsOn.push('foundation')
+  if (dependsOn.length === 0) return { description: fill(p.ventilation, { sre: plainSre }) }
+
+  if (miniPossible && miniSre === pick.sre && variants.length > 0) {
+    return { description: fill(p.ventilationExceptMiniHome, { sre: pick.sre, variants: variants.join(p.ventilationVariantJoin) }), dependsOn }
   }
+  if (miniPossible && miniSre !== plainSre) variants.push(fill(p.ventilationVariant, { sre: miniSre, foundations: p.miniHomeName }))
+  return { description: fill(p.ventilationByFoundation, { sre: plainSre, variants: variants.join(p.ventilationVariantJoin) }), dependsOn }
 }
 
-// baselineContents(baselineId, partialHouseDetails) -> [{ category, description, dependsOn? }]: what the
+// baselineContents(baselineId, partialHouseDetails) -> [{ category, name, description, dependsOn? }]: what the
 // baseline house contains, one line per costed card. partialHouseDetails may leave any choice out; a line
-// that depends on a missing one says so with dependsOn.
+// that depends on a missing one lists it in dependsOn (an array of 'houseType' and/or 'foundation').
 export function baselineContents(baselineId, partialHouseDetails = {}) {
   if (!Object.hasOwn(builtIn.baselines, baselineId)) {
     throw new Error(`Unknown baselineId ${JSON.stringify(baselineId)}; valid ids: ${Object.keys(builtIn.baselines).join(', ')}`)
@@ -41,13 +55,17 @@ export function baselineContents(baselineId, partialHouseDetails = {}) {
   const foundation = foundationOf(partialHouseDetails)
   return CATEGORIES.map((category) => {
     const pick = picks[category]
-    if (category === 'ventilation') return { category, ...ventilationLine(pick, partialHouseDetails, foundation, words) }
+    const name = words.category_names[category]
+    if (category === 'ventilation') return { category, name, ...ventilationLine(pick, partialHouseDetails, foundation, words) }
     if (category === 'belowGradeWalls') {
       const description = describePick(category, pick, words)
-      if (foundation === undefined) return { category, description: fill(words.pick_words.belowGradeByFoundation, { description }), dependsOn: 'foundation' }
-      return { category, description: foundation === 'basement' ? description : words.pick_words.noBelowGrade[foundation] }
+      if (foundation === undefined) {
+        const dependsOn = partialHouseDetails.houseType === undefined ? ['houseType', 'foundation'] : ['foundation']
+        return { category, name, description: fill(words.pick_words.belowGradeByFoundation, { description }), dependsOn }
+      }
+      return { category, name, description: foundation === 'basement' ? description : words.pick_words.noBelowGrade[foundation] }
     }
-    return { category, description: describePick(category, pick, words) }
+    return { category, name, description: describePick(category, pick, words) }
   })
 }
 

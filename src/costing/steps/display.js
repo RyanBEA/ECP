@@ -53,7 +53,11 @@ export default function buildDisplay(record, words, assumed) {
   const statusOf = (category) => {
     const both = HOUSES.map((h) => record.houses[h][category])
     const bad = both.find((h) => h.status === 'notApplicable') ?? both.find((h) => h.status === 'notCosted')
-    return bad ? { status: bad.status, reason: bad.reason } : { status: 'costed' }
+    if (!bad) return { status: 'costed' }
+    if (bad.status === 'notApplicable') return { status: bad.status, reason: bad.reason }
+    // A not-costed reason is the tool's own working; the builder reads one of two sentences.
+    const r = words.not_costed_reasons
+    return { status: bad.status, reason: bad.reason === 'wall not finished' ? r.wallNotFinished : r.noPrice }
   }
 
   // Each house's pick in builder words; an unpicked card takes the baseline's pick, and the baseline's
@@ -169,7 +173,7 @@ export default function buildDisplay(record, words, assumed) {
         ownPrice: { material: ownMarks([category], 'material'), labour: ownMarks([category], 'labour') },
       }
     } else {
-      split = { available: false, reason: diff.split.reason }
+      split = { available: false, reason: words.split_words.noPair }
     }
 
     const prices = new Map()
