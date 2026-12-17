@@ -275,7 +275,8 @@
         "45": 400,
         "75": 1100
       }
-    }
+    },
+    "material_share": 0.75
   },
   "wall.cavity_insulation.blown_cellulose_r3_6_per_in": {
     "amount_overall": 0.2,
@@ -457,7 +458,7 @@
       "target_match": "backstop",
       "drawn_from": [
         "wall.cladding.fiber_cement",
-        "wall.cladding.wood_bevel"
+        "wall.cladding.wood_bevel_8in"
       ]
     },
     "derivation": "Placeholder: an invented backstop answer for stucco, drawn from other cladding rows because the cost system has no data close to it. Not a price.",
@@ -470,15 +471,6 @@
       "target_match": "exact"
     },
     "derivation": "Placeholder: an invented unit cost for wall.cladding.vinyl_siding, standing in for a cost system answer. Not a price.",
-    "placeholder": true,
-    "takeoff_unit": "per_sqft_wall"
-  },
-  "wall.cladding.wood_bevel": {
-    "amount_overall": 6.4,
-    "resolution_applied": {
-      "target_match": "exact"
-    },
-    "derivation": "Placeholder: an invented unit cost for wall.cladding.wood_bevel, standing in for a cost system answer. Not a price.",
     "placeholder": true,
     "takeoff_unit": "per_sqft_wall"
   },

@@ -20,8 +20,8 @@ const hrv = (sre, airflow) => ask(HRV, 'per_dwelling_unit', { sensible_recovery_
 const heater = (id, context) => ask(id, 'per_dwelling_unit', context)
 
 describe('units across the seam', () => {
-  it('every row has the unit the measures list gives its ID (the two kept for piece 1 are wall rows)', () => {
-    const kept = ['wall.cladding.wood_bevel', 'wall.control_layer.poly_vapour_6mil']
+  it('every row has the unit the measures list gives its ID (the one kept for piece 1 is a wall row)', () => {
+    const kept = ['wall.control_layer.poly_vapour_6mil']
     for (const [id, row] of Object.entries(table)) {
       expect(row.takeoff_unit, id).toBe(reference[id] ?? 'per_sqft_wall')
     }
@@ -102,7 +102,7 @@ describe('answers vary with context', () => {
 })
 
 describe('retired items', () => {
-  it('the table has no row for an item left off the measures list, except the two piece 1 still draws on', () => {
+  it('the table has no row for an item left off the measures list, except the one the nine-fixed-rows test still needs', () => {
     for (const id of ['wall.cavity_insulation.mineral_fibre_r2_7_per_in', 'wall.framing.concrete_6_25in_2layer_eps_ii', 'wall.framing.steel_2x4in', 'wall.framing.steel_2x6in']) {
       expect(table[id], id).toBeUndefined()
     }
