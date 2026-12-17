@@ -275,8 +275,7 @@
         "45": 400,
         "75": 1100
       }
-    },
-    "material_share": 0.75
+    }
   },
   "wall.cavity_insulation.blown_cellulose_r3_6_per_in": {
     "amount_overall": 0.2,

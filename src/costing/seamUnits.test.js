@@ -89,9 +89,8 @@ describe('material and labour split', () => {
     expect(split / all).toBeGreaterThan(0.5)
   })
 
-  // Ventilation has one item, the HRV, which carries a split so the split path is exercised there.
-  it('every other category has at least one answer with neither material nor labour', async () => {
-    for (const category of CATEGORIES.filter((c) => c !== 'ventilation')) {
+  it('every category has at least one answer with neither material nor labour', async () => {
+    for (const category of CATEGORIES) {
       const neither = (await rowsOf(category)).filter((e) => e.amount_material === null && e.amount_labour === null)
       expect(neither.length, category).toBeGreaterThan(0)
     }
