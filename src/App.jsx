@@ -5,6 +5,7 @@ import WallBuilder from './components/WallBuilder'
 import PointsCounter from './components/PointsCounter'
 import PrintSummary from './components/PrintSummary'
 import CostTab from './components/cost/CostTab'
+import { picksFromPoints } from './costTab/picksFromPoints'
 import { answer as answerHouse } from './costTab/houseAnswers'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
 import { buildPrintEvent, sendPrintEvent } from './utils/printEvent'
@@ -41,6 +42,8 @@ export default function App() {
   // The Cost tab's answers: the house, the heat pump and the baseline compared with (nothing answered at first)
   const [costAnswers, setCostAnswers] = useState({})
   const handleCostAnswer = (field, value) => setCostAnswers(prev => answerHouse(prev, field, value))
+
+  const designPicks = useMemo(() => picksFromPoints({ selections, wallSelection }), [selections, wallSelection])
 
   // Optional project details — blank on screen, printed on the summary
   const [projectInfo, setProjectInfo] = useState({ project: '', permit: '', applicant: '' })
@@ -314,7 +317,7 @@ export default function App() {
         aria-labelledby="cost-tab"
         hidden={activeTab !== 'cost'}
       >
-        <CostTab answers={costAnswers} onAnswer={handleCostAnswer} />
+        <CostTab answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} designPicks={designPicks} />
       </div>
 
       <PrintSummary
