@@ -54,6 +54,12 @@ describe('storedHouse', () => {
     expect(() => storedHouse({ ...mini, sizeBand: 'under2000' }, builtIn)).toThrow(/sizeBand/)
   })
 
+  it('a non-mini-home cannot take the mini-home size', () => {
+    const bad = { ...base, sizeBand: 'miniHome' }
+    expect(() => storedHouse(bad, builtIn)).toThrow(InvalidHouseDetailsError)
+    expect(() => storedHouse(bad, builtIn)).toThrow(/sizeBand/)
+  })
+
   it('rejects foundation none for every house type', () => {
     for (const houseType of ['singleDetached', 'rowEnd', 'rowMiddle', 'miniHome']) {
       expect(() => storedHouse({ ...base, houseType, foundation: 'none' }, builtIn)).toThrow(/foundation.*basement, crawlSpace, slab/)
