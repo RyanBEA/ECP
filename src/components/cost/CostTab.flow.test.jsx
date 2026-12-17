@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import CostTab from './CostTab'
 import * as costing from '../../costing/index.js'
 
@@ -43,9 +43,36 @@ describe('the Cost tab flow', () => {
     expect(screen.getByTestId('cost-result')).toBeTruthy()
   })
 
+  it('shows the placeholder, not 0 to go, while the first costing waits', async () => {
+    costing.costHouse.mockImplementation(() => new Promise(() => {}))
+    render(<CostTab answers={answers} />)
+    await settle()
+    expect(screen.getByText('Your cost comparison')).toBeTruthy()
+    expect(screen.queryByText(/to go/)).toBeNull()
+  })
+
   it('does not cost while the tab is not showing', async () => {
     render(<CostTab answers={answers} active={false} />)
     await settle()
     expect(costing.costHouse).not.toHaveBeenCalled()
+  })
+})
+
+import App from '../../App'
+describe('an error in costing', () => {
+  it('leaves the Points tab rendered and shows a neutral line on Cost', async () => {
+    window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} })
+    costing.costHouse.mockRejectedValue(new costing.InvalidHouseDetailsError('no such house'))
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
+    const choose = (q, name) => fireEvent.click(within(screen.getByTestId(`question-${q}`)).getByRole('button', { name }))
+    choose('houseType', 'Single detached'); choose('storeys', 'Two'); choose('sizeBand', 'Under 2,000 sq ft')
+    choose('windowsBand', 'Typical'); choose('foundation', 'Basement'); choose('heatPump', 'No'); choose('baselineId', 'Typical Tier 2')
+    await settle()
+    spy.mockRestore()
+    expect(screen.getByText('The cost comparison could not be shown. Your points are not affected.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Points/ }))
+    expect(screen.getByRole('tab', { name: /Points/ }).getAttribute('aria-selected')).toBe('true')
   })
 })

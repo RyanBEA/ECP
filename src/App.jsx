@@ -5,6 +5,7 @@ import WallBuilder from './components/WallBuilder'
 import PointsCounter from './components/PointsCounter'
 import PrintSummary from './components/PrintSummary'
 import CostTab from './components/cost/CostTab'
+import CostErrorBoundary from './components/cost/CostErrorBoundary'
 import { picksFromPoints } from './costTab/picksFromPoints'
 import { answer as answerHouse } from './costTab/houseAnswers'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
@@ -317,7 +318,9 @@ export default function App() {
         aria-labelledby="cost-tab"
         hidden={activeTab !== 'cost'}
       >
+        <CostErrorBoundary>
         <CostTab answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} designPicks={designPicks} />
+        </CostErrorBoundary>
       </div>
 
       <PrintSummary

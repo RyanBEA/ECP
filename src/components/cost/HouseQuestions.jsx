@@ -81,8 +81,8 @@ export default function HouseQuestions({ answers, onAnswer }) {
 }
 
 // The dashed placeholder under the questions while any is unanswered: the questions left, as links.
-export function CostPlaceholder({ answers }) {
-  const left = unanswered(answers)
+export function CostPlaceholder({ answers, waiting = false }) {
+  const left = waiting ? [] : unanswered(answers)
   const go = (field) => (e) => {
     e.preventDefault()
     const el = document.getElementById(`cost-q-${field}`)
@@ -90,16 +90,20 @@ export function CostPlaceholder({ answers }) {
     el?.querySelector('button:not([disabled])')?.focus()
   }
   return (
-    <div className="cost-placeholder">
+    <div className={waiting ? 'cost-waiting' : 'cost-placeholder'}>
       <span className="cost-placeholder-icon" aria-hidden="true" />
       <h2>Your cost comparison</h2>
       <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>
-      <p className="cost-placeholder-left">
-        {left.length} to go:{' '}
-        {left.map((f) => (
-          <a key={f} href={`#cost-q-${f}`} onClick={go(f)}>{LINK_NAMES[f]}</a>
-        ))}
-      </p>
+      {waiting ? (
+        <p className="cost-placeholder-left">Working out the comparison.</p>
+      ) : (
+        <p className="cost-placeholder-left">
+          {left.length} to go:{' '}
+          {left.map((f) => (
+            <a key={f} href={`#cost-q-${f}`} onClick={go(f)}>{LINK_NAMES[f]}</a>
+          ))}
+        </p>
+      )}
     </div>
   )
 }

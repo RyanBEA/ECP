@@ -45,7 +45,7 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
 // The result area. Task 16 replaces the stub below with the real result; it shows only the headline figure.
 function CostResult({ status, record, stale, retry }) {
   if (status === 'unavailable') return <Unavailable onRetry={retry} />
-  if (!record) return status === 'waiting' ? <div className="cost-result cost-result-waiting" aria-busy="true" /> : null
+  if (!record) return status === 'waiting' ? <CostPlaceholder answers={{}} waiting /> : null
   const { figure, sign } = record.display.headline
   return <div className={`cost-result${stale ? ' cost-result-stale' : ''}`} data-testid="cost-result">{sign} {figure.value}</div>
 }

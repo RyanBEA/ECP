@@ -17,6 +17,7 @@ export function useCosting({ active, houseDetails, designPicks, baselineId, ownP
   const [attempt, setAttempt] = useState(0)
   const [, setCrash] = useState(null)
   const costedKey = useRef(null) // the inputs the shown record was costed from
+  const costedRecord = useRef(null)
   const retried = useRef(0)
 
   const answered = Boolean(houseDetails) && baselineId !== null && baselineId !== undefined
@@ -27,18 +28,23 @@ export function useCosting({ active, houseDetails, designPicks, baselineId, ownP
   useEffect(() => {
     if (key === null) {
       costedKey.current = null
+      costedRecord.current = null
       setState((s) => (s.status === 'idle' && s.record === null ? s : { status: 'idle', record: null }))
       return undefined
     }
     if (!active) return undefined
     const isRetry = attempt !== retried.current
     retried.current = attempt
-    if (!isRetry && costedKey.current === key) return undefined // already shown for these inputs
+    if (!isRetry && costedKey.current === key) {
+      // Back to the inputs the shown record was costed from: it is valid again, whatever happened to a newer try.
+      setState({ status: 'ready', record: costedRecord.current })
+      return undefined
+    }
     let current = true
     setState((s) => ({ ...s, status: 'waiting' }))
     const timer = setTimeout(() => {
       costHouse(inputs.current).then(
-        (record) => { if (current) { costedKey.current = key; setState({ status: 'ready', record }) } },
+        (record) => { if (current) { costedKey.current = key; costedRecord.current = record; setState({ status: 'ready', record }) } },
         (error) => {
           if (!current) return
           if (error instanceof CostSystemUnreachableError) setState((s) => ({ ...s, status: 'unavailable' }))

@@ -164,3 +164,27 @@ describe('Unavailable', () => {
     expect(retry).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('reverting to the costed inputs', () => {
+  it('B and back to A within the pause restores ready, not stale', async () => {
+    costing.costHouse.mockResolvedValue(rec(1))
+    const { result, rerender } = renderHook((p) => useCosting(p), { initialProps: base })
+    await settle()
+    rerender({ ...base, baselineId: 'b2' })
+    expect(result.current.stale).toBe(true)
+    rerender(base)
+    await settle(1000)
+    expect(result.current).toMatchObject({ status: 'ready', record: rec(1), stale: false })
+    expect(costing.costHouse).toHaveBeenCalledTimes(1)
+  })
+
+  it('B unavailable, then back to A restores ready with A record', async () => {
+    costing.costHouse.mockResolvedValueOnce(rec(1)).mockRejectedValueOnce(new costing.CostSystemUnreachableError())
+    const { result, rerender } = renderHook((p) => useCosting(p), { initialProps: base })
+    await settle()
+    rerender({ ...base, baselineId: 'b2' }); await settle()
+    expect(result.current.status).toBe('unavailable')
+    rerender(base)
+    expect(result.current).toMatchObject({ status: 'ready', record: rec(1), stale: false })
+  })
+})
