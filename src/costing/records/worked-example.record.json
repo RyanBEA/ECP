@@ -177,7 +177,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#cladding.vinyl_siding"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.cladding.vinyl_siding"
             },
             "unitCost": {
               "value": 4.05,
@@ -237,7 +237,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#rule_layers.strapping"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.rule_layers.strapping"
             },
             "unitCost": {
               "value": 0.95,
@@ -297,7 +297,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#continuous_insulation.XPS|2\""
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.continuous_insulation.XPS|2\""
             },
             "unitCost": {
               "value": 2.9,
@@ -357,7 +357,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#sheathing.osb_11"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.sheathing.osb_11"
             },
             "unitCost": {
               "value": 0.85,
@@ -417,7 +417,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#framing.wood|2x6|16"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.framing.wood|2x6|16"
             },
             "unitCost": {
               "value": 3.5,
@@ -477,7 +477,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#cavity_insulation.wood|Fiberglass Batt|2x6 R24"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.cavity_insulation.wood|Fiberglass Batt|2x6 R24"
             },
             "unitCost": {
               "value": 1.6,
@@ -537,7 +537,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#interior_finish.drywall"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.interior_finish.drywall"
             },
             "unitCost": {
               "value": 1.65,
@@ -626,7 +626,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#cladding.vinyl_siding"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.cladding.vinyl_siding"
             },
             "unitCost": {
               "value": 4.05,
@@ -686,7 +686,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#continuous_insulation.XPS|1\""
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.continuous_insulation.XPS|1\""
             },
             "unitCost": {
               "value": 1.6,
@@ -746,7 +746,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#sheathing.osb_11"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.sheathing.osb_11"
             },
             "unitCost": {
               "value": 0.85,
@@ -806,7 +806,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#framing.wood|2x6|16"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.framing.wood|2x6|16"
             },
             "unitCost": {
               "value": 3.5,
@@ -866,7 +866,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#cavity_insulation.wood|Fiberglass Batt|2x6 R24"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.cavity_insulation.wood|Fiberglass Batt|2x6 R24"
             },
             "unitCost": {
               "value": 1.6,
@@ -926,7 +926,7 @@
             "match": {
               "value": "exact",
               "kind": "builtIn",
-              "from": "data/cost/taxonomy-lookup.yaml#interior_finish.drywall"
+              "from": "data/cost/taxonomy-lookup.yaml#aboveGroundWalls.interior_finish.drywall"
             },
             "unitCost": {
               "value": 1.65,

@@ -35,15 +35,20 @@ describe('wallToLayers', () => {
     expect(slots(wallToLayers({ ...worked, contInsThickness: '1-1/2"' }, builtIn))).toContain('strapping')
   })
 
-  it('2x4+2x4 on 2x10 gives two framings and fills of 3.5, 3.5 and 2.25 in, summing to the plate depth', () => {
+  it('2x4+2x4 on 2x10 gives its plates, two framings and fills of 3.5, 3.5 and 2.25 in, summing to the plate depth', () => {
     const r = wallToLayers(ds('2x10'), builtIn)
-    expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation', 'gapFill', 'framing',
+    expect(slots(r)).toEqual(['cladding', 'sheathing', 'plates', 'framing', 'cavityInsulation', 'gapFill', 'framing',
       'cavityInsulation', 'interiorFinish'].filter(Boolean))
+    expect(r.layers.find((l) => l.slot === 'plates').lookup).toEqual({ section: 'plates', key: '2x10' })
     expect(r.layers.filter((l) => l.slot === 'framing').map((l) => l.instance)).toEqual([1, 2])
     const fills = r.layers.filter((l) => ['cavityInsulation', 'gapFill'].includes(l.slot))
     expect(fills.map((l) => l.depthIn)).toEqual([89 / 25.4, 57 / 25.4, 89 / 25.4])
     expect(fills.map((l) => l.depthIn).reduce((a, b) => a + b, 0)).toBeCloseTo(9.25, 2)
-    expect(fills.every((l) => l.lookup.section === 'fill' && l.lookup.key === 'Loose Fill Cellulose')).toBe(true)
+    expect(fills.map((l) => l.lookup)).toEqual([
+      { section: 'fill', key: 'Loose Fill Cellulose' },
+      { section: 'gap_fill', key: 'Loose Fill Cellulose' },
+      { section: 'fill', key: 'Loose Fill Cellulose' },
+    ])
   })
 
   it('2x6+2x6 on 2x12 has a 6 mm gap', () => {

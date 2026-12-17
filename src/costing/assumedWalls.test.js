@@ -9,7 +9,7 @@ import { calculateWallRsi, wallPointsThresholds, MIN_WALL_RSI } from '../data/ec
 
 const levels = [MIN_WALL_RSI, ...wallPointsThresholds.map((t) => t.minRsi)]
 const walls = builtIn.assumedWalls
-const lookup = builtIn.taxonomyLookup
+const lookup = builtIn.taxonomyLookup.aboveGroundWalls
 
 describe('assumed walls', () => {
   it('there are 12 assumed walls, one per level: 2.97 and each minRsi in thresholds.json', () => {

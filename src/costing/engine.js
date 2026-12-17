@@ -56,7 +56,7 @@ function layerRecord(layer) {
     addedBy: layer.addedBy,
     item: compact({ itemId: layer.item.itemId, context: layer.item.context, kind: 'sent' }),
     match: compact({
-      value: layer.match, standsInFor: layer.standsInFor, kind: 'builtIn', from: builtIn.source('taxonomy-lookup', `${section}.${key}`),
+      value: layer.match, kind: 'builtIn', from: builtIn.source('taxonomy-lookup', `aboveGroundWalls.${section}.${key}`),
     }),
     unitCost: returned(layer.unitCost, '$/sqft'),
     entry: layer.entry,

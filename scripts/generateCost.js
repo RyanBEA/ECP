@@ -1,5 +1,5 @@
 // Writes one JSON file per cost-layer YAML file into src/data/generated/cost/, plus
-// taxonomy-ids.json: the sorted target_ids of the taxonomy snapshot.
+// taxonomy-ids.json: the sorted target_ids of the measures-list reference.
 import { mkdirSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
@@ -16,6 +16,8 @@ const OUTPUT_NAMES = {
   baselines: 'baselines.json',
   taxonomyLookup: 'taxonomy-lookup.json',
   taxonomyIds: 'taxonomy-ids.json',
+  waterHeaterParts: 'water-heater-parts.json',
+  assumedFoundations: 'assumed-foundations.json',
 }
 
 export const generatedCostDir = outDir

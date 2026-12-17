@@ -1,0 +1,98 @@
+[
+  {
+    "rsiLevel": 2.98,
+    "layers": [
+      {
+        "slot": "foundation",
+        "key": "foundation|Poured concrete, 200 mm"
+      },
+      {
+        "slot": "framing",
+        "key": "framing|2x6|24"
+      },
+      {
+        "slot": "cavityInsulation",
+        "key": "cavity_insulation|Fiberglass Batt|2x6 R20"
+      },
+      {
+        "slot": "interiorFinish",
+        "key": "interior_finish|1/2 in gypsum board"
+      }
+    ]
+  },
+  {
+    "rsiLevel": 3.09,
+    "layers": [
+      {
+        "slot": "foundation",
+        "key": "foundation|Poured concrete, 200 mm"
+      },
+      {
+        "slot": "interiorInsulation",
+        "key": "interior_insulation|XPS|1\""
+      },
+      {
+        "slot": "framing",
+        "key": "framing|2x6|24"
+      },
+      {
+        "slot": "cavityInsulation",
+        "key": "cavity_insulation|Fiberglass Batt|2x6 R20"
+      },
+      {
+        "slot": "interiorFinish",
+        "key": "interior_finish|1/2 in gypsum board"
+      }
+    ]
+  },
+  {
+    "rsiLevel": 3.46,
+    "layers": [
+      {
+        "slot": "foundation",
+        "key": "foundation|Poured concrete, 200 mm"
+      },
+      {
+        "slot": "interiorInsulation",
+        "key": "interior_insulation|XPS|1\""
+      },
+      {
+        "slot": "framing",
+        "key": "framing|2x6|24"
+      },
+      {
+        "slot": "cavityInsulation",
+        "key": "cavity_insulation|Fiberglass Batt|2x6 R20"
+      },
+      {
+        "slot": "interiorFinish",
+        "key": "interior_finish|1/2 in gypsum board"
+      }
+    ]
+  },
+  {
+    "rsiLevel": 3.9,
+    "layers": [
+      {
+        "slot": "foundation",
+        "key": "foundation|Poured concrete, 200 mm"
+      },
+      {
+        "slot": "interiorInsulation",
+        "key": "interior_insulation|XPS|1-1/2\""
+      },
+      {
+        "slot": "framing",
+        "key": "framing|2x6|24"
+      },
+      {
+        "slot": "cavityInsulation",
+        "key": "cavity_insulation|Fiberglass Batt|2x6 R20"
+      },
+      {
+        "slot": "interiorFinish",
+        "key": "interior_finish|1/2 in gypsum board"
+      }
+    ]
+  }
+]

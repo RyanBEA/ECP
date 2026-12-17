@@ -91,12 +91,14 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
     const gapIn = (wood.studs[plate].depth_mm - wood.studs[outerStud].depth_mm - wood.studs[innerStud].depth_mm) / MM_PER_IN
     const framing = (stud, instance) =>
       layer('framing', 'framing', `wood|${stud}|${spacing}`, pickBy, `${stud} studs at ${spacing} in`, { instance })
-    const fill = (slot, depthIn, instance, what) =>
-      layer(slot, 'fill', doubleStudMaterial, pickBy, `${doubleStudMaterial}, ${what}`, { instance, depthIn })
+    // The fill in each stud row is a cavity fill; the same material in the gap is its own item.
+    const fill = (slot, section, depthIn, instance, what) =>
+      layer(slot, section, doubleStudMaterial, pickBy, `${doubleStudMaterial}, ${what}`, { instance, depthIn })
     primary = [
-      framing(outerStud, 1), fill('cavityInsulation', depth(outerStud), 1, `${outerStud} cavity`),
-      ...(gapIn > 1e-9 ? [fill('gapFill', gapIn, 1, 'gap between the rows')] : []),
-      framing(innerStud, 2), fill('cavityInsulation', depth(innerStud), 2, `${innerStud} cavity`),
+      layer('plates', 'plates', plate, pickBy, `${plate} plates`),
+      framing(outerStud, 1), fill('cavityInsulation', 'fill', depth(outerStud), 1, `${outerStud} cavity`),
+      ...(gapIn > 1e-9 ? [fill('gapFill', 'gap_fill', gapIn, 1, 'gap between the rows')] : []),
+      framing(innerStud, 2), fill('cavityInsulation', 'fill', depth(innerStud), 2, `${innerStud} cavity`),
     ]
   } else {
     if (assemblyType !== 'single') return NOT_FINISHED
@@ -110,7 +112,7 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
           pickBy, `${w.contInsType} ${w.contInsThickness}`)
       }
     }
-    const cavityRow = builtIn.taxonomyLookup.cavity_insulation[`${wallType}|${w.cavityMaterial}|${w.cavityType}`]
+    const cavityRow = builtIn.taxonomyLookup.aboveGroundWalls.cavity_insulation[`${wallType}|${w.cavityMaterial}|${w.cavityType}`]
     const studDepthIn = wallData[wallType].studs[entry.stud].depth_mm / MM_PER_IN
     primary = [
       layer('framing', 'framing', `${wallType}|${entry.stud}|${spacing}`, pickBy, `${entry.stud} studs at ${spacing} in`),
@@ -140,7 +142,7 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
         pickBy, `${w.serviceCavityMaterial} ${w.serviceCavityType}`),
     ]
     service = service.filter(Boolean)
-    const svcRow = builtIn.taxonomyLookup.cavity_insulation[`wood|${w.serviceCavityMaterial}|${w.serviceCavityType}`]
+    const svcRow = builtIn.taxonomyLookup.aboveGroundWalls.cavity_insulation[`wood|${w.serviceCavityMaterial}|${w.serviceCavityType}`]
     if (svcRow?.per_inch) service[service.length - 1].depthIn = wood.studs[svcEntry.stud].depth_mm / MM_PER_IN
   }
   if (assemblyType === 'doubleStud') continuous = null

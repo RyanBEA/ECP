@@ -49,7 +49,11 @@ describe('stand-in examples', () => {
 })
 
 describe('stand-in table', () => {
-  const lookupRows = Object.values(lookup).flatMap((section) => Object.values(section))
+  const lookupRows = [
+    ...Object.values(lookup.aboveGroundWalls).flatMap((section) => Object.values(section)),
+    ...Object.values(lookup.belowGradeWalls),
+    ...['windowsDoors', 'airtightness', 'ventilation', 'waterHeating'].flatMap((c) => Object.values(lookup[c]).flat()),
+  ]
 
   it('every target_id in the taxonomy lookup has a table row', () => {
     const missing = [...new Set(lookupRows.map((r) => r.target_id))].filter((id) => !table[id])
@@ -147,7 +151,7 @@ describe('stand-in monotonic costs', () => {
       const thicknesses = Object.keys(data.thicknesses).sort((a, b) => fractionToNumber(a) - fractionToNumber(b))
       const amounts = []
       for (const t of thicknesses) {
-        const row = lookup.continuous_insulation[`${type}|${t}`]
+        const row = lookup.aboveGroundWalls.continuous_insulation[`${type}|${t}`]
         expect(row, `${type}|${t}`).toBeDefined()
         amounts.push(await amountFor(row.target_id))
       }
@@ -159,7 +163,7 @@ describe('stand-in monotonic costs', () => {
 
   it('within fibreglass and mineral-wool batts of one stud size, cost never decreases with R', async () => {
     const groups = {}
-    for (const [key, row] of Object.entries(lookup.cavity_insulation)) {
+    for (const [key, row] of Object.entries(lookup.aboveGroundWalls.cavity_insulation)) {
       const m = key.match(/^(\w+)\|(Fiberglass Batt|Mineral Wool Batt)\|(\S+) R(\d+)$/)
       if (!m) continue
       const [, framing, batt, size, r] = m

@@ -3,7 +3,7 @@ adr: 0011
 status: accepted
 governs:
   - data/cost/taxonomy-lookup.yaml
-  - data/cost/reference/taxonomy-snapshot-2026-10-15.csv
+  - data/cost/reference/ecp-measures-2026-12-11-ids.json
   - src/costing/steps/wallToLayers.js
   - src/costing/steps/layersToItems.js
 enforced_by:
@@ -11,7 +11,7 @@ enforced_by:
   - src/costing/steps/wallToLayers.test.js
   - src/costing/steps/layersToItems.test.js
   - src/costing/alwaysCosted.test.js
-last_verified: 2026-11-12
+last_verified: 2026-12-17
 ---
 # 0011 — A wall is always costed; where the taxonomy has no item, the lookup names a nearest match
 
@@ -49,3 +49,12 @@ the RSI calculation counts.
   system drawing an answer from something close (ADR 0007). The record keeps the two apart.
 - Each nearest row is a judgement to be checked line by line, and a request to Volta to add the item.
 - When a newer taxonomy arrives, the snapshot file is replaced and the ID test names every row that changed.
+
+## Amended 2026-12-17: every option has its own item, no nearest matches
+
+Ryan, 2026-12-11: no stand-ins. BEA's measures list sent to Volta that day gives every option the tool offers its
+own item, proposing new IDs in the taxonomy's pattern where the draft has none. The lookup is now checked against
+that list (`data/cost/reference/ecp-measures-2026-12-11-ids.json`), with each item's takeoff unit, and every row is
+an exact match. The nearest kind and the placeholder-ID kind the cost tab design proposed are both gone. A wall is
+still always costed; the second alternative above (inventing IDs) is what the measures list now does, openly, as
+proposals for Volta to curate.

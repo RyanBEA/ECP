@@ -69,15 +69,16 @@ building code. The cost layer adds what that design costs against a baseline hou
 
 ## Matching and answering
 
-- **Taxonomy snapshot.** The copy of the cost system's draft taxonomy the tool is checked against
-  (`data/cost/reference/taxonomy-snapshot-2026-10-15.csv`). It is a dated draft, not a finished catalogue.
-  _Avoid:_ "Volta's catalogue".
-- **Exact match / nearest match.** How a wall-builder option is tied to a taxonomy ID in
-  `data/cost/taxonomy-lookup.yaml`. Exact: the snapshot has that item. Nearest: it does not, and the lookup names
-  the closest item that exists and says what it stands in for. A nearest match is the tool's choice.
+- **Measures list.** The items BEA sent Volta on 2026-12-11, one per option the tool offers, each with its takeoff
+  unit; the tool is checked against its IDs (`data/cost/reference/ecp-measures-2026-12-11-ids.json`). Some IDs
+  are BEA proposals Volta has yet to curate. It replaced the taxonomy snapshot of 2026-10-15, which is kept
+  beside it as a dated record. _Avoid:_ "Volta's catalogue".
+- **Exact match.** How an option is tied to the item asked for in `data/cost/taxonomy-lookup.yaml`: every option
+  has its own item on the measures list, so every match is exact. There are no nearest matches or stand-in items
+  (Ryan, 2026-12-11).
 - **Drawn from.** What the cost system based an answer on when it had no data for the exact item asked (for
-  example 2.5 in of XPS drawn from all XPS of 2 in and over). Drawn from is the cost system's doing; nearest match
-  is the tool's. The record keeps them apart (ADR 0007).
+  example 2.5 in of XPS drawn from all XPS of 2 in and over). Drawn from is the cost system's doing, never the
+  tool's (ADR 0007).
 
 ## Kinds of data
 

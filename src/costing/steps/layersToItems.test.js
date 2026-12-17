@@ -23,11 +23,11 @@ describe('layersToItems', () => {
     expect(r.layers.every((l) => l.item.context === undefined)).toBe(true)
   })
 
-  it('a 3 in polyiso layer is a nearest match with standsInFor', () => {
+  it('a 3 in polyiso layer asks for its own item, an exact match', () => {
     const r = items({ ...worked, contInsType: 'Polyiso', contInsThickness: '3"' })
     const l = r.layers.find((x) => x.slot === 'continuousInsulation')
-    expect(l.match).toBe('nearest')
-    expect(l.standsInFor.length).toBeGreaterThan(0)
+    expect(l.match).toBe('exact')
+    expect(l.item.itemId).toBe('wall.continuous_insulation.isocyanurate_3in')
   })
 
   it('a double-stud fill carries installed_depth_in, in inches, as computed', () => {

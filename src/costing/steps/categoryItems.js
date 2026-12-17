@@ -1,0 +1,105 @@
+// Items per category (cost tab design 5.3): a card's pick on a stored house -> the items the cost
+// system is asked to price for it, each with its quantity (M1, M5, M6, M7). The items come from
+// data/cost/taxonomy-lookup.yaml, the below-grade walls from assumed-foundations.yaml and the water
+// heater parts from water-heater-parts.yaml; the only rules here are which quantity a takeoff unit
+// takes and which house values an item's context takes.
+//
+// Picks: aboveGroundWalls { kind: 'built', wall } | { kind: 'rsiLevel', rsi }; belowGradeWalls { rsi };
+// windowsDoors { u }; airtightness { ach }, ach null for untested; ventilation { sre }; waterHeating
+// { type }, a heater key of the lookup ('electricTank', 'dhwElectric|2.35', 'dhwGas|0.92', ...).
+import pickToWall from './pickToWall.js'
+import wallToLayers from './wallToLayers.js'
+import layersToItems from './layersToItems.js'
+import { houseQuantities, hrvSizeClass } from './quantities.js'
+
+const NO_BELOW_GRADE = {
+  slab: 'No below-grade wall on a slab',
+  crawlSpace: 'No below-grade wall on a vented crawl space',
+}
+
+// The quantity an item is costed for, by its takeoff unit.
+function quantityFor(takeoffUnit, q) {
+  switch (takeoffUnit) {
+    case 'per_sqft_wall': return { quantity: q.opaqueWallSqFt, quantityUnit: 'sqft' }
+    case 'per_sqft_basement_wall': return { quantity: q.belowGradeWallSqFt, quantityUnit: 'sqft' }
+    case 'per_sqft_window': return { quantity: q.windowAreaSqFt, quantityUnit: 'sqft' }
+    case 'per_opening': return { quantity: q.doors, quantityUnit: 'openings' }
+    case 'per_dwelling_unit': return { quantity: 1, quantityUnit: 'dwelling units' }
+    default: throw new Error(`no quantity for takeoff unit ${JSON.stringify(takeoffUnit)}`)
+  }
+}
+
+// The values an item's context may take from the stored house.
+const HOUSE_VALUES = {
+  airflow_ls: (stored, builtIn) => hrvSizeClass(stored.house.bedrooms, builtIn.settings),
+  tank_size_gal: (stored) => stored.house.tankSizeGal,
+}
+
+function itemOf(row, stored, builtIn) {
+  const context = { ...row.context }
+  for (const key of row.house_context ?? []) context[key] = HOUSE_VALUES[key](stored, builtIn)
+  const item = { itemId: row.target_id, takeoffUnit: row.takeoff_unit }
+  if (Object.keys(context).length > 0) item.context = context
+  return item
+}
+
+function lookupList(builtIn, category, key) {
+  const list = builtIn.taxonomyLookup[category][key]
+  if (!list) {
+    const valid = Object.keys(builtIn.taxonomyLookup[category]).join(', ')
+    throw new Error(`no ${category} option ${JSON.stringify(key)}; valid: ${valid}`)
+  }
+  return list
+}
+
+export default function categoryItems(category, pick, stored, builtIn) {
+  const q = houseQuantities(stored, builtIn)
+  const withQuantity = (entry) => ({ ...entry, ...quantityFor(entry.item.takeoffUnit, q) })
+  const fromRow = (row, from) => withQuantity({ slot: row.slot, description: row.description, item: itemOf(row, stored, builtIn), from })
+
+  switch (category) {
+    case 'aboveGroundWalls': {
+      const { wall } = pickToWall(pick, builtIn)
+      const made = wallToLayers(wall, builtIn, { assumed: pick.kind === 'rsiLevel' })
+      if (made.status !== 'ok') return made
+      const costed = layersToItems(made.layers, builtIn)
+      if (costed.status !== 'ok') return costed
+      return {
+        status: 'ok',
+        items: costed.layers.map((l) => withQuantity({
+          slot: l.slot, instance: l.instance, description: l.description, item: l.item,
+          from: `aboveGroundWalls.${l.lookup.section}.${l.lookup.key}`,
+        })),
+      }
+    }
+    case 'belowGradeWalls': {
+      if (stored.foundation !== 'basement') return { status: 'notApplicable', reason: NO_BELOW_GRADE[stored.foundation] }
+      const wall = builtIn.assumedFoundations.find((w) => w.rsiLevel === pick.rsi)
+      if (!wall) {
+        const levels = builtIn.assumedFoundations.map((w) => w.rsiLevel).join(', ')
+        throw new Error(`no belowGradeWalls option ${JSON.stringify(pick.rsi)}; valid: ${levels}`)
+      }
+      return {
+        status: 'ok',
+        items: wall.layers.map(({ slot, key }) => {
+          const row = builtIn.taxonomyLookup.belowGradeWalls[key]
+          return withQuantity({ slot, description: row.description, item: itemOf(row, stored, builtIn), from: `belowGradeWalls.${key}` })
+        }),
+      }
+    }
+    case 'windowsDoors':
+    case 'airtightness':
+    case 'ventilation': {
+      const value = { windowsDoors: pick.u, airtightness: pick.ach, ventilation: pick.sre }[category]
+      const key = value === null ? 'untested' : String(value)
+      return { status: 'ok', items: lookupList(builtIn, category, key).map((row, i) => fromRow(row, `${category}.${key}[${i}]`)) }
+    }
+    case 'waterHeating': {
+      const heater = lookupList(builtIn, 'waterHeating', pick.type).map((row, i) => fromRow(row, `waterHeating.${pick.type}[${i}]`))
+      const parts = builtIn.waterHeaterParts[pick.type].map((row, i) => fromRow(row, `water-heater-parts.${pick.type}[${i}]`))
+      return { status: 'ok', items: [...heater, ...parts] }
+    }
+    default:
+      throw new Error(`no costed category ${JSON.stringify(category)}; valid: aboveGroundWalls, belowGradeWalls, windowsDoors, airtightness, ventilation, waterHeating`)
+  }
+}

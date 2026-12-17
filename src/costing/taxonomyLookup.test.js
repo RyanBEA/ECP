@@ -3,17 +3,20 @@ import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 import builtIn from './builtIn.js'
-import { defaultCostDir, readTaxonomySnapshot, SNAPSHOT_FILE } from '../../scripts/loadCost.js'
+import { defaultCostDir, REFERENCE_FILE } from '../../scripts/loadCost.js'
 import wallData from '../data/generated/wall-data.json'
 import continuousIns from '../data/generated/continuous-ins.json'
 import boundaryOptions from '../data/generated/boundary-options.json'
 import icfData from '../data/generated/icf-data.json'
 import doubleStudData from '../data/generated/double-stud-data.json'
 
-const SOURCE_CSV =
-  '/srv/clients/BTZx/cost-DB-and-ECP/25_Working/D1_Final/appendices/taxonomy_options_catalog.csv'
-const snapshotPath = join(defaultCostDir, SNAPSHOT_FILE)
+// The measures list the reference file is copied from (read-only clone of Volta's repository).
+const SOURCE_JSON =
+  '/opt/ecp/btzx-cost-system-proto/mappings/ecp/ecp-measures-2026-12-11/ecp-tool-measures-2026-12-11.json'
+const reference = JSON.parse(readFileSync(join(defaultCostDir, REFERENCE_FILE), 'utf8'))
 const lookup = builtIn.taxonomyLookup
+const walls = lookup.aboveGroundWalls
+const SECTIONS = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
 
 // Every option the wall builder offers, read from its own generated data, as lookup keys per section.
 function wallBuilderKeys() {
@@ -34,8 +37,12 @@ function wallBuilderKeys() {
     for (const spacing of Object.keys(wallData.wood.spacings)) serviceFraming.add(`${stud}|${spacing}`)
   }
   const fill = new Set()
+  const plates = new Set()
   for (const rows of Object.values(doubleStudData)) {
-    for (const row of Object.values(rows)) fill.add(row.material)
+    for (const row of Object.values(rows)) {
+      fill.add(row.material)
+      plates.add(row.plate)
+    }
   }
   const ciTypeThickness = []
   for (const [type, data] of Object.entries(continuousIns)) {
@@ -48,6 +55,8 @@ function wallBuilderKeys() {
     service_framing: serviceFraming,
     cavity_insulation: cavity,
     fill,
+    gap_fill: fill,
+    plates,
     continuous_insulation: new Set([...ciTypeThickness, ...pic]),
     interior_layer: new Set([...sheathing, ...ciTypeThickness, ...pic]),
     sheathing: new Set(sheathing),
@@ -59,117 +68,136 @@ function wallBuilderKeys() {
   }
 }
 
+// Every row of the lookup and of the water heater parts, with where it is.
 function allRows() {
   const rows = []
-  for (const [section, entries] of Object.entries(lookup)) {
-    for (const [key, row] of Object.entries(entries)) rows.push({ section, key, row })
+  const add = (where, row) => rows.push({ where, row })
+  for (const [section, rowsByKey] of Object.entries(walls)) {
+    for (const [key, row] of Object.entries(rowsByKey)) add(`aboveGroundWalls.${section}.${key}`, row)
+  }
+  for (const [key, row] of Object.entries(lookup.belowGradeWalls)) add(`belowGradeWalls.${key}`, row)
+  for (const category of ['windowsDoors', 'airtightness', 'ventilation', 'waterHeating']) {
+    for (const [key, list] of Object.entries(lookup[category])) list.forEach((row, i) => add(`${category}.${key}[${i}]`, row))
+  }
+  for (const [heater, list] of Object.entries(builtIn.waterHeaterParts)) {
+    list.forEach((row, i) => add(`water-heater-parts.${heater}[${i}]`, row))
   }
   return rows
 }
 
-function snapshotRows() {
-  return readTaxonomySnapshot(snapshotPath)
-}
-
 describe('taxonomy lookup', () => {
-  it('every option the wall builder offers has a lookup row', () => {
+  it('has the six category sections', () => {
+    expect(Object.keys(lookup).sort()).toEqual([...SECTIONS].sort())
+  })
+
+  it('every option the wall builder offers has an above-ground lookup row', () => {
     for (const [section, expected] of Object.entries(wallBuilderKeys())) {
-      const actual = Object.keys(lookup[section] ?? {})
+      const actual = Object.keys(walls[section] ?? {})
       const missing = [...expected].filter((k) => !actual.includes(k))
       const extra = actual.filter((k) => !expected.has(k))
       expect.soft({ section, missing, extra }).toEqual({ section, missing: [], extra: [] })
     }
-    expect(Object.keys(lookup).sort()).toEqual(Object.keys(wallBuilderKeys()).sort())
+    expect(Object.keys(walls).sort()).toEqual(Object.keys(wallBuilderKeys()).sort())
   })
 
-  it('every target_id is in the taxonomy snapshot', () => {
-    const ids = new Set(snapshotRows().map((r) => r.target_id))
-    const unknown = allRows()
-      .filter(({ row }) => !ids.has(row.target_id))
-      .map(({ section, key, row }) => `${section}.${key} -> ${row.target_id}`)
-    expect(unknown).toEqual([])
-  })
-
-  it('every nearest row has a stands_in_for of at least 20 characters and every exact row has none', () => {
-    const wrong = []
-    for (const { section, key, row } of allRows()) {
-      if (row.match === 'nearest') {
-        if (typeof row.stands_in_for !== 'string' || row.stands_in_for.trim().length < 20) {
-          wrong.push(`${section}.${key}: nearest without a stands_in_for of 20+ characters`)
-        }
-      } else if (row.match === 'exact') {
-        if ('stands_in_for' in row) wrong.push(`${section}.${key}: exact with a stands_in_for`)
-      } else {
-        wrong.push(`${section}.${key}: match is "${row.match}"`)
-      }
-    }
+  it('every target_id is in the measures-list reference with the same takeoff_unit', () => {
+    const wrong = allRows()
+      .filter(({ row }) => reference[row.target_id] !== row.takeoff_unit)
+      .map(({ where, row }) => `${where} -> ${row.target_id} (${row.takeoff_unit}); reference: ${reference[row.target_id]}`)
     expect(wrong).toEqual([])
+  })
+
+  it('every row is an exact match: no nearest rows and no stands_in_for (Ryan, 2026-12-11)', () => {
+    const wrong = allRows()
+      .filter(({ row }) => row.match !== 'exact' || 'stands_in_for' in row)
+      .map(({ where, row }) => `${where}: match ${row.match}`)
+    expect(wrong).toEqual([])
+  })
+
+  it('above-ground and below-grade wall rows send no context', () => {
+    const withContext = allRows().filter(({ where, row }) => /^(aboveGround|belowGrade)Walls/.test(where) && 'context' in row)
+    expect(withContext).toEqual([])
   })
 
   it('the fixed rows have exactly these target_ids', () => {
     const fixed = [
-      ['framing', 'wood|2x6|16', 'wall.framing.stud_2x6_16oc', 'exact'],
-      ['cavity_insulation', 'wood|Fiberglass Batt|2x6 R24', 'wall.cavity_insulation.r24_batt_2x6', 'exact'],
-      ['continuous_insulation', 'XPS|1"', 'wall.continuous_insulation.xps_iv_1in', 'exact'],
-      ['continuous_insulation', 'XPS|2"', 'wall.continuous_insulation.xps_iv_2in', 'exact'],
-      ['continuous_insulation', 'XPS|1-1/2"', 'wall.continuous_insulation.xps_iv_1_5in', 'exact'],
-      ['continuous_insulation', 'XPS|2-1/2"', 'wall.continuous_insulation.xps_iv_2_5in', 'exact'],
-      ['continuous_insulation', 'XPS|3"', 'wall.continuous_insulation.xps_iv_3in', 'exact'],
-      ['sheathing', 'osb_11', 'wall.sheathing.waferboard_osb_7_16in', 'exact'],
-      ['cladding', 'vinyl_siding', 'wall.cladding.vinyl_siding', 'exact'],
-      ['interior_finish', 'drywall', 'wall.interior_finish.gypsum_1_2in', 'exact'],
-      ['rule_layers', 'strapping', 'wall.strapping.1x3_16oc', 'exact'],
-      ['continuous_insulation', 'Polyiso|2-1/2"', 'wall.continuous_insulation.isocyanurate_2in', 'nearest'],
-      ['continuous_insulation', 'Polyiso|3"', 'wall.continuous_insulation.isocyanurate_2in', 'nearest'],
+      ['framing', 'wood|2x6|16', 'wall.framing.stud_2x6_16oc'],
+      ['framing', 'wood|2x4|16', 'wall.framing.stud_2x4_16oc'],
+      ['framing', 'wood|2x12|19', 'wall.framing.stud_2x12_19oc'],
+      ['framing', 'steel|2x3-5/8|16', 'wall.framing.steel_2x4in_16oc'],
+      ['framing', 'steel|2x6|24', 'wall.framing.steel_2x6in_24oc'],
+      ['service_framing', '2x6|19', 'wall.framing.stud_2x6_19oc_service'],
+      ['cavity_insulation', 'wood|Fiberglass Batt|2x6 R24', 'wall.cavity_insulation.r24_batt_2x6'],
+      ['cavity_insulation', 'wood|Mineral Wool Batt|2x8 R28', 'wall.cavity_insulation.r28_mineral_wool_batt_2x8'],
+      ['cavity_insulation', 'steel|Loose Fill Fiberglass|2x6', 'wall.cavity_insulation.blown_fiberglass_r4_2_per_in'],
+      ['cavity_insulation', 'wood|Dense Pack Cellulose|2x4', 'wall.cavity_insulation.dense_pack_cellulose_r3_7_per_in'],
+      ['fill', 'Loose Fill Cellulose', 'wall.cavity_insulation.blown_cellulose_r3_6_per_in'],
+      ['gap_fill', 'Loose Fill Cellulose', 'wall.continuous_insulation.blown_cellulose_r3_6_per_in'],
+      ['gap_fill', 'Loose Fill Fiberglass', 'wall.continuous_insulation.blown_fiberglass_r4_2_per_in'],
+      ['plates', '2x10', 'wall.framing.double_stud_plates_2x10'],
+      ['continuous_insulation', 'XPS|1"', 'wall.continuous_insulation.xps_iv_1in'],
+      ['continuous_insulation', 'XPS|2"', 'wall.continuous_insulation.xps_iv_2in'],
+      ['continuous_insulation', 'XPS|1-1/2"', 'wall.continuous_insulation.xps_iv_1_5in'],
+      ['continuous_insulation', 'XPS|2-1/2"', 'wall.continuous_insulation.xps_iv_2_5in'],
+      ['continuous_insulation', 'XPS|3"', 'wall.continuous_insulation.xps_iv_3in'],
+      ['continuous_insulation', 'EPS|2-1/2"', 'wall.continuous_insulation.eps_i_2_5in'],
+      ['continuous_insulation', 'Polyiso|3"', 'wall.continuous_insulation.isocyanurate_3in'],
+      ['continuous_insulation', 'Mineral Wool (Rock Wool)|1-1/2"', 'wall.continuous_insulation.mineral_wool_board_1_5in_r6'],
+      ['continuous_insulation', 'Mineral Wool (Glass Fibre)|3"', 'wall.continuous_insulation.semi_rigid_fiberglass_3in'],
+      ['sheathing', 'osb_11', 'wall.sheathing.waferboard_osb_7_16in'],
+      ['cladding', 'vinyl_siding', 'wall.cladding.vinyl_siding'],
+      ['cladding', 'wood_bevel_200', 'wall.cladding.wood_bevel_8in'],
+      ['cladding', 'wood_bevel_250', 'wall.cladding.wood_bevel_10in'],
+      ['icf_form', '3-1/8"', 'wall.framing.icf_eps_3_125in'],
+      ['interior_finish', 'drywall', 'wall.interior_finish.gypsum_1_2in'],
+      ['rule_layers', 'strapping', 'wall.strapping.1x3_16oc'],
     ]
-    for (const [section, key, targetId, match] of fixed) {
-      const row = lookup[section]?.[key]
-      expect.soft({ section, key, target_id: row?.target_id, match: row?.match }).toEqual({
-        section,
-        key,
-        target_id: targetId,
-        match,
+    for (const [section, key, targetId] of fixed) {
+      const row = walls[section]?.[key]
+      expect.soft({ section, key, target_id: row?.target_id, takeoff_unit: row?.takeoff_unit }).toEqual({
+        section, key, target_id: targetId, takeoff_unit: 'per_sqft_wall',
       })
     }
   })
 
-  it('the snapshot copy has 1,117 option rows and is byte-identical in content to the source file when that file is present', () => {
-    const rows = snapshotRows()
-    expect(rows).toHaveLength(1117)
-    expect(rows.every((r) => r.record_type === 'option')).toBe(true)
-    expect(builtIn.taxonomyIds).toEqual(rows.map((r) => r.target_id).sort())
-    if (existsSync(SOURCE_CSV)) {
-      expect(readFileSync(snapshotPath).equals(readFileSync(SOURCE_CSV))).toBe(true)
+  it('the reference file has the 212 items of the measures list and equals the source when it is present', () => {
+    expect(Object.keys(reference)).toHaveLength(212)
+    expect(builtIn.taxonomyIds).toEqual(Object.keys(reference).sort())
+    if (existsSync(SOURCE_JSON)) {
+      const { items } = JSON.parse(readFileSync(SOURCE_JSON, 'utf8'))
+      expect(reference).toEqual(Object.fromEntries(items.map((i) => [i.target_id, i.takeoff_unit])))
     }
   })
 
   it('PIC rows equal their Polyiso rows', () => {
     for (const thickness of Object.keys(continuousIns.Polyiso.thicknesses)) {
-      const polyiso = lookup.continuous_insulation[`Polyiso|${thickness}`]
+      const polyiso = walls.continuous_insulation[`Polyiso|${thickness}`]
       expect(polyiso).toBeDefined()
-      expect(lookup.continuous_insulation[`PIC|${thickness}`]).toEqual(polyiso)
-      expect(lookup.interior_layer[`Polyiso|${thickness}`]).toEqual(polyiso)
-      expect(lookup.interior_layer[`PIC|${thickness}`]).toEqual(polyiso)
+      expect(walls.continuous_insulation[`PIC|${thickness}`]).toEqual(polyiso)
+      expect(walls.interior_layer[`Polyiso|${thickness}`]).toEqual(polyiso)
+      expect(walls.interior_layer[`PIC|${thickness}`]).toEqual(polyiso)
     }
   })
 
-  it('blown fills carry per_inch: true and ask for an ID the snapshot prices per inch', () => {
+  it('blown fills, and only they, carry per_inch: true and ask for a per-inch item', () => {
     const blown = new Set(Object.values(doubleStudData).flatMap((rows) => Object.values(rows).map((r) => r.material)))
-    const perInchIds = new Set(
-      snapshotRows()
-        .filter((r) => r.pricing_model === 'r_per_in_fill')
-        .map((r) => r.target_id),
-    )
     const wrong = []
-    for (const { section, key, row } of allRows()) {
-      const isBlown =
-        section === 'fill' || (section === 'cavity_insulation' && blown.has(key.split('|')[1]))
-      if (isBlown && row.per_inch !== true) wrong.push(`${section}.${key}: blown fill without per_inch: true`)
-      if (!isBlown && 'per_inch' in row) wrong.push(`${section}.${key}: per_inch on a fill that is not blown`)
-      if (row.per_inch === true && !perInchIds.has(row.target_id)) {
-        wrong.push(`${section}.${key}: ${row.target_id} is not priced per inch in the snapshot`)
+    for (const [section, rows] of Object.entries(walls)) {
+      for (const [key, row] of Object.entries(rows)) {
+        const isBlown = section === 'fill' || section === 'gap_fill' ||
+          (section === 'cavity_insulation' && blown.has(key.split('|')[1]))
+        if (isBlown !== (row.per_inch === true)) wrong.push(`${section}.${key}: per_inch ${row.per_inch}`)
+        if (row.per_inch && !row.target_id.endsWith('_per_in')) wrong.push(`${section}.${key}: ${row.target_id} is not per inch`)
       }
     }
     expect(wrong).toEqual([])
+  })
+
+  it('a double stud fill asks for a stud-cavity item in the rows and a continuous-insulation item in the gap', () => {
+    for (const material of Object.keys(walls.fill)) {
+      expect(walls.fill[material].target_id).toMatch(/^wall\.cavity_insulation\./)
+      expect(walls.gap_fill[material].target_id).toMatch(/^wall\.continuous_insulation\./)
+      expect(walls.fill[material].target_id.split('.')[2]).toBe(walls.gap_fill[material].target_id.split('.')[2])
+    }
   })
 })

@@ -8,7 +8,6 @@ const side = (layer) => layer && {
   context: layer.item.context,
   description: layer.description,
   match: layer.match,
-  standsInFor: layer.standsInFor,
   drawnFrom: layer.drawnFrom,
   unitCost: layer.unitCost,
 }

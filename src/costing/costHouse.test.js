@@ -101,14 +101,11 @@ describe('something close', () => {
     expect(ci.drawnFrom.band).toBe('2in_plus')
   })
 
-  it('3 in polyiso stands in for 2 in: same cost, nearest match', async () => {
-    const two = await run(built({ ...design, contInsType: 'Polyiso', contInsThickness: '2"' }))
+  it('3 in polyiso asks for its own item, an exact match', async () => {
     const three = await run(built({ ...design, contInsType: 'Polyiso', contInsThickness: '3"' }))
-    expect(three.houses.design.aboveGroundWalls.cost.value).toBeCloseTo(two.houses.design.aboveGroundWalls.cost.value, 6)
     const layer3 = layerOf(three.houses.design, 'continuousInsulation')
-    expect(layer3.match.value).toBe('nearest')
-    expect(layer3.match.standsInFor).toEqual(expect.any(String))
-    expect(layer3.item.itemId).toBe(layerOf(two.houses.design, 'continuousInsulation').item.itemId)
+    expect(layer3.match.value).toBe('exact')
+    expect(layer3.item.itemId).toBe('wall.continuous_insulation.isocyanurate_3in')
   })
 })
 

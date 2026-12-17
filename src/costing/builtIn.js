@@ -7,6 +7,8 @@ import assumedWalls from '../data/generated/cost/assumed-walls.json'
 import baselines from '../data/generated/cost/baselines.json'
 import taxonomyLookup from '../data/generated/cost/taxonomy-lookup.json'
 import taxonomyIds from '../data/generated/cost/taxonomy-ids.json'
+import waterHeaterParts from '../data/generated/cost/water-heater-parts.json'
+import assumedFoundations from '../data/generated/cost/assumed-foundations.json'
 
 // The `from` of a Value that came from a built-in file, e.g. 'data/cost/settings.yaml#year'.
 function source(file, key) {
@@ -15,7 +17,13 @@ function source(file, key) {
 
 // assumedWalls -> [{ rsiLevel, wall }]: the wall assumed for each RSI level, wall being a wall-builder
 // selection object. baselines[name].aboveGroundWalls -> { kind: 'rsiLevel', rsi } | { kind: 'built', wall }.
-// taxonomyLookup[section][key] -> { target_id, match, stands_in_for?, per_inch? }: the item to ask
-// the cost system for, for each option the wall builder offers. taxonomyIds: every target_id in
-// the taxonomy snapshot, sorted.
-export default { settings, houseDefaults, layerRules, assumedWalls, baselines, taxonomyLookup, taxonomyIds, source }
+// taxonomyLookup[category]: the items to ask the cost system for, for each option the tool offers.
+// aboveGroundWalls[section][key] and belowGradeWalls[key] -> { target_id, takeoff_unit, match, per_inch?,
+// description? }; the other four categories [key] -> [{ slot, description, target_id, takeoff_unit,
+// match, context?, house_context? }]. waterHeaterParts[heater key] -> the parts, rows of that shape.
+// assumedFoundations -> [{ rsiLevel, layers: [{ slot, key }] }], keys into belowGradeWalls.
+// taxonomyIds: every target_id on the measures-list reference, sorted.
+export default {
+  settings, houseDefaults, layerRules, assumedWalls, baselines, taxonomyLookup, taxonomyIds, waterHeaterParts,
+  assumedFoundations, source,
+}

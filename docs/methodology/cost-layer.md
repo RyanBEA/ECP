@@ -202,9 +202,9 @@ per sq ft of this area, as M2 does above ground. Worked: 126 x 8 = **1,008 sq ft
 
 | Category | Quantity | Context sent with it |
 |---|---|---|
-| Airtightness | 1 per house | untested, or the picked ACH50 |
+| Airtightness | untested: nothing; tested: air sealing and 1 blower door test, each 1 per house | air sealing: the picked ACH50 (`ach50_target`); the test: none |
 | Ventilation | 1 HRV | its SRE, and its size class: the smallest class (30, 45, 75 L/s) at or above the maximum in NBC Table 9.32.3.3 for the house's bedrooms (1: 24, 2: 28, 3: 32, 4: 38, 5: 45 L/s) |
-| Water heating | 1 heater, plus 1 of each of its parts | type, EF or UEF, tank size (none for tankless); a fuel-fired heater is propane |
+| Water heating | 1 heater, plus 1 of each of its parts | EF or UEF, tank size (none for tankless); a fuel-fired heater is propane; venting: storage or tankless |
 
 Worked: 3 bedrooms, maximum 32 L/s, so the **45 L/s** class; a **50 gal** tank.
 
@@ -273,13 +273,14 @@ for that wall type, which are also the layers the RSI calculation counts.
 | Wall type | Layers |
 |---|---|
 | Single stud, wood | framing; cavity insulation; continuous insulation if any; sheathing; cladding; interior finish |
-| Double stud, wood | outer framing; outer cavity fill; gap fill between the rows; inner framing; inner cavity fill; sheathing; cladding; interior finish. No continuous insulation. |
+| Double stud, wood | plates; outer framing; outer cavity fill; gap fill between the rows; inner framing; inner cavity fill; sheathing; cladding; interior finish. No continuous insulation. |
 | Service wall (added to single or double stud) | the primary wall without its interior finish and without continuous insulation, plus: interior layer; service framing; service cavity insulation; one interior finish |
 | Steel frame | steel framing; cavity insulation; continuous insulation if any; sheathing; cladding; interior finish |
 | ICF | the form and core as one item; cladding; interior finish |
 
 - A double stud's three fills are the wall builder's one fill material. Each cavity fill is as deep as its
-  stud; the gap fill is the plate depth less the two stud depths. Depths are sent in inches, converted from
+  stud and is asked for as a stud-cavity item; the gap fill is the plate depth less the two stud depths and is
+  asked for as the continuous-insulation item of the same material. The wide plates are their own item. Depths are sent in inches, converted from
   the wall builder's millimetres without rounding.
 - Sheathing and cladding not chosen take the wall builder's defaults for the wall type. The interior finish
   is the 1/2 in drywall the RSI calculation assumes.
@@ -298,12 +299,14 @@ never trigger the strapping rule.
 
 **An unpicked card** takes the selected baseline's pick, so it adds nothing to the difference.
 
-**Which item is asked for.** Each layer is matched to one taxonomy ID in `data/cost/taxonomy-lookup.yaml`.
-Where the taxonomy snapshot has no item for a wall builder option, the row names the nearest item that
-exists and says so.
+**Which item is asked for.** Each layer, and each option of the other cards, is matched to its own item in
+`data/cost/taxonomy-lookup.yaml`, by its ID and takeoff unit on the measures list BEA sent Volta on 2026-12-11
+(`data/cost/reference/`). Every match is exact: no option asks for another option's item (Ryan, 2026-12-11).
+A below-grade wall is costed as the layers of the wall assumed for its RSI level
+(`data/cost/assumed-foundations.yaml`); a water heater's parts are in `data/cost/water-heater-parts.yaml`.
 
-**Costs are used as returned.** The tool does not adjust a unit cost. That holds when the item asked for
-is a nearest match, and when the cost system drew its answer from something close (for example 2.5 in of
+**Costs are used as returned.** The tool does not adjust a unit cost. That holds when the cost system drew
+its answer from something close (for example 2.5 in of
 XPS answered from all XPS of 2 in and over). Two different options can therefore cost the same.
 
 **When a wall cannot be costed.** This is a backstop for something missed, not an expected result. The

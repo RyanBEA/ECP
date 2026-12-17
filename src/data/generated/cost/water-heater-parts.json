@@ -1,0 +1,159 @@
+{
+  "electricTank": [
+    {
+      "slot": "circuit240v",
+      "description": "240 V circuit",
+      "target_id": "domestic_hot_water.electrical.circuit_240v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ],
+  "dhwElectric|2.35": [
+    {
+      "slot": "circuit240v",
+      "description": "240 V circuit",
+      "target_id": "domestic_hot_water.electrical.circuit_240v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "condensateDrain",
+      "description": "Condensate drain",
+      "target_id": "domestic_hot_water.drain.condensate",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ],
+  "dhwGas|0.79": [
+    {
+      "slot": "venting",
+      "description": "Venting, storage heater",
+      "target_id": "domestic_hot_water.venting.fuel_fired",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact",
+      "context": {
+        "configuration": "storage"
+      }
+    },
+    {
+      "slot": "condensateDrain",
+      "description": "Condensate drain",
+      "target_id": "domestic_hot_water.drain.condensate",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "propaneLine",
+      "description": "Propane line",
+      "target_id": "domestic_hot_water.fuel_line.propane",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "receptacle120v",
+      "description": "120 V receptacle",
+      "target_id": "domestic_hot_water.electrical.receptacle_120v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ],
+  "dhwGas|0.83": [
+    {
+      "slot": "venting",
+      "description": "Venting, storage heater",
+      "target_id": "domestic_hot_water.venting.fuel_fired",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact",
+      "context": {
+        "configuration": "storage"
+      }
+    },
+    {
+      "slot": "condensateDrain",
+      "description": "Condensate drain",
+      "target_id": "domestic_hot_water.drain.condensate",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "propaneLine",
+      "description": "Propane line",
+      "target_id": "domestic_hot_water.fuel_line.propane",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "receptacle120v",
+      "description": "120 V receptacle",
+      "target_id": "domestic_hot_water.electrical.receptacle_120v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ],
+  "dhwGas|0.85": [
+    {
+      "slot": "venting",
+      "description": "Venting, storage heater",
+      "target_id": "domestic_hot_water.venting.fuel_fired",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact",
+      "context": {
+        "configuration": "storage"
+      }
+    },
+    {
+      "slot": "condensateDrain",
+      "description": "Condensate drain",
+      "target_id": "domestic_hot_water.drain.condensate",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "propaneLine",
+      "description": "Propane line",
+      "target_id": "domestic_hot_water.fuel_line.propane",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "receptacle120v",
+      "description": "120 V receptacle",
+      "target_id": "domestic_hot_water.electrical.receptacle_120v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ],
+  "dhwGas|0.92": [
+    {
+      "slot": "venting",
+      "description": "Venting, tankless heater",
+      "target_id": "domestic_hot_water.venting.fuel_fired",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact",
+      "context": {
+        "configuration": "tankless"
+      }
+    },
+    {
+      "slot": "condensateDrain",
+      "description": "Condensate drain",
+      "target_id": "domestic_hot_water.drain.condensate",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "propaneLine",
+      "description": "Propane line",
+      "target_id": "domestic_hot_water.fuel_line.propane",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    },
+    {
+      "slot": "receptacle120v",
+      "description": "120 V receptacle",
+      "target_id": "domestic_hot_water.electrical.receptacle_120v",
+      "takeoff_unit": "per_dwelling_unit",
+      "match": "exact"
+    }
+  ]
+}

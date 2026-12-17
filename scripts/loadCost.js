@@ -1,8 +1,8 @@
 // Loads the cost layer's built-in values from data/cost/*.yaml and checks each file against a
 // plain schema. Any unknown key, missing required key or wrong type throws an Error naming the
 // file and the key. Files absent from `dir` are skipped (later tasks add their own).
-// The taxonomy lookup is also checked against the taxonomy snapshot kept beside it: every
-// target_id it names must be in the snapshot.
+// The taxonomy lookup and the water heater parts are also checked against the measures-list reference
+// kept beside them: every target_id they name must be on it, with the same takeoff_unit.
 import { existsSync, readFileSync } from 'fs'
 import { load } from 'js-yaml'
 import { dirname, join } from 'path'
@@ -11,12 +11,8 @@ import { exposedPerimeterFt } from '../src/costing/steps/quantities.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 export const defaultCostDir = join(__dirname, '..', 'data', 'cost')
-// The taxonomy snapshot, relative to the cost directory.
-export const SNAPSHOT_FILE = join('reference', 'taxonomy-snapshot-2026-10-15.csv')
-const SNAPSHOT_COLUMNS = [
-  'record_type', 'component_id', 'layer_id', 'layer_option_count', 'slug',
-  'target_id', 'label', 'pricing_model', 'display',
-]
+// The measures list of 2026-12-11 as { target_id: takeoff_unit }, relative to the cost directory.
+export const REFERENCE_FILE = join('reference', 'ecp-measures-2026-12-11-ids.json')
 
 const WALL_TYPES = ['wood', 'steel', 'icf']
 
@@ -216,91 +212,118 @@ function validateLayerRules(file, data) {
   }
 }
 
-// Splits CSV text into rows of fields: double-quoted fields may hold commas, line breaks and
-// doubled quotes; rows end in LF or CRLF.
-function parseCsv(text) {
-  const rows = []
-  let row = []
-  let field = ''
-  let quoted = false
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++ }
-      else if (ch === '"') quoted = false
-      else field += ch
-    } else if (ch === '"') quoted = true
-    else if (ch === ',') { row.push(field); field = '' }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++
-      row.push(field); rows.push(row); row = []; field = ''
-    } else field += ch
-  }
-  if (field !== '' || row.length > 0) { row.push(field); rows.push(row) }
-  return rows
+// The measures-list reference, relative to the cost directory: { target_id: takeoff_unit }.
+function readReference(file, dir) {
+  const path = join(dir, REFERENCE_FILE)
+  if (!existsSync(path)) throw new Error(`${file}: measures-list reference ${REFERENCE_FILE} not found in ${dir}`)
+  return JSON.parse(readFileSync(path, 'utf8'))
 }
 
-// Reads the taxonomy snapshot CSV at `path` into one object per option row, keyed by column.
-export function readTaxonomySnapshot(path) {
-  const [header, ...rows] = parseCsv(readFileSync(path, 'utf8'))
-  if (header.join(',') !== SNAPSHOT_COLUMNS.join(',')) {
-    throw new Error(`${path}: expected the columns ${SNAPSHOT_COLUMNS.join(',')}`)
-  }
-  return rows.map((fields, i) => {
-    if (fields.length !== header.length) {
-      throw new Error(`${path}: row ${i + 2} has ${fields.length} fields, expected ${header.length}`)
-    }
-    return Object.fromEntries(header.map((column, j) => [column, fields[j]]))
-  })
-}
-
-function readTaxonomyIds(file, dir) {
-  const path = join(dir, SNAPSHOT_FILE)
-  if (!existsSync(path)) throw new Error(`${file}: taxonomy snapshot ${SNAPSHOT_FILE} not found in ${dir}`)
-  return readTaxonomySnapshot(path).map((row) => row.target_id).sort()
-}
-
-// One section per kind of wall-builder option; each maps the option's key to a row.
-const LOOKUP_SECTIONS = [
-  'framing', 'service_framing', 'cavity_insulation', 'fill', 'continuous_insulation',
+// The above-ground wall sections: one per kind of wall-builder option; each maps the option's key to a row.
+const WALL_SECTIONS = [
+  'framing', 'service_framing', 'cavity_insulation', 'fill', 'gap_fill', 'plates', 'continuous_insulation',
   'interior_layer', 'sheathing', 'cladding', 'icf_form', 'interior_finish', 'rule_layers',
 ]
-const LOOKUP_ROW_KEYS = ['target_id', 'match', 'stands_in_for', 'per_inch']
+// The categories whose options each ask for a list of items.
+const ITEM_CATEGORIES = ['windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
+const LOOKUP_SECTIONS = ['aboveGroundWalls', 'belowGradeWalls', ...ITEM_CATEGORIES]
+// The values an item may take from the stored house (M7).
+const HOUSE_CONTEXT = ['airflow_ls', 'tank_size_gal']
 
-function validateTaxonomyLookup(file, data, dir) {
-  if (!isObject(data)) throw new Error(`${file}: must be a mapping of section to rows`)
-  const ids = new Set(readTaxonomyIds(file, dir))
-  for (const [section, rows] of Object.entries(data)) {
-    if (!LOOKUP_SECTIONS.includes(section)) {
-      throw new Error(`${file}: unknown section "${section}" (allowed: ${LOOKUP_SECTIONS.join(', ')})`)
-    }
-    if (!isObject(rows)) throw new Error(`${file}: ${section} must be a mapping of option to row`)
-    for (const [key, row] of Object.entries(rows)) {
-      const where = `${section}.${key}`
-      if (!isObject(row)) throw new Error(`${file}: "${where}" must be a mapping`)
-      for (const k of Object.keys(row)) {
-        if (!LOOKUP_ROW_KEYS.includes(k)) throw new Error(`${file}: unknown key "${where}.${k}"`)
-      }
-      if (!isString(row.target_id)) throw new Error(`${file}: key "${where}.target_id" must be a string`)
-      if (!ids.has(row.target_id)) {
-        throw new Error(`${file}: "${where}" names ${row.target_id}, which is not in the taxonomy snapshot`)
-      }
-      if (row.match === 'nearest') {
-        if (!isString(row.stands_in_for)) {
-          throw new Error(`${file}: "${where}" is a nearest match and needs a stands_in_for`)
-        }
-      } else if (row.match === 'exact') {
-        if ('stands_in_for' in row) {
-          throw new Error(`${file}: "${where}" is an exact match and must not have a stands_in_for`)
-        }
-      } else {
-        throw new Error(`${file}: key "${where}.match" must be exact or nearest`)
-      }
-      if ('per_inch' in row && row.per_inch !== true) {
-        throw new Error(`${file}: key "${where}.per_inch" must be true when present`)
+// One row: the item, checked against the reference. `kind` is 'wall' (above ground), 'belowGrade' or 'item'.
+function checkRow(file, where, row, reference, kind) {
+  if (!isObject(row)) throw new Error(`${file}: "${where}" must be a mapping`)
+  const allowed = {
+    wall: ['target_id', 'takeoff_unit', 'match', 'per_inch'],
+    belowGrade: ['target_id', 'takeoff_unit', 'match', 'description'],
+    item: ['target_id', 'takeoff_unit', 'match', 'slot', 'description', 'context', 'house_context'],
+  }[kind]
+  for (const k of Object.keys(row)) {
+    if (!allowed.includes(k)) throw new Error(`${file}: unknown key "${where}.${k}" (allowed: ${allowed.join(', ')})`)
+  }
+  for (const k of ['target_id', 'takeoff_unit', ...(kind === 'item' ? ['slot', 'description'] : []), ...(kind === 'belowGrade' ? ['description'] : [])]) {
+    if (!isString(row[k])) throw new Error(`${file}: key "${where}.${k}" must be a string`)
+  }
+  if (!(row.target_id in reference)) {
+    throw new Error(`${file}: "${where}" names ${row.target_id}, which is not on the measures list`)
+  }
+  if (reference[row.target_id] !== row.takeoff_unit) {
+    throw new Error(`${file}: "${where}" gives ${row.target_id} the unit ${row.takeoff_unit}; the measures list gives ${reference[row.target_id]}`)
+  }
+  if (row.match !== 'exact') throw new Error(`${file}: key "${where}.match" must be exact (no stand-ins, Ryan 2026-12-11)`)
+  if ('per_inch' in row && row.per_inch !== true) throw new Error(`${file}: key "${where}.per_inch" must be true when present`)
+  if ('context' in row && !isObject(row.context)) throw new Error(`${file}: key "${where}.context" must be a mapping`)
+  if ('house_context' in row) {
+    if (!Array.isArray(row.house_context)) throw new Error(`${file}: key "${where}.house_context" must be a list`)
+    for (const k of row.house_context) {
+      if (!HOUSE_CONTEXT.includes(k)) {
+        throw new Error(`${file}: "${where}.house_context" names ${k} (allowed: ${HOUSE_CONTEXT.join(', ')})`)
       }
     }
   }
+}
+
+// A mapping of option key to a list of item rows.
+function checkItemLists(file, where, data, reference) {
+  if (!isObject(data)) throw new Error(`${file}: ${where || 'the file'} must be a mapping of option to a list of items`)
+  for (const [key, list] of Object.entries(data)) {
+    const at = where ? `${where}.${key}` : key
+    if (!Array.isArray(list)) throw new Error(`${file}: "${at}" must be a list of items`)
+    list.forEach((row, i) => checkRow(file, `${at}[${i}]`, row, reference, 'item'))
+  }
+}
+
+function validateTaxonomyLookup(file, data, dir) {
+  if (!isObject(data)) throw new Error(`${file}: must be a mapping of category to rows`)
+  const reference = readReference(file, dir)
+  for (const [category, rows] of Object.entries(data)) {
+    if (!LOOKUP_SECTIONS.includes(category)) {
+      throw new Error(`${file}: unknown section "${category}" (allowed: ${LOOKUP_SECTIONS.join(', ')})`)
+    }
+    if (!isObject(rows)) throw new Error(`${file}: ${category} must be a mapping`)
+    if (category === 'aboveGroundWalls') {
+      for (const [section, byKey] of Object.entries(rows)) {
+        if (!WALL_SECTIONS.includes(section)) {
+          throw new Error(`${file}: unknown section "aboveGroundWalls.${section}" (allowed: ${WALL_SECTIONS.join(', ')})`)
+        }
+        if (!isObject(byKey)) throw new Error(`${file}: aboveGroundWalls.${section} must be a mapping of option to row`)
+        for (const [key, row] of Object.entries(byKey)) checkRow(file, `aboveGroundWalls.${section}.${key}`, row, reference, 'wall')
+      }
+    } else if (category === 'belowGradeWalls') {
+      for (const [key, row] of Object.entries(rows)) checkRow(file, `belowGradeWalls.${key}`, row, reference, 'belowGrade')
+    } else {
+      checkItemLists(file, category, rows, reference)
+    }
+  }
+}
+
+// Every heater in the lookup's waterHeating section has its parts here, and nothing else does.
+function validateWaterHeaterParts(file, data, dir, loaded) {
+  checkItemLists(file, '', data, readReference(file, dir))
+  const heaters = Object.keys(loaded.taxonomyLookup?.waterHeating ?? {})
+  for (const key of Object.keys(data)) {
+    if (!heaters.includes(key)) throw new Error(`${file}: "${key}" is not a heater in taxonomy-lookup.yaml (heaters: ${heaters.join(', ')})`)
+  }
+  for (const key of heaters) if (!(key in data)) throw new Error(`${file}: missing required key "${key}"`)
+}
+
+// Each RSI level's below-grade wall, as layers named by rows of the lookup's belowGradeWalls section.
+function validateAssumedFoundations(file, data, dir, loaded) {
+  if (!Array.isArray(data) || data.length === 0) throw new Error(`${file}: must be a non-empty list of rows`)
+  const rows = loaded.taxonomyLookup?.belowGradeWalls ?? {}
+  const seen = new Set()
+  data.forEach((wall, i) => {
+    checkObject(file, `[${i}].`, wall, { rsiLevel: 'number', layers: 'list' })
+    if (seen.has(wall.rsiLevel)) throw new Error(`${file}: rsiLevel ${wall.rsiLevel} appears twice`)
+    seen.add(wall.rsiLevel)
+    if (wall.layers.length === 0) throw new Error(`${file}: [${i}].layers must not be empty`)
+    wall.layers.forEach((layer, j) => {
+      checkObject(file, `[${i}].layers[${j}].`, layer, { slot: 'string', key: 'string' })
+      if (!(layer.key in rows)) {
+        throw new Error(`${file}: [${i}].layers[${j}] names "${layer.key}", which is not in taxonomy-lookup.yaml belowGradeWalls`)
+      }
+    })
+  })
 }
 
 const WALL_SCHEMA = {
@@ -340,9 +363,9 @@ function validateAssumedWalls(file, data) {
 }
 
 // `assumed` is the list of assumed walls already loaded; a baseline may name only their levels.
-function validateBaselines(file, data, dir, assumed = []) {
+function validateBaselines(file, data, dir, loaded) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping of baseline to picks`)
-  const levels = assumed.map((row) => row.rsiLevel)
+  const levels = (loaded.assumedWalls ?? []).map((row) => row.rsiLevel)
   for (const [baseline, cards] of Object.entries(data)) {
     if (!isObject(cards)) throw new Error(`${file}: ${baseline} must be a mapping`)
     for (const [card, pick] of Object.entries(cards)) {
@@ -373,6 +396,8 @@ const FILES = [
   { prop: 'assumedWalls', file: 'assumed-walls.yaml', validate: validateAssumedWalls, required: true },
   { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
   { prop: 'taxonomyLookup', file: 'taxonomy-lookup.yaml', validate: validateTaxonomyLookup, required: true },
+  { prop: 'waterHeaterParts', file: 'water-heater-parts.yaml', validate: validateWaterHeaterParts, required: true },
+  { prop: 'assumedFoundations', file: 'assumed-foundations.yaml', validate: validateAssumedFoundations, required: true },
 ]
 
 export function loadCost(dir = defaultCostDir) {
@@ -385,9 +410,9 @@ export function loadCost(dir = defaultCostDir) {
       continue
     }
     const data = load(readFileSync(path, 'utf8'))
-    validate(file, data, dir, out.assumedWalls)
+    validate(file, data, dir, out)
     out[prop] = data
   }
-  if (out.taxonomyLookup) out.taxonomyIds = readTaxonomyIds('taxonomy-lookup.yaml', dir)
+  if (out.taxonomyLookup) out.taxonomyIds = Object.keys(readReference('taxonomy-lookup.yaml', dir)).sort()
   return out
 }

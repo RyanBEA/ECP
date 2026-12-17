@@ -1,0 +1,36 @@
+# Assumed below-grade walls: for each RSI level a below-grade wall can be picked at (2.98, the code
+# minimum, and the Points card's 3.09, 3.46 and 3.90), the wall it is costed as (cost tab design 5.4).
+# Built-in values (ADR 0004). Ryan, 2026-12-17: XPS and R20 batts only, the XPS thickness varied to
+# reach each level; every wall 200 mm poured concrete, interior XPS where any, 2x6 studs at 24 in with
+# R20 fibreglass batt, 1/2 in gypsum. RSIs from the wall builder: 2.98 for no XPS, 3.86 with 1 in, 4.26
+# with 1-1/2 in. No XPS-and-R20 wall lands between 3.09 and 3.46, so 3.09 is costed as the 3.46 wall
+# (Ryan accepted, 2026-12-17). 6 mil poly is not priced.
+# Each layer, exterior to interior: slot, and key, a row of the belowGradeWalls section of
+# taxonomy-lookup.yaml. Each is costed per sq ft of below-grade wall (M6).
+- rsiLevel: 2.98
+  layers:
+    - { slot: foundation, key: 'foundation|Poured concrete, 200 mm' }
+    - { slot: framing, key: 'framing|2x6|24' }
+    - { slot: cavityInsulation, key: 'cavity_insulation|Fiberglass Batt|2x6 R20' }
+    - { slot: interiorFinish, key: 'interior_finish|1/2 in gypsum board' }
+- rsiLevel: 3.09
+  layers:
+    - { slot: foundation, key: 'foundation|Poured concrete, 200 mm' }
+    - { slot: interiorInsulation, key: 'interior_insulation|XPS|1"' }
+    - { slot: framing, key: 'framing|2x6|24' }
+    - { slot: cavityInsulation, key: 'cavity_insulation|Fiberglass Batt|2x6 R20' }
+    - { slot: interiorFinish, key: 'interior_finish|1/2 in gypsum board' }
+- rsiLevel: 3.46
+  layers:
+    - { slot: foundation, key: 'foundation|Poured concrete, 200 mm' }
+    - { slot: interiorInsulation, key: 'interior_insulation|XPS|1"' }
+    - { slot: framing, key: 'framing|2x6|24' }
+    - { slot: cavityInsulation, key: 'cavity_insulation|Fiberglass Batt|2x6 R20' }
+    - { slot: interiorFinish, key: 'interior_finish|1/2 in gypsum board' }
+- rsiLevel: 3.9
+  layers:
+    - { slot: foundation, key: 'foundation|Poured concrete, 200 mm' }
+    - { slot: interiorInsulation, key: 'interior_insulation|XPS|1-1/2"' }
+    - { slot: framing, key: 'framing|2x6|24' }
+    - { slot: cavityInsulation, key: 'cavity_insulation|Fiberglass Batt|2x6 R20' }
+    - { slot: interiorFinish, key: 'interior_finish|1/2 in gypsum board' }
