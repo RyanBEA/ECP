@@ -15,7 +15,7 @@ function buildRequest(items) {
     construction_context: settings.construction_context,
     targets: items.map((item) => ({
       target_id: item.itemId,
-      takeoff_unit: settings.wall_takeoff_unit,
+      takeoff_unit: item.takeoffUnit ?? settings.wall_takeoff_unit,
       ...(item.context !== undefined && { context: item.context }),
     })),
   }
@@ -28,7 +28,7 @@ function toEntry(estimate) {
   return estimate
 }
 
-// items: [{ itemId, context? }]. Resolves to the request and response exactly as sent and received,
+// items: [{ itemId, takeoffUnit, context? }]. Resolves to the request and response exactly as sent and received,
 // and one entry per item, in the same order.
 export async function getUnitCosts(items) {
   if (items.length === 0) {

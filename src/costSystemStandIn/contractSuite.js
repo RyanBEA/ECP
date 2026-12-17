@@ -6,12 +6,12 @@ import { describe, it, expect } from 'vitest'
 const TARGET_MATCHES = ['exact', 'adjacent_option', 'context_band', 'backstop']
 const QUANTITY_KEYS = ['quantity', 'area', 'sqft']
 
-function request(targetIds) {
+function request(targetIds, takeoff_unit = 'per_sqft_wall') {
   return {
     region: 'CA-NS',
     year: 2026,
     construction_context: 'new_construction',
-    targets: targetIds.map((target_id) => ({ target_id, takeoff_unit: 'per_sqft_wall' })),
+    targets: targetIds.map((target_id) => ({ target_id, takeoff_unit })),
   }
 }
 
@@ -62,7 +62,8 @@ export function assertNoQuantity(req) {
   for (const banned of QUANTITY_KEYS) expect(keys).not.toContain(banned)
 }
 
-export function runContractSuite(answerFn, { knownTargetId, unknownTargetId }) {
+// knownTakeoffUnit: the unit the known target is priced in; wrongTakeoffUnit: a unit it is not priced in.
+export function runContractSuite(answerFn, { knownTargetId, unknownTargetId, knownTakeoffUnit = 'per_sqft_wall', wrongTakeoffUnit = 'per_opening' }) {
   describe('cost-system contract', () => {
     it('returns exactly one entry per target, in order', async () => {
       const ids = [knownTargetId, unknownTargetId, knownTargetId]
@@ -101,6 +102,20 @@ export function runContractSuite(answerFn, { knownTargetId, unknownTargetId }) {
       expect(entry).not.toHaveProperty('amount_overall')
     })
 
+    it('each costed entry carries the unit it was asked in', async () => {
+      const response = await answerFn(request([knownTargetId], knownTakeoffUnit))
+      expect(response.estimates[0].takeoff_unit).toBe(knownTakeoffUnit)
+    })
+
+    it('a target asked in a unit it is not priced in returns no_estimate with a derivation, never an amount', async () => {
+      const response = await answerFn(request([knownTargetId], wrongTakeoffUnit))
+      const [entry] = response.estimates
+      expect(entry.target_id).toBe(knownTargetId)
+      expect(entry.no_estimate).toBe(true)
+      expect(entry.derivation.length).toBeGreaterThan(0)
+      expect(entry).not.toHaveProperty('amount_overall')
+    })
+
     it('the response is a Promise that is not yet resolved synchronously', async () => {
       const pending = answerFn(request([knownTargetId]))
       expect(typeof pending.then).toBe('function')
@@ -115,7 +130,7 @@ export function runContractSuite(answerFn, { knownTargetId, unknownTargetId }) {
 
     it('the request carries no key named quantity, area or sqft anywhere', () => {
       const req = request([knownTargetId, unknownTargetId])
-      req.targets[0].context = { installed_depth_in: 3.5 }
+      req.targets[0].context = { installed_depth_in: 3.5, airflow_ls: 45, usi: 1.44 }
       assertNoQuantity(req)
       expect(() => assertNoQuantity({ ...req, quantity: 1 })).toThrow()
       expect(() => assertNoQuantity({ ...req, targets: [{ context: { sqft: 5 } }] })).toThrow()
