@@ -22,6 +22,8 @@ describe('loadCost', () => {
       construction_context: 'new_construction',
       wall_takeoff_unit: 'per_sqft_wall',
       rounding_unit_dollars: 500,
+      hrv_max_airflow_ls_by_bedrooms: { 1: 24, 2: 28, 3: 32, 4: 38, 5: 45 },
+      hrv_size_classes_ls: [30, 45, 75],
     })
     expect(c.houseDefaults.sizeThresholdSqFt).toEqual({ singleDetached: 2000, rowEnd: 2000, rowMiddle: 2000 })
     expect(c.houseDefaults.windowsFractions).toEqual({ fewer: 0.14, typical: 0.195, more: 0.25 })

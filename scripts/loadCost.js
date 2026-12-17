@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'fs'
 import { load } from 'js-yaml'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
+import { exposedPerimeterFt } from '../src/costing/steps/quantities.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 export const defaultCostDir = join(__dirname, '..', 'data', 'cost')
@@ -25,7 +26,7 @@ const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 const isString = (v) => typeof v === 'string' && v.length > 0
 
 // A schema is { key: type } where every key is required. Types: 'string' | 'integer' | 'number'.
-const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject, mapping: isObject }
+const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject, mapping: isObject, list: Array.isArray }
 
 function checkObject(file, where, value, schema) {
   if (!isObject(value)) throw new Error(`${file}: ${where} must be a mapping`)
@@ -46,6 +47,8 @@ const SETTINGS_SCHEMA = {
   construction_context: 'string',
   wall_takeoff_unit: 'string',
   rounding_unit_dollars: 'number',
+  hrv_max_airflow_ls_by_bedrooms: 'mapping',
+  hrv_size_classes_ls: 'list',
 }
 
 const HOUSE_SCHEMA = {
@@ -77,6 +80,19 @@ const HOUSE_RANGES = {
 function validateSettings(file, data) {
   checkObject(file, '', data, SETTINGS_SCHEMA)
   checkRange(file, 'rounding_unit_dollars', data.rounding_unit_dollars, (v) => v > 0, 'above 0')
+  const table = data.hrv_max_airflow_ls_by_bedrooms
+  for (const [k, v] of Object.entries(table)) {
+    checkRange(file, `hrv_max_airflow_ls_by_bedrooms.${k}`, Number(k), (n) => Number.isInteger(n) && n > 0, 'a whole number above 0')
+    checkRange(file, `hrv_max_airflow_ls_by_bedrooms.${k}`, v, (n) => isNumber(n) && n > 0, 'above 0')
+  }
+  const classes = data.hrv_size_classes_ls
+  if (classes.length === 0 || !classes.every((c) => isNumber(c) && c > 0)) {
+    throw new Error(`${file}: key "hrv_size_classes_ls" must be a list of numbers above 0`)
+  }
+  const biggest = Math.max(...classes)
+  for (const [k, v] of Object.entries(table)) {
+    if (v > biggest) throw new Error(`${file}: key "hrv_max_airflow_ls_by_bedrooms.${k}" is ${v}, above the largest size class ${biggest}`)
+  }
 }
 
 const STORED_HOUSE_SCHEMA = {
@@ -134,7 +150,7 @@ function validateHouseDefaults(file, data) {
     if (house.floorAreaSqFt !== product) {
       throw new Error(`${file}: key "${where}floorAreaSqFt" is ${house.floorAreaSqFt} but frontageFt x depthFt x storeys is ${product}`)
     }
-    const perimeter = 2 * (house.frontageFt + house.depthFt) - house.partyWalls * house.depthFt
+    const perimeter = exposedPerimeterFt(house)
     const openings = perimeter * storeys * house.storeyHeightFt * fewer
     const doors = house.exteriorDoors * current.areaPerDoorSqFt
     if (!(openings > doors)) {
