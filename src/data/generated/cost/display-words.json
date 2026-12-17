@@ -24,5 +24,70 @@
   },
   "not_costed_words": {
     "heatedVolume": "earns points; not costed"
+  },
+  "baseline_names": {
+    "codeMinimum": "Code minimum",
+    "typicalTier2": "Typical Tier 2"
+  },
+  "pick_words": {
+    "belowGradeWalls": "RSI {rsi} below-grade wall",
+    "windowsDoors": "U {u} windows and doors",
+    "airtightness": "{ach} ACH at 50 Pa",
+    "airtightnessUntested": "Not tested",
+    "ventilation": "HRV {sre}% SRE",
+    "ventilationByFoundation": "HRV {sre}% SRE ({variants})",
+    "ventilationVariant": "{sre}% on a {foundations}",
+    "ventilationVariantJoin": ", ",
+    "foundationJoin": " or ",
+    "belowGradeByFoundation": "{description} (basement only)",
+    "noBelowGrade": {
+      "slab": "No below-grade wall on a slab",
+      "crawlSpace": "No below-grade wall on a vented crawl space"
+    },
+    "waterHeating": {
+      "electricTank": "Electric storage tank",
+      "dhwElectric": "Heat pump water heater, EF {value}",
+      "dhwGas": "Gas- or oil-fired water heater, UEF {value}"
+    },
+    "wall": {
+      "rsiLevel": "RSI {rsi} wall",
+      "wood_single": "Single-stud wood wall",
+      "wood_doubleStud": "Double-stud wood wall",
+      "steel": "Steel-frame wall",
+      "icf": "ICF wall",
+      "cavity": "{cavityType} {cavityMaterial}",
+      "doubleStudFill": "{doubleStudMaterial}",
+      "continuous": "{contInsThickness} {contInsType} outside",
+      "icfForm": "{icfFormThickness} forms",
+      "service": "interior service wall",
+      "join": ", "
+    }
+  },
+  "foundation_words": {
+    "basement": "basement",
+    "crawlSpace": "crawl space",
+    "slab": "slab"
+  },
+  "house_words": {
+    "separator": " · ",
+    "house_type": {
+      "singleDetached": "Single detached",
+      "rowEnd": "Row end",
+      "rowMiddle": "Row middle",
+      "miniHome": "Mini-home"
+    },
+    "storeys": {
+      "one": "1 storey",
+      "other": "{n} storeys"
+    },
+    "size_band": {
+      "under2000": "under 2,000 sq ft",
+      "atLeast2000": "2,000 sq ft or more"
+    },
+    "windows_band": {
+      "fewer": "fewer windows",
+      "typical": "typical windows",
+      "more": "more windows"
+    }
   }
 }

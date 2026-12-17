@@ -411,7 +411,10 @@ const QUANTITY_WORD_KEYS = ['one', 'other', 'text']
 const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_window', 'per_opening', 'per_dwelling_unit']
 
 function validateDisplayWords(file, data) {
-  checkObject(file, '', data, { quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping' })
+  checkObject(file, '', data, {
+    quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping',
+    baseline_names: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
+  })
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
   checkObject(file, 'sign_words.', data.sign_words, { more: 'string', less: 'string', same: 'string' })
   checkObject(file, 'quantity_words.', data.quantity_words, Object.fromEntries(TAKEOFF_UNITS.map((u) => [u, 'mapping'])))
@@ -424,6 +427,29 @@ function validateDisplayWords(file, data) {
   }
 }
 
+function validateDisplayWordsMore(file, data) {
+  checkObject(file, 'baseline_names.', data.baseline_names, { codeMinimum: 'string', typicalTier2: 'string' })
+  checkObject(file, 'foundation_words.', data.foundation_words, { basement: 'string', crawlSpace: 'string', slab: 'string' })
+  const p = data.pick_words
+  checkObject(file, 'pick_words.', p, {
+    belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string',
+    ventilation: 'string', ventilationByFoundation: 'string', ventilationVariant: 'string', ventilationVariantJoin: 'string',
+    foundationJoin: 'string', belowGradeByFoundation: 'string', noBelowGrade: 'mapping', waterHeating: 'mapping', wall: 'mapping',
+  })
+  checkObject(file, 'pick_words.noBelowGrade.', p.noBelowGrade, { slab: 'string', crawlSpace: 'string' })
+  checkObject(file, 'pick_words.waterHeating.', p.waterHeating, { electricTank: 'string', dhwElectric: 'string', dhwGas: 'string' })
+  checkObject(file, 'pick_words.wall.', p.wall, {
+    rsiLevel: 'string', wood_single: 'string', wood_doubleStud: 'string', steel: 'string', icf: 'string', cavity: 'string',
+    doubleStudFill: 'string', continuous: 'string', icfForm: 'string', service: 'string', join: 'string',
+  })
+  const h = data.house_words
+  checkObject(file, 'house_words.', h, { separator: 'string', house_type: 'mapping', storeys: 'mapping', size_band: 'mapping', windows_band: 'mapping' })
+  checkObject(file, 'house_words.house_type.', h.house_type, { singleDetached: 'string', rowEnd: 'string', rowMiddle: 'string', miniHome: 'string' })
+  checkObject(file, 'house_words.storeys.', h.storeys, { one: 'string', other: 'string' })
+  checkObject(file, 'house_words.size_band.', h.size_band, { under2000: 'string', atLeast2000: 'string' })
+  checkObject(file, 'house_words.windows_band.', h.windows_band, { fewer: 'string', typical: 'string', more: 'string' })
+}
+
 const FILES = [
   { prop: 'settings', file: 'settings.yaml', validate: validateSettings, required: true },
   { prop: 'houseDefaults', file: 'house-defaults.yaml', validate: validateHouseDefaults, required: true },
@@ -433,7 +459,7 @@ const FILES = [
   { prop: 'waterHeaterParts', file: 'water-heater-parts.yaml', validate: validateWaterHeaterParts, required: true },
   { prop: 'assumedFoundations', file: 'assumed-foundations.yaml', validate: validateAssumedFoundations, required: true },
   { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
-  { prop: 'displayWords', file: 'display-words.yaml', validate: validateDisplayWords, required: true },
+  { prop: 'displayWords', file: 'display-words.yaml', validate: (file, data) => { validateDisplayWords(file, data); validateDisplayWordsMore(file, data) }, required: true },
 ]
 
 export function loadCost(dir = defaultCostDir) {

@@ -43,6 +43,9 @@ function resolveSpecifier(fromRel, specifier) {
 
 const inDir = (p, dir) => p.startsWith(`${dir}/`)
 const isTest = (p) => /\.test\.jsx?$/.test(p)
+// The screens: the components (src/components/, including src/components/cost/), the Cost tab's own modules
+// (src/costTab/) and the root component.
+const isScreen = (p) => inDir(p, 'components') || inDir(p, 'costTab') || p === 'App.jsx'
 const COST_DIRS = ['costing', 'costSystem', 'costSystemStandIn']
 
 // Each rule says whether one { from, to } import breaks it.
@@ -54,6 +57,11 @@ const RULES = {
   costingPublicOnly: {
     title: 'nothing outside src/costing/ imports a file under src/costing/ other than index.js',
     breaks: (i) => !inDir(i.from, 'costing') && inDir(i.to, 'costing') && i.to !== 'costing/index.js',
+  },
+  screensCostingIndexOnly: {
+    title: 'screens (src/components/**, src/costTab/**, src/App.jsx) import src/costing/ only through src/costing/index.js, and no other cost module',
+    breaks: (i) => isScreen(i.from)
+      && ((inDir(i.to, 'costing') && i.to !== 'costing/index.js') || inDir(i.to, 'costSystem') || inDir(i.to, 'costSystemStandIn')),
   },
   costSystemNotCosting: {
     title: 'src/costSystem/ imports nothing from src/costing/',
@@ -113,6 +121,12 @@ describe('the scanner and the rule checks', () => {
   it.each([
     ['costSystemPrivate', 'components/Foo.jsx', '../costSystem'],
     ['costingPublicOnly', 'components/Foo.jsx', '../costing/engine.js'],
+    ['screensCostingIndexOnly', 'components/cost/Result.jsx', '../../costing/engine.js'],
+    ['screensCostingIndexOnly', 'components/cost/Result.jsx', '../../costing/steps/display.js'],
+    ['screensCostingIndexOnly', 'components/cost/Result.jsx', '../../costSystem/index.js'],
+    ['screensCostingIndexOnly', 'costTab/useCosting.js', '../costing/words.js'],
+    ['screensCostingIndexOnly', 'costTab/useCosting.js', '../costSystemStandIn/index.js'],
+    ['screensCostingIndexOnly', 'App.jsx', './costing/builtIn.js'],
     ['costSystemNotCosting', 'costSystem/index.js', '../costing'],
     ['standInOnlyTransport', 'components/Foo.jsx', '../costSystemStandIn'],
     ['standInSelfContained', 'costSystemStandIn/index.js', '../costing/index.js'],
@@ -128,6 +142,15 @@ describe('the scanner and the rule checks', () => {
       const p = pair('components/Foo.jsx', specifier)
       for (const rule of Object.keys(RULES)) expect(offending(rule, [p])).toEqual([])
     })
+
+  it.each([
+    ['components/cost/Result.jsx', '../../costing/index.js'],
+    ['costTab/useCosting.js', '../costing'],
+    ['App.jsx', './costing/index.js'],
+  ])('%s importing %s (a screen using the one public entry) breaks no rule', (from, specifier) => {
+    const p = pair(from, specifier)
+    for (const rule of Object.keys(RULES)) expect(offending(rule, [p])).toEqual([])
+  })
 })
 
 const mainExists = (() => {

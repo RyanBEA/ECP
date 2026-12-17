@@ -5,6 +5,8 @@
 import roundToAddUp from './roundToAddUp.js'
 import roundForDisplay from './roundForDisplay.js'
 import { ownPriceKey } from './ownPrices.js'
+import baselineVentilationSre from '../baselineVentilation.js'
+import { describePick } from './pickWords.js'
 import { calculated, builtInValue, sent } from '../values.js'
 
 const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
@@ -43,6 +45,18 @@ export default function buildDisplay(record, words) {
     const bad = both.find((h) => h.status === 'notApplicable') ?? both.find((h) => h.status === 'notCosted')
     return bad ? { status: bad.status, reason: bad.reason } : { status: 'costed' }
   }
+
+  // Each house's pick in builder words; an unpicked card takes the baseline's pick, and the baseline's
+  // ventilation is the one its house takes (a mini-home, a slab, a crawl space).
+  const { houseType, foundation } = record.inputs.houseDetails
+  const baselinePicks = record.inputs.baseline.picks.value
+  const baselinePick = (category) => category === 'ventilation'
+    ? { sre: baselineVentilationSre(baselinePicks.ventilation, houseType.value, foundation.value) }
+    : baselinePicks[category]
+  const pickDescriptions = (category) => ({
+    design: describePick(category, picks[category] ?? baselinePick(category), words),
+    baseline: describePick(category, baselinePick(category), words),
+  })
 
   const costedIds = CATEGORIES.filter((c) => record.differences[c] !== null)
   const headline = record.differences.house.display
@@ -90,7 +104,6 @@ export default function buildDisplay(record, words) {
         description: row.description,
         designDescription: row.design?.description,
         baselineDescription: row.baseline?.description,
-        ...(row.noEstimate && { noEstimate: true }),
         ...(row.noEstimate && { noEstimate: true }),
         onlyIn: row.design && row.baseline ? null : row.design ? 'design' : 'baseline',
         unitDifference: calculated(cents(row.unitDifference.value), row.unitDifference.unit, 'M9', [`differences.${category}.madeOf[${at}].unitDifference`]),
@@ -143,6 +156,7 @@ export default function buildDisplay(record, words) {
 
     detail[category] = {
       totals: { baseline: baselineTotal, design: designTotal, difference: figure },
+      pickDescriptions: pickDescriptions(category),
       quantityLine: quantityLine(lines.design, words),
       madeOf,
       split,
@@ -151,7 +165,9 @@ export default function buildDisplay(record, words) {
   }
 
   const pickedCosted = categories.filter((c) => c.status === 'costed' && c.picked).length
+  const baselineId = record.inputs.baseline.id.value
   return {
+    baselineName: builtInValue(words.baseline_names[baselineId], null, wordsSource(`baseline_names.${baselineId}`)),
     headline: {
       figure: headline,
       signWord: builtInValue(words.sign_words[signWord], null, wordsSource(`sign_words.${signWord}`)),

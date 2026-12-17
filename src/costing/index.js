@@ -5,6 +5,7 @@ import { costResolvedHouse } from './engine.js'
 
 export { CostSystemUnreachableError } from '../costSystem/index.js'
 export { InvalidHouseDetailsError } from './errors.js'
+export { baselineContents, houseSummary } from './words.js'
 
 // { houseDetails, designPicks, baselineId, ownPrices = [] } -> Promise<record>. Throws InvalidHouseDetailsError for
 // choices that name no stored house; asks the cost system once per category per house, and rejects with

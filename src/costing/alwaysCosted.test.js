@@ -9,6 +9,8 @@ import continuousIns from '../data/generated/continuous-ins.json'
 import boundaryOptions from '../data/generated/boundary-options.json'
 import icfData from '../data/generated/icf-data.json'
 import assumedWalls from '../data/generated/cost/assumed-walls.json'
+import houseDefaults from '../data/generated/cost/house-defaults.json'
+import { categories } from '../data/ecpData.js'
 
 const houseDetails = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
 const cost = (wall, baselineId = 'typicalTier2') =>
@@ -146,4 +148,58 @@ describe('assumed walls', () => {
     }
     expect(failed, failed.join('\n')).toEqual([])
   })
+})
+
+// Every option of every card the Points tab offers (read from the data the Points tab reads), and the
+// water heater the baselines assume, costed for every stored house on every foundation it can have.
+describe('every option of every card, for every stored house and foundation', () => {
+  const optionsOf = (id) => categories.find((c) => c.id === id).options
+  const picks = {
+    aboveGroundWalls: optionsOf('aboveGroundWalls').map((o) => ({ kind: 'rsiLevel', rsi: o.value })),
+    belowGradeWalls: optionsOf('belowGradeWalls').map((o) => ({ rsi: o.value })),
+    windowsDoors: optionsOf('windowsDoors').map((o) => ({ u: o.value })),
+    airtightness: [{ ach: null }, ...optionsOf('airTightness').map((o) => ({ ach: o.value }))],
+    ventilation: optionsOf('hrv').map((o) => ({ sre: o.value })),
+    waterHeating: [
+      { type: 'electricTank' },
+      ...optionsOf('dhwElectric').map((o) => ({ type: `dhwElectric|${o.value}` })),
+      ...optionsOf('dhwGas').map((o) => ({ type: `dhwGas|${o.value}` })),
+    ],
+  }
+  const houses = Object.keys(houseDefaults.houses).flatMap((id) => {
+    if (id === 'miniHome') return [{ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', foundation: 'crawlSpace' }]
+    const [houseType, storeys, sizeBand] = id.split('.')
+    return ['basement', 'crawlSpace', 'slab'].map((foundation) => ({ houseType, storeys: Number(storeys), sizeBand, foundation }))
+  })
+
+  it('covers every card and every stored house', () => {
+    expect(Object.keys(picks)).toHaveLength(6)
+    for (const list of Object.values(picks)) expect(list.length).toBeGreaterThan(0)
+    expect(houses).toHaveLength(12 * 3 + 1)
+  })
+
+  it.each(['typicalTier2', 'codeMinimum'])('none is not costed; only below-grade walls on a slab or crawl space are not applicable (against %s)', async (baselineId) => {
+    const failed = []
+    let runs = 0
+    for (const house of houses) {
+      const houseDetails = { ...house, windowsBand: 'typical' }
+      for (const [category, list] of Object.entries(picks)) {
+        for (const pick of list) {
+          runs++
+          const r = await costHouse({ houseDetails, designPicks: { [category]: pick }, baselineId })
+          for (const side of ['design', 'baseline']) {
+            for (const [id, h] of Object.entries(r.houses[side])) {
+              const allowed = id === 'belowGradeWalls' && h.status === 'notApplicable' && house.foundation !== 'basement'
+              if (h.status !== 'costed' && !allowed) {
+                failed.push(`${house.houseType}.${house.storeys}.${house.sizeBand} on ${house.foundation}, ${category} ${JSON.stringify(pick)}: ${side} ${id} ${h.status} ${h.reason ?? ''}`)
+              }
+              if (id === 'belowGradeWalls' && house.foundation === 'basement' && h.status !== 'costed') failed.push(`basement below-grade wall ${h.status}`)
+            }
+          }
+        }
+      }
+    }
+    expect(runs).toBeGreaterThan(1000)
+    expect(failed, `${failed.length} not costed:\n${failed.slice(0, 20).join('\n')}`).toEqual([])
+  }, 300000)
 })

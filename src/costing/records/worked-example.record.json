@@ -7134,6 +7134,12 @@
     }
   },
   "display": {
+    "baselineName": {
+      "value": "Typical Tier 2",
+      "unit": null,
+      "kind": "builtIn",
+      "from": "data/cost/display-words.yaml#baseline_names.typicalTier2"
+    },
     "headline": {
       "figure": {
         "value": 5000,
@@ -7434,6 +7440,10 @@
               "settings.roundingUnitDollars"
             ]
           }
+        },
+        "pickDescriptions": {
+          "design": "Single-stud wood wall, 2x6 R24 Fiberglass Batt, 2\" XPS outside",
+          "baseline": "Single-stud wood wall, 2x6 R24 Fiberglass Batt, 1\" XPS outside"
         },
         "quantityLine": {
           "text": "2,134 sq ft of wall",
@@ -7984,6 +7994,10 @@
             ]
           }
         },
+        "pickDescriptions": {
+          "design": "RSI 3.46 below-grade wall",
+          "baseline": "RSI 3.46 below-grade wall"
+        },
         "quantityLine": {
           "text": "1,008 sq ft of below-grade wall",
           "of": [
@@ -8274,6 +8288,10 @@
             ]
           }
         },
+        "pickDescriptions": {
+          "design": "U 1.61 windows and doors",
+          "baseline": "U 1.61 windows and doors"
+        },
         "quantityLine": {
           "text": "346 sq ft of windows and 2 exterior doors",
           "of": [
@@ -8476,6 +8494,10 @@
             ]
           }
         },
+        "pickDescriptions": {
+          "design": "Not tested",
+          "baseline": "Not tested"
+        },
         "quantityLine": {
           "text": "",
           "of": []
@@ -8564,6 +8586,10 @@
               "settings.roundingUnitDollars"
             ]
           }
+        },
+        "pickDescriptions": {
+          "design": "HRV 65% SRE",
+          "baseline": "HRV 65% SRE"
         },
         "quantityLine": {
           "text": "once per house",
@@ -8656,6 +8682,10 @@
               "settings.roundingUnitDollars"
             ]
           }
+        },
+        "pickDescriptions": {
+          "design": "Electric storage tank",
+          "baseline": "Electric storage tank"
         },
         "quantityLine": {
           "text": "once per house",
