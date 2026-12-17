@@ -3,11 +3,7 @@
 // the record from the answers (buildRecord, no waiting). costHouse (index.js) resolves the five choices
 // into a resolved house and calls it; nothing else outside src/costing/ may.
 import builtIn from './builtIn.js'
-import resolveHouses from './steps/resolveHouses.js'
 import { getUnitCosts } from '../costSystem/index.js'
-import pickToWall from './steps/pickToWall.js'
-import wallToLayers from './steps/wallToLayers.js'
-import layersToItems from './steps/layersToItems.js'
 import { houseQuantities } from './steps/quantities.js'
 import costWall from './steps/costWall.js'
 import difference from './steps/difference.js'
@@ -20,21 +16,6 @@ import baselineVentilationSre from './baselineVentilation.js'
 import { user, returned, calculated, builtInValue } from './values.js'
 
 const HOUSES = ['design', 'baseline']
-const wallKind = (wall, wallType) => (wallType === 'wood' ? (wall.assemblyType === 'doubleStud' ? 'doubleStud' : 'singleStud') : wallType)
-
-// One house's wall: its pick, the wall it stands for, its layers, and the items to ask for, or why
-// it cannot be costed.
-function prepareHouse({ pick, pickFrom }) {
-  if (pick.kind !== 'built' && pick.kind !== 'rsiLevel') throw new Error(`Unknown pick kind ${JSON.stringify(pick.kind)}; use "built" or "rsiLevel"`)
-  const { wall, assumedWall } = pickToWall(pick, builtIn)
-  const house = { pickFrom, assumedWall }
-  const made = wallToLayers(wall, builtIn, { assumed: assumedWall !== false })
-  if (made.status !== 'ok') return { ...house, reason: made.reason }
-  Object.assign(house, { wallType: wallKind(wall, made.wallType), hasServiceWall: made.hasServiceWall })
-  const items = layersToItems(made.layers, builtIn)
-  return items.status === 'ok' ? { ...house, layers: items.layers } : { ...house, reason: items.reason }
-}
-
 const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, v]) => v !== undefined))
 
 // A made-of row as difference() returns it, without the keys it leaves undefined.
@@ -51,15 +32,16 @@ function layerRecord(layer) {
     match: compact({
       value: layer.match, kind: 'builtIn', from: builtIn.source('taxonomy-lookup', `aboveGroundWalls.${section}.${key}`),
     }),
-    unitCost: returned(layer.unitCost, '$/sqft'),
+    unitCost: unitCostRecord(layer.priced),
     entry: layer.entry,
     drawnFrom: layer.drawnFrom,
-    cost: calculated(layer.cost, '$', 'M2', ['unitCost', 'opaqueWallAreaSqFt']),
+    cost: calculated(layer.cost, '$', 'M2', ['unitCost.used', 'opaqueWallAreaSqFt']),
   })
 }
 
 function houseRecord(prepared, costed) {
-  const { pickFrom, assumedWall, wallType, hasServiceWall, reason } = prepared
+  const { pickFrom, wallInfo, reason } = prepared
+  const { assumedWall, wallType, hasServiceWall } = wallInfo ?? {}
   const base = {
     status: costed.status,
     ...(costed.status === 'costed' ? {} : { reason: costed.reason ?? reason }),
@@ -72,7 +54,7 @@ function houseRecord(prepared, costed) {
   return {
     ...base,
     layers: costed.layers.map(layerRecord),
-    unitTotal: calculated(costed.unitTotal, '$/sqft', 'M2', ['layers.unitCost']),
+    unitTotal: calculated(costed.unitTotal, '$/sqft', 'M2', ['layers.unitCost.used']),
     cost: calculated(costed.cost, '$', 'M2', ['layers.cost']),
   }
 }
@@ -83,27 +65,49 @@ const SETTINGS = [
 ]
 
 // The wall half of the record: piece 1's layer-level above-ground record, from the wall's answers.
-function wallRecord(prepared, answers) {
+function wallRecord(prepared, answers, ownPriceMap) {
   const { area } = prepared
   const costed = {}
   const aboveGroundWalls = {}
   for (const house of HOUSES) {
-    const p = prepared.walls[house]
-    costed[house] = p.layers ? costWall(p.layers, answers[house].entries, area.opaqueWallSqFt) : { status: 'notCosted' }
+    const p = prepared.categories.aboveGroundWalls[house]
+    const layers = p.wallInfo?.layers
+    if (!layers) {
+      costed[house] = { status: 'notCosted' }
+    } else {
+      const { entries } = answers[house]
+      // Own prices first (they replace the returned unit cost of their option, in either house), then M2 on
+      // the unit cost used.
+      const priced = applyOwnPrices(layers.map((l, n) => ({
+        ...l, from: `aboveGroundWalls.${l.lookup.section}.${l.lookup.key}`, quantity: area.opaqueWallSqFt, entry: entries[n],
+      })), ownPriceMap)
+      const used = entries.map((entry, n) => (priced[n].unitCost.noEstimate ? entry : { ...entry, amount_overall: priced[n].unitCost.used }))
+      const wall = costWall(layers, used, area.opaqueWallSqFt)
+      costed[house] = wall.status !== 'costed' ? wall : {
+        ...wall, layers: wall.layers.map((l, n) => ({ ...l, entry: entries[n], priced: priced[n].unitCost })),
+      }
+    }
     aboveGroundWalls[house] = houseRecord(p, costed[house])
   }
   return { costed, aboveGroundWalls, diff: difference(costed.design, costed.baseline, area.opaqueWallSqFt) }
 }
 
-const resolvedValues = (resolved) => {
-  const { house } = resolved
-  const units = { frontageFt: 'ft', depthFt: 'ft', storeyHeightFt: 'ft', rimJoistHeightFt: 'ft', basementWallHeightFt: 'ft', floorAreaSqFt: 'sqft', tankSizeGal: 'gal' }
+const STORED_UNITS = { frontageFt: 'ft', depthFt: 'ft', storeyHeightFt: 'ft', rimJoistHeightFt: 'ft', basementWallHeightFt: 'ft', floorAreaSqFt: 'sqft', tankSizeGal: 'gal' }
+
+// inputs.houseDetails: the five choices (user), when the caller gave them, and the stored house they
+// resolve to (built in, from data/cost/house-defaults.yaml). A resolved house passed without choices is
+// recorded as built in alone.
+function houseDetailsRecord(resolved) {
+  const { house, choices } = resolved
+  const at = (key) => builtIn.source('house-defaults', key)
+  const stored = (key, value, unit = null) => builtInValue(value, unit, at(`houses.${house.id}${key ? `.${key}` : ''}`))
   return {
-    houseType: user(resolved.houseType),
-    foundation: user(resolved.foundation),
-    windowsFraction: user(resolved.windowsFraction, 'fraction'),
-    rimJoistCount: user(resolved.rimJoistCount, 'count'),
-    house: Object.fromEntries(Object.entries(house).map(([k, v]) => [k, user(v, units[k] ?? null)])),
+    ...(choices && { choices: Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, user(v)])) }),
+    storedHouse: Object.fromEntries(Object.entries(house).map(([k, v]) => [k, stored(k === 'id' ? '' : k, v, STORED_UNITS[k])])),
+    houseType: choices ? user(resolved.houseType) : stored('', resolved.houseType),
+    foundation: choices ? user(resolved.foundation) : stored('', resolved.foundation),
+    windowsFraction: builtInValue(resolved.windowsFraction, 'fraction', at(choices ? `windowsFractions.${choices.windowsBand}` : 'windowsFractions')),
+    rimJoistCount: calculated(resolved.rimJoistCount, 'count', 'M1', ['houseType', 'storeys', 'foundation']),
   }
 }
 
@@ -114,8 +118,9 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
   const roundingUnit = builtIn.settings.rounding_unit_dollars
   const m1 = (value, unit, of) => calculated(value, unit, 'M1', of)
 
-  const wall = wallRecord(prepared, { design: answers.aboveGroundWalls?.design ?? null, baseline: answers.aboveGroundWalls?.baseline ?? null })
-  const others = calculateCategories(prepared, answers, ownPricesByKey(ownPrices))
+  const ownPriceMap = ownPricesByKey(ownPrices)
+  const wall = wallRecord(prepared, { design: answers.aboveGroundWalls?.design, baseline: answers.aboveGroundWalls?.baseline }, ownPriceMap)
+  const others = calculateCategories(prepared, answers, ownPriceMap)
 
   const houses = { design: { aboveGroundWalls: wall.aboveGroundWalls.design }, baseline: { aboveGroundWalls: wall.aboveGroundWalls.baseline } }
   const exacts = {}
@@ -153,7 +158,7 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
   return {
     schemaVersion: 1,
     inputs: {
-      houseDetails: resolvedValues(prepared.resolved),
+      houseDetails: houseDetailsRecord(prepared.resolved),
       baseline: {
         id: user(baselineId),
         picks: builtInValue(builtIn.baselines[baselineId], null, builtIn.source('baselines', baselineId)),
@@ -192,22 +197,20 @@ function resolvedPick(category, pick, { houseType, foundation }) {
 
 function prepareCategoryHouse(category, pick, pickFrom, stored) {
   const made = categoryItems(category, pick, stored, builtIn)
-  const base = { pick, pickFrom }
+  const base = { pick, pickFrom, ...(made.wallInfo && { wallInfo: made.wallInfo }) }
   if (made.status !== 'ok') return { ...base, status: made.status, reason: made.reason }
   return { ...base, status: 'ok', items: made.items }
 }
 
 // A resolved house: what storedHouse() returns (house, windowsFraction, foundation, rimJoistCount) and the
-// houseType the baseline's ventilation depends on.
-// -> { baselineId, resolved, stored (the same), area, walls: { design, baseline }, categories: { [category]: { design, baseline } } },
+// houseType the baseline's ventilation depends on; `choices` (the five choices) when the caller has them, for the record.
+// -> { baselineId, resolved, area, categories: { [category]: { design, baseline } } },
 // each category house { pick, pickFrom, status: 'ok', items } or { pick, pickFrom, status: 'notApplicable', reason }.
 // designPicks holds one pick per card, in the shapes of categoryItems; an unpicked card takes the baseline's.
 function prepareResolved(resolved, { designPicks, baselineId }) {
   if (!Object.hasOwn(builtIn.baselines, baselineId)) {
     throw new Error(`Unknown baselineId ${JSON.stringify(baselineId)}; valid ids: ${Object.keys(builtIn.baselines).join(', ')}`)
   }
-  const picked = resolveHouses({ designPicks, baselineId }, builtIn)
-  const walls = { design: prepareHouse(picked.design), baseline: prepareHouse(picked.baseline) }
   const where = { houseType: resolved.houseType, foundation: resolved.foundation }
   const categories = {}
   for (const category of CATEGORIES) {
@@ -221,9 +224,8 @@ function prepareResolved(resolved, { designPicks, baselineId }) {
     }
   }
   return {
-    baselineId, resolved, stored: resolved, categories,
+    baselineId, resolved, categories,
     area: houseQuantities(resolved, builtIn),
-    walls,
   }
 }
 
@@ -245,25 +247,29 @@ export function categoryRequests(prepared) {
   return requests
 }
 
-const unitOf = (i) => i.unitCost.unit
-function itemRecord(i) {
-  const { unitCost: u } = i
+// A unit cost as the record shows it (applyOwnPrices' result): the returned figure, the own price when one
+// was typed, the figure used, and its material and labour split.
+function unitCostRecord(u) {
   const ownTyped = u.own !== undefined
-  const usedFormula = ownTyped ? user(u.used, unitOf(i)) : returned(u.used, unitOf(i))
-  const part = (figure) => (ownTyped ? user(figure, unitOf(i)) : calculated(figure, unitOf(i), 'M8', ['unitCost.returned']))
+  const usedFormula = ownTyped ? user(u.used, u.unit) : returned(u.used, u.unit)
+  const part = (figure) => (ownTyped ? user(figure, u.unit) : calculated(figure, u.unit, 'M8', ['unitCost.returned']))
+  return compact({
+    returned: u.returned === null ? null : returned(u.returned, u.unit),
+    own: ownTyped ? user(u.own, u.unit) : undefined,
+    used: usedFormula,
+    split: u.split && { material: part(u.split.material), labour: part(u.split.labour) },
+    noEstimate: u.noEstimate,
+    ownIgnored: u.ownIgnored,
+  })
+}
+
+function itemRecord(i) {
   return compact({
     slot: i.slot, instance: i.instance, description: i.description,
     item: compact({ itemId: i.item.itemId, context: i.item.context, kind: 'sent' }),
     from: i.from,
     quantity: calculated(i.quantity, i.quantityUnit, 'M1', []),
-    unitCost: compact({
-      returned: u.returned === null ? null : returned(u.returned, unitOf(i)),
-      own: ownTyped ? user(u.own, unitOf(i)) : undefined,
-      used: usedFormula,
-      split: u.split && { material: part(u.split.material), labour: part(u.split.labour) },
-      noEstimate: u.noEstimate,
-      ownIgnored: u.ownIgnored,
-    }),
+    unitCost: unitCostRecord(i.unitCost),
     cost: calculated(i.cost, '$', 'M2', ['unitCost.used', 'quantity']),
   })
 }

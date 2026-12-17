@@ -10,6 +10,6 @@ export { InvalidHouseDetailsError } from './errors.js'
 // choices that name no stored house; asks the cost system once per category per house, and rejects with
 // CostSystemUnreachableError, untouched and with no partial record, if it cannot be reached.
 export async function costHouse({ houseDetails, designPicks, baselineId, ownPrices = [] }) {
-  const resolved = { ...storedHouse(houseDetails, builtIn), houseType: houseDetails.houseType }
+  const resolved = { ...storedHouse(houseDetails, builtIn), houseType: houseDetails.houseType, choices: houseDetails }
   return costResolvedHouse(resolved, { designPicks, baselineId, ownPrices })
 }

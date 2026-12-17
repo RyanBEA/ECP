@@ -12,6 +12,8 @@ import wallToLayers from './wallToLayers.js'
 import layersToItems from './layersToItems.js'
 import { houseQuantities, hrvSizeClass } from './quantities.js'
 
+const wallKind = (wall, wallType) => (wallType === 'wood' ? (wall.assemblyType === 'doubleStud' ? 'doubleStud' : 'singleStud') : wallType)
+
 const NO_BELOW_GRADE = {
   slab: 'No below-grade wall on a slab',
   crawlSpace: 'No below-grade wall on a vented crawl space',
@@ -59,13 +61,17 @@ export default function categoryItems(category, pick, stored, builtIn) {
 
   switch (category) {
     case 'aboveGroundWalls': {
-      const { wall } = pickToWall(pick, builtIn)
+      if (pick.kind !== 'built' && pick.kind !== 'rsiLevel') throw new Error(`Unknown pick kind ${JSON.stringify(pick.kind)}; use "built" or "rsiLevel"`)
+      const { wall, assumedWall } = pickToWall(pick, builtIn)
       const made = wallToLayers(wall, builtIn, { assumed: pick.kind === 'rsiLevel' })
-      if (made.status !== 'ok') return made
+      if (made.status !== 'ok') return { ...made, wallInfo: { assumedWall } }
+      const wallInfo = { assumedWall, wallType: wallKind(wall, made.wallType), hasServiceWall: made.hasServiceWall }
       const costed = layersToItems(made.layers, builtIn)
-      if (costed.status !== 'ok') return costed
+      if (costed.status !== 'ok') return { ...costed, wallInfo }
       return {
         status: 'ok',
+        // wallInfo and layers are what the above-ground record is drawn from; the items are what is asked.
+        wallInfo: { ...wallInfo, layers: costed.layers },
         items: costed.layers.map((l) => withQuantity({
           slot: l.slot, instance: l.instance, description: l.description, item: l.item,
           from: `aboveGroundWalls.${l.lookup.section}.${l.lookup.key}`,
