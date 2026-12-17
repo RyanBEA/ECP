@@ -9,6 +9,11 @@ import { resolveHouseDetails, opaqueWallArea } from './steps/quantities.js'
 import costWall from './steps/costWall.js'
 import difference from './steps/difference.js'
 import roundForDisplay from './steps/roundForDisplay.js'
+import { storedHouse } from './steps/storedHouse.js'
+import categoryItems from './steps/categoryItems.js'
+import { applyOwnPrices } from './steps/ownPrices.js'
+import costCategory from './steps/costCategory.js'
+import baselineVentilationSre from './baselineVentilation.js'
 import { user, returned, calculated, builtInValue } from './values.js'
 
 const HOUSES = ['design', 'baseline']
@@ -142,4 +147,134 @@ export function calculate(prepared, answers) {
     settings: Object.fromEntries(SETTINGS.map(([name, key, unit]) =>
       [name, builtInValue(builtIn.settings[key], unit, builtIn.source('settings', key))])),
   }
+}
+
+// ---- Every category, per house (cost tab design 5.3 to 5.7) -------------------------------------------
+// Ask and calculate are separate: prepareCategories and categoryRequests decide what to ask the cost
+// system for; calculateCategories is pure, from the answers and the builder's own prices, so a change of
+// own prices never asks again.
+
+const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
+const WATER_HEATER_PART = 'water-heater-parts.'
+
+// A pick as the items step takes it: a baseline's ventilation is resolved for this house.
+function resolvedPick(category, pick, { houseType, foundation }) {
+  return category === 'ventilation' ? { sre: baselineVentilationSre(pick, houseType, foundation) } : pick
+}
+
+function prepareCategoryHouse(category, pick, pickFrom, stored) {
+  const made = categoryItems(category, pick, stored, builtIn)
+  const base = { pick, pickFrom }
+  if (made.status !== 'ok') return { ...base, status: made.status, reason: made.reason }
+  const items = made.items.map((i) => ({ ...i, part: i.from?.startsWith(WATER_HEATER_PART) || undefined }))
+  return { ...base, status: 'ok', items }
+}
+
+// { houseDetails, designPicks, baselineId } -> { baselineId, stored, categories: { [category]: { design, baseline } } },
+// each house { pick, pickFrom, status: 'ok', items } or { pick, pickFrom, status: 'notApplicable', reason }.
+// designPicks holds one pick per card, in the shapes of categoryItems; an unpicked card takes the baseline's.
+export function prepareCategories({ houseDetails, designPicks, baselineId }) {
+  if (!Object.hasOwn(builtIn.baselines, baselineId)) {
+    throw new Error(`Unknown baselineId ${JSON.stringify(baselineId)}; valid ids: ${Object.keys(builtIn.baselines).join(', ')}`)
+  }
+  const stored = storedHouse(houseDetails, builtIn)
+  const where = { houseType: houseDetails.houseType, foundation: stored.foundation }
+  const categories = {}
+  for (const category of CATEGORIES) {
+    const baselinePick = resolvedPick(category, builtIn.baselines[baselineId][category], where)
+    const designPick = designPicks?.[category] ?? null
+    categories[category] = {
+      design: designPick === null
+        ? prepareCategoryHouse(category, baselinePick, 'baseline', stored)
+        : prepareCategoryHouse(category, designPick, 'user', stored),
+      baseline: prepareCategoryHouse(category, baselinePick, 'baseline', stored),
+    }
+  }
+  return { baselineId, stored, categories }
+}
+
+// The requests to make: one per category per house that has items to price, as [{ category, house, items }],
+// items being what getUnitCosts takes. A category that is not applicable, or has no items, makes none.
+export function categoryRequests(prepared) {
+  const requests = []
+  for (const category of CATEGORIES) {
+    for (const house of HOUSES) {
+      const { status, items } = prepared.categories[category][house]
+      if (status === 'ok' && items.length > 0) requests.push({ category, house, items: items.map((i) => i.item) })
+    }
+  }
+  return requests
+}
+
+const unitOf = (i) => i.unitCost.unit
+function itemRecord(i) {
+  const { unitCost: u } = i
+  const ownTyped = u.own !== undefined
+  const usedFormula = ownTyped ? user(u.used, unitOf(i)) : returned(u.used, unitOf(i))
+  const part = (figure) => (ownTyped ? user(figure, unitOf(i)) : calculated(figure, unitOf(i), 'M8', ['unitCost.returned']))
+  return compact({
+    slot: i.slot, instance: i.instance, description: i.description,
+    item: compact({ itemId: i.item.itemId, context: i.item.context, kind: 'sent' }),
+    from: i.from,
+    quantity: calculated(i.quantity, i.quantityUnit, 'M1', []),
+    unitCost: compact({
+      returned: u.returned === null ? null : returned(u.returned, unitOf(i)),
+      own: ownTyped ? user(u.own, unitOf(i)) : undefined,
+      used: usedFormula,
+      split: u.split && { material: part(u.split.material), labour: part(u.split.labour) },
+      noEstimate: u.noEstimate,
+      ownIgnored: u.ownIgnored,
+    }),
+    cost: calculated(i.cost, '$', 'M2', ['unitCost.used', 'quantity']),
+  })
+}
+
+function categoryHouseRecord(prep, answer, ownPrices) {
+  const base = { pickFrom: prep.pickFrom, pick: user(prep.pick) }
+  if (prep.status !== 'ok') return { houseStatus: prep.status, record: { status: prep.status, reason: prep.reason, ...base } }
+  const entries = answer?.entries ?? []
+  if (entries.length !== prep.items.length) {
+    throw new Error(`${entries.length} answers for ${prep.items.length} items`)
+  }
+  const costed = costCategory(applyOwnPrices(prep.items.map((i, n) => ({ ...i, entry: entries[n] })), ownPrices))
+  if (costed.status !== 'costed') return { houseStatus: 'notCosted', record: { status: 'notCosted', reason: costed.reason, ...base } }
+  return {
+    houseStatus: 'costed', costed,
+    record: {
+      status: 'costed', ...base,
+      items: costed.items.map(itemRecord),
+      cost: calculated(costed.cost, '$', 'M2', ['items.cost']),
+      ...(costed.split && {
+        split: {
+          material: calculated(costed.split.material, '$', 'M8', ['items.unitCost.split', 'items.quantity']),
+          labour: calculated(costed.split.labour, '$', 'M8', ['items.unitCost.split', 'items.quantity']),
+        },
+      }),
+    },
+  }
+}
+
+// A category has a split only when every item in it, in both houses, has one.
+function splitStatus(both) {
+  const lacking = both.map((h) => h.costed?.items.find((i) => i.unitCost.split === null)).find(Boolean)
+  if (!lacking) return { available: true }
+  return { available: false, reason: `The cost system gave no material and labour split for ${lacking.description}, and no own price for it has both.` }
+}
+
+// prepared (prepareCategories), answers { [category]: { design?, baseline? } } each what getUnitCosts
+// resolved to ({ entries }), ownPrices { [ownPriceKey]: { material?, labour?, total? } } ->
+// { [category]: { status, reason?, houses: { design, baseline }, split: { available, reason? } } }. Pure.
+export function calculateCategories(prepared, answers, ownPrices = {}) {
+  const out = {}
+  for (const category of CATEGORIES) {
+    const results = HOUSES.map((house) => categoryHouseRecord(prepared.categories[category][house], answers?.[category]?.[house], ownPrices))
+    const bad = results.find((r) => r.houseStatus === 'notApplicable') ?? results.find((r) => r.houseStatus === 'notCosted')
+    out[category] = {
+      status: bad ? bad.houseStatus : 'costed',
+      ...(bad && { reason: bad.record.reason }),
+      houses: { design: results[0].record, baseline: results[1].record },
+      ...(!bad && { split: splitStatus(results) }),
+    }
+  }
+  return out
 }
