@@ -202,7 +202,8 @@ describe('the material and labour reason, in builder words', () => {
     const reasons = Object.values(r.display.detail).filter((d) => !d.split.available).map((d) => d.split.reason)
     expect(reasons.length).toBeGreaterThan(0)
     for (const reason of reasons) {
-      expect(reason).toBe("Material and labour aren't shown because a price in this category comes as a total only.")
+      // A category with nothing priced in either house has no price that comes as a total: it says so instead.
+      expect(["Material and labour aren't shown because a price in this category comes as a total only.", 'Nothing in this category is priced for either house.']).toContain(reason)
     }
   })
 

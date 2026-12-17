@@ -915,13 +915,13 @@
       "target_id": "basement_wall.continuous_insulation.xps_iv_1in",
       "takeoff_unit": "per_sqft_basement_wall",
       "match": "exact",
-      "description": "1 in XPS, inside the concrete"
+      "description": "1 in XPS inside the concrete"
     },
     "interior_insulation|XPS|1-1/2\"": {
       "target_id": "basement_wall.continuous_insulation.xps_iv_1_5in",
       "takeoff_unit": "per_sqft_basement_wall",
       "match": "exact",
-      "description": "1-1/2 in XPS, inside the concrete"
+      "description": "1-1/2 in XPS inside the concrete"
     },
     "framing|2x6|24": {
       "target_id": "basement_wall.framing.stud_2x6_24oc",
@@ -933,7 +933,7 @@
       "target_id": "basement_wall.cavity_insulation.r20_batt_2x6",
       "takeoff_unit": "per_sqft_basement_wall",
       "match": "exact",
-      "description": "R20 fibreglass batt"
+      "description": "Fiberglass Batt 2x6 R20"
     },
     "interior_finish|1/2 in gypsum board": {
       "target_id": "basement_wall.interior_finish.gypsum_1_2in",

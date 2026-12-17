@@ -168,7 +168,7 @@ export default function buildDisplay(record, words, assumed) {
     const nothingPriced = lines.design.length === 0 && lines.baseline.length === 0
     let split
     if (nothingPriced) {
-      split = { available: false, reason: words.split_words.noPair }
+      split = { available: false, reason: words.nothing_priced_words }
     } else if (diff.split.available) {
       const [material, labour] = roundToAddUp([diff.split.material.value, diff.split.labour.value], figure.value, detailUnit)
       const of = [`differences.${category}.split.material`, `differences.${category}.split.labour`, ...figure.of]

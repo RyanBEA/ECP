@@ -267,3 +267,24 @@ describe('gate 4: a signed pair, and a category with nothing priced says so', ()
     expect(r.display.detail.ventilation.nothingPriced).toBeUndefined()
   })
 })
+
+describe('gate 5: wording', () => {
+  it('a category with nothing priced gives the nothing-priced words as its split reason', async () => {
+    const r = await run({})
+    expect(r.display.detail.airtightness.split.reason).toBe(r.display.detail.airtightness.nothingPricedWords.value)
+  })
+
+  it('no below-grade layer description holds a comma, so the costed-as list reads layer by layer', async () => {
+    const r = await run({ belowGradeWalls: { rsi: 3.9 } })
+    for (const l of r.houses.design.belowGradeWalls.items) expect(l.description, l.slot).not.toContain(',')
+    const layers = r.houses.design.belowGradeWalls.items.length
+    expect(r.display.detail.belowGradeWalls.costedAs.design.split('costed as: ')[1].split(', ')).toHaveLength(layers)
+  })
+
+  it('the same material has one spelling in both wall categories', async () => {
+    const r = await run({ belowGradeWalls: { rsi: 3.9 }, aboveGroundWalls: { kind: 'rsiLevel', rsi: 3.96 } })
+    const text = JSON.stringify(r.display.detail)
+    expect(text).not.toMatch(/fibreglass/i)
+    expect(r.display.detail.belowGradeWalls.madeOf.unchanged.some((x) => x.description === 'Fiberglass Batt 2x6 R20')).toBe(true)
+  })
+})

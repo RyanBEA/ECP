@@ -1261,7 +1261,7 @@
           },
           {
             "slot": "interiorInsulation",
-            "description": "1 in XPS, inside the concrete",
+            "description": "1 in XPS inside the concrete",
             "item": {
               "value": {
                 "itemId": "basement_wall.continuous_insulation.xps_iv_1in",
@@ -1475,7 +1475,7 @@
           },
           {
             "slot": "cavityInsulation",
-            "description": "R20 fibreglass batt",
+            "description": "Fiberglass Batt 2x6 R20",
             "item": {
               "value": {
                 "itemId": "basement_wall.cavity_insulation.r20_batt_2x6",
@@ -3254,7 +3254,7 @@
           },
           {
             "slot": "interiorInsulation",
-            "description": "1 in XPS, inside the concrete",
+            "description": "1 in XPS inside the concrete",
             "item": {
               "value": {
                 "itemId": "basement_wall.continuous_insulation.xps_iv_1in",
@@ -3468,7 +3468,7 @@
           },
           {
             "slot": "cavityInsulation",
-            "description": "R20 fibreglass batt",
+            "description": "Fiberglass Batt 2x6 R20",
             "item": {
               "value": {
                 "itemId": "basement_wall.cavity_insulation.r20_batt_2x6",
@@ -6273,7 +6273,7 @@
         },
         {
           "slot": "interiorInsulation",
-          "description": "1 in XPS, inside the concrete",
+          "description": "1 in XPS inside the concrete",
           "design": {
             "item": {
               "value": {
@@ -6283,7 +6283,7 @@
               "unit": null,
               "kind": "sent"
             },
-            "description": "1 in XPS, inside the concrete",
+            "description": "1 in XPS inside the concrete",
             "drawnFrom": {
               "value": {
                 "target_match": "exact"
@@ -6306,7 +6306,7 @@
               "unit": null,
               "kind": "sent"
             },
-            "description": "1 in XPS, inside the concrete",
+            "description": "1 in XPS inside the concrete",
             "drawnFrom": {
               "value": {
                 "target_match": "exact"
@@ -6415,7 +6415,7 @@
         },
         {
           "slot": "cavityInsulation",
-          "description": "R20 fibreglass batt",
+          "description": "Fiberglass Batt 2x6 R20",
           "design": {
             "item": {
               "value": {
@@ -6425,7 +6425,7 @@
               "unit": null,
               "kind": "sent"
             },
-            "description": "R20 fibreglass batt",
+            "description": "Fiberglass Batt 2x6 R20",
             "drawnFrom": {
               "value": {
                 "target_match": "exact"
@@ -6448,7 +6448,7 @@
               "unit": null,
               "kind": "sent"
             },
-            "description": "R20 fibreglass batt",
+            "description": "Fiberglass Batt 2x6 R20",
             "drawnFrom": {
               "value": {
                 "target_match": "exact"
@@ -8283,8 +8283,8 @@
           "baseline": "RSI 3.46 below-grade wall"
         },
         "costedAs": {
-          "design": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS, inside the concrete, 2x6 studs at 24 in, R20 fibreglass batt, 1/2 in gypsum board",
-          "baseline": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS, inside the concrete, 2x6 studs at 24 in, R20 fibreglass batt, 1/2 in gypsum board"
+          "design": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS inside the concrete, 2x6 studs at 24 in, Fiberglass Batt 2x6 R20, 1/2 in gypsum board",
+          "baseline": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS inside the concrete, 2x6 studs at 24 in, Fiberglass Batt 2x6 R20, 1/2 in gypsum board"
         },
         "quantityLine": {
           "text": "1,008 sq ft of below-grade wall",
@@ -8301,7 +8301,7 @@
             },
             {
               "slot": "interiorInsulation",
-              "description": "1 in XPS, inside the concrete"
+              "description": "1 in XPS inside the concrete"
             },
             {
               "slot": "framing",
@@ -8309,7 +8309,7 @@
             },
             {
               "slot": "cavityInsulation",
-              "description": "R20 fibreglass batt"
+              "description": "Fiberglass Batt 2x6 R20"
             },
             {
               "slot": "interiorFinish",
@@ -8363,7 +8363,7 @@
             "key": "belowGradeWalls.interior_insulation|XPS|1\"",
             "option": "belowGradeWalls.interior_insulation|XPS|1\"",
             "slot": "interiorInsulation",
-            "description": "1 in XPS, inside the concrete",
+            "description": "1 in XPS inside the concrete",
             "houses": [
               "design",
               "baseline"
@@ -8477,7 +8477,7 @@
             "key": "belowGradeWalls.cavity_insulation|Fiberglass Batt|2x6 R20",
             "option": "belowGradeWalls.cavity_insulation|Fiberglass Batt|2x6 R20",
             "slot": "cavityInsulation",
-            "description": "R20 fibreglass batt",
+            "description": "Fiberglass Batt 2x6 R20",
             "houses": [
               "design",
               "baseline"
@@ -8916,7 +8916,7 @@
         },
         "split": {
           "available": false,
-          "reason": "Material and labour aren't shown because a price in this category comes as a total only."
+          "reason": "Nothing in this category is priced for either house."
         },
         "prices": []
       },
