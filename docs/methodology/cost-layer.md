@@ -5,6 +5,9 @@ the tests and the record of a costed house cite. Formulas are few on purpose: va
 `data/cost/*.yaml`, formulas are checked here.
 
 Status: written 2026-11-12 for piece 1 (above-ground walls, single detached houses). Checked by Ryan: 2026-11-12, no changes.
+Piece 2 (the Cost tab) revises M1 and M4 and adds M5 to M10: drafted and checked by Ryan 2026-12-17 (door area, rim
+joists corrected to framed floors, HRV size class).
+Piece 1's worked house and figures below are unchanged; piece 2 has its own worked house (section "Piece 2").
 
 Every dollar figure below uses invented placeholder unit costs. They show the arithmetic, not real prices.
 
@@ -124,6 +127,136 @@ figure: the exact figure is kept unchanged in the record and in every sum.
 
 Worked: $4,802.49 is shown as **+$5,000**. Other cases: $4,235.49 shows $4,000; $750 shows $1,000;
 -$750 shows -$1,000; $250 shows $500.
+
+## Piece 2: every category, from house choices
+
+Checked by Ryan, 2026-12-17. In piece 2 the builder never types a dimension. They answer house
+type, storeys above ground, size (under 2,000 sq ft or 2,000 sq ft and over), windows (fewer, typical, more)
+and foundation (basement, crawl space, slab); each combination names one stored house in
+`data/cost/house-defaults.yaml`. Every dimension below is a placeholder until Volta's archetypes arrive.
+
+### The piece 2 worked house
+
+Single detached, two storeys, under 2,000 sq ft, typical windows, basement.
+
+| Stored house detail | Value |
+|---|---|
+| Footprint (frontage x depth) | 33 ft x 30 ft (floor area above ground 1,980 sq ft) |
+| Party walls | 0 |
+| Storey height | 9 ft |
+| Rim joist height | 1 ft |
+| Basement wall height | 8 ft |
+| Exterior doors | 2 |
+| Bedrooms | 3 |
+| Water heater tank | 50 gal |
+| Window fraction, typical band | 0.195 (fewer 0.14, more 0.25; the values Capability 3 models) |
+| Area per door | 20 sq ft (built in) |
+
+### M1 Opaque wall area, revised
+
+```
+exposed perimeter = 2 x (frontage + depth) - party walls x depth
+storey wall       = exposed perimeter x storeys x storey height
+rim joist count   = framed floor assemblies: storeys (basement or crawl space), storeys - 1 (slab), 1 (mini-home)
+rim joists        = exposed perimeter x rim joist count x rim joist height
+openings          = storey wall x the windows band's fraction
+opaque wall       = storey wall + rim joists - openings
+```
+
+Changes from piece 1: party walls take their length off the perimeter; the band's fraction replaces a typed
+glazing fraction; the rim joist count is the number of framed floor assemblies, since a rim joist is the outside
+of a framed floor and a slab is not one (Ryan, 2026-12-17). Worked:
+
+| Step | Working | Result |
+|---|---|---|
+| exposed perimeter | 2 x (33 + 30) - 0 x 30 | 126 ft |
+| storey wall | 126 x 2 x 9 | 2,268 sq ft |
+| rim joists | 126 x 2 x 1 | 252 sq ft |
+| openings | 2,268 x 0.195 | 442.26 sq ft |
+| opaque wall | 2,268 + 252 - 442.26 | 2,077.74 sq ft |
+
+### M5 Window and door quantities
+
+```
+door area   = exterior doors x area per door
+window area = openings (M1) - door area
+doors       = exterior doors
+```
+
+Windows are costed per sq ft of window area, doors per door. A data check rejects any stored house whose
+openings, at the smallest band, are not larger than its door area. Worked: door area 2 x 20 = 40 sq ft;
+window area 442.26 - 40 = **402.26 sq ft**; doors **2**.
+
+### M6 Below-grade wall area
+
+```
+below-grade wall = exposed perimeter x basement (or crawl space) wall height
+```
+
+None on a slab or a mini-home. Each layer of the assumed below-grade wall for the picked RSI level is costed
+per sq ft of this area, as M2 does above ground. Worked: 126 x 8 = **1,008 sq ft**.
+
+### M7 Items costed once per house
+
+| Category | Quantity | Context sent with it |
+|---|---|---|
+| Airtightness | 1 per house | untested, or the picked ACH50 |
+| Ventilation | 1 HRV | its SRE, and its size class: the smallest class (30, 45, 75 L/s) at or above the maximum in NBC Table 9.32.3.3 for the house's bedrooms (1: 24, 2: 28, 3: 32, 4: 38, 5: 45 L/s) |
+| Water heating | 1 heater, plus 1 of each of its parts | type, EF or UEF, tank size (none for tankless); a fuel-fired heater is propane |
+
+Worked: 3 bedrooms, maximum 32 L/s, so the **45 L/s** class; a **50 gal** tank.
+
+### M8 Material and labour
+
+```
+if the cost system returns material and labour, neither negative, and material + labour > 0:
+    material share = returned material / (returned material + returned labour)
+    material       = overall x material share
+    labour         = overall - material
+otherwise: no split
+```
+
+The overall amount stays the unit cost (M2); M8 only divides it. The returned medians need not add up to the
+overall, so they are used only for their shares. A category has a split only when every item in it, in both
+houses, has one. Worked, placeholder: overall 2.90, material 1.80, labour 1.40; share 0.5625; material
+**1.63125**, labour **1.26875** per sq ft.
+
+### M4 Rounding for display, revised
+
+M4 now applies to the **headline** (the house difference) only. Every other dollar figure that is part of a
+sum is rounded by M9, so that what is shown adds up to a figure already shown. Per-unit figures are shown to
+the cent and are not part of any sum.
+
+### M9 Rounding that adds up
+
+For a list of figures that must add up to a figure already shown:
+
+```
+1. take each figure to the cent
+2. round each down (towards minus infinity) to the rounding unit
+3. add one unit to the figures with the largest remainders until the list adds up to the shown figure
+   (ties: the larger exact figure in absolute terms first, then list order)
+```
+
+Every figure ends within one unit of its exact value. Used for: the categories against the headline; an
+opened category's "made of" rows against the category; its material and labour pair against the category.
+An opened category's two house totals: the baseline's total is rounded to the unit, and this design's is that
+plus the shown difference, so this design's total can be up to one and a half units from exact.
+
+Worked, unit $500, three categories of +$4,802.49, +$1,210.00 and +$620.00 (exact headline $6,632.49, shown
+by M4 as +$6,500): rounded down, $4,500, $1,000 and $500 (remainders $302.49, $210.00, $120.00) make $6,000.
+One unit goes to the largest remainder: **+$5,000, +$1,000, +$500**, which add up to +$6,500.
+
+### M10 Heated volume of a stored house
+
+```
+heated volume = floor area above ground x storey height
+              + footprint x basement wall height (basement only)
+```
+
+Used only by the check that Typical Tier 2 reaches 10 points for every stored house. A crawl space is not
+counted until the crawl space question is settled. Worked: 1,980 x 9 + 990 x 8 = 25,740 cu ft =
+**728.87 m³** (x 0.0283168).
 
 ## Rules that are not formulas
 
