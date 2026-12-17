@@ -315,7 +315,8 @@ function prepareResolved(resolved, { designPicks, baselineId }) {
   const categories = {}
   for (const category of CATEGORIES) {
     const baselinePick = resolvedPick(category, builtIn.baselines[baselineId][category], where)
-    const designPick = designPicks?.[category] ?? null
+    // A wall the wall builder has not finished ({ kind: 'notFinished' }) is unpicked: the baseline's pick (ADR 0006).
+    const designPick = designPicks?.[category]?.kind === 'notFinished' ? null : designPicks?.[category] ?? null
     categories[category] = {
       design: designPick === null
         ? prepareCategoryHouse(category, baselinePick, 'baseline', resolved)

@@ -1,0 +1,105 @@
+import React from 'react'
+import FieldGroup from '../FieldGroup'
+import { baselineContents } from '../../costing/index.js'
+import { QUESTION_FIELDS, isFixed, unanswered, partialHouseOf } from '../../costTab/houseAnswers'
+
+// The questions, their words and the buttons each offers. Chrome only: any word that depends on the house
+// comes from the words functions of src/costing/.
+const QUESTIONS = {
+  houseType: { label: 'Type', box: 1, options: [['singleDetached', 'Single detached'], ['rowEnd', 'Row end or semi'], ['rowMiddle', 'Row middle'], ['miniHome', 'Mini-home']] },
+  storeys: { label: 'Storeys above ground', box: 1, options: [[1, 'One'], [2, 'Two']] },
+  sizeBand: { label: 'Floor area above ground', box: 1, options: [['under2000', 'Under 2,000 sq ft'], ['atLeast2000', '2,000 sq ft and over']] },
+  windowsBand: { label: 'Windows', box: 1, options: [['fewer', 'Fewer'], ['typical', 'Typical'], ['more', 'More']] },
+  foundation: { label: 'Foundation', box: 1, options: [['basement', 'Basement'], ['crawlSpace', 'Crawl space'], ['slab', 'Slab']] },
+  heatPump: { label: 'Will you install a heat pump for space heating?', box: 2, options: [['no', 'No'], ['yes', 'Yes']] },
+  baselineId: { label: 'Compared with', box: 3, options: [['codeMinimum', 'Code minimum'], ['typicalTier2', 'Typical Tier 2']] },
+}
+const MINI_HOME_SIZE = ['miniHome', 'Mini-home']
+
+// The short names the placeholder's links use.
+const LINK_NAMES = { houseType: 'Type', storeys: 'Storeys', sizeBand: 'Floor area', windowsBand: 'Windows', foundation: 'Foundation', heatPump: 'Heat pump', baselineId: 'Compared with' }
+
+function Question({ field, answers, onAnswer, isNext }) {
+  const q = QUESTIONS[field]
+  const fixed = isFixed(answers, field)
+  const options = fixed && field === 'sizeBand' ? [MINI_HOME_SIZE] : q.options
+  const answered = answers[field] !== undefined
+  return (
+    <div className={`cost-q${isNext ? ' cost-q-is-next' : ''}`} id={`cost-q-${field}`} data-testid={`question-${field}`}
+      data-answered={String(answered)} data-fixed={String(fixed)}>
+      <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
+      <span className="cost-q-label">
+        {q.label}
+        {isNext && <span className="cost-q-next">Next</span>}
+      </span>
+      <div className="cost-q-buttons" role="group" aria-label={q.label}>
+        {options.map(([value, text]) => (
+          <button
+            key={String(value)} type="button" className="cost-q-button"
+            aria-pressed={answers[field] === value} disabled={fixed}
+            onClick={() => onAnswer(field, value)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      {field === 'heatPump' && <p className="cost-q-note">Doesn't change the costs on this tab</p>}
+    </div>
+  )
+}
+
+// The three numbered boxes of questions. answers and onAnswer are App's; this holds no state.
+export default function HouseQuestions({ answers, onAnswer }) {
+  const next = unanswered(answers)[0]
+  const contents = baselineContents('typicalTier2', partialHouseOf(answers))
+  const boxes = [
+    { number: 1, title: 'House' },
+    { number: 2, title: 'Heating' },
+    { number: 3, title: 'Compared with' },
+  ]
+  return (
+    <div className="cost-questions">
+      {boxes.map(({ number, title }) => (
+        <FieldGroup key={number} number={number} title={title}>
+          {QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).map((field) => (
+            <Question key={field} field={field} answers={answers} onAnswer={onAnswer} isNext={field === next} />
+          ))}
+          {number === 3 && (
+            <details className="cost-baseline-contents">
+              <summary>What Typical Tier 2 includes</summary>
+              <ul>
+                {contents.map((c) => (
+                  <li key={c.category}><strong>{c.name}</strong> <span>{c.description}</span></li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </FieldGroup>
+      ))}
+    </div>
+  )
+}
+
+// The dashed placeholder under the questions while any is unanswered: the questions left, as links.
+export function CostPlaceholder({ answers }) {
+  const left = unanswered(answers)
+  const go = (field) => (e) => {
+    e.preventDefault()
+    const el = document.getElementById(`cost-q-${field}`)
+    el?.scrollIntoView?.({ block: 'center' })
+    el?.querySelector('button:not([disabled])')?.focus()
+  }
+  return (
+    <div className="cost-placeholder">
+      <span className="cost-placeholder-icon" aria-hidden="true" />
+      <h2>Your cost comparison</h2>
+      <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>
+      <p className="cost-placeholder-left">
+        {left.length} to go:{' '}
+        {left.map((f) => (
+          <a key={f} href={`#cost-q-${f}`} onClick={go(f)}>{LINK_NAMES[f]}</a>
+        ))}
+      </p>
+    </div>
+  )
+}

@@ -415,7 +415,7 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
     quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping', nothing_priced_words: 'string',
-    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
+    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping', not_finished_note: 'string',
   })
   checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
@@ -450,6 +450,7 @@ const TEMPLATE_PLACEHOLDERS = {
   'pick_words.wall.continuous': ['contInsThickness', 'contInsType'],
   'pick_words.wall.icfForm': ['icfFormThickness'],
   'house_words.storeys.other': ['n'],
+  not_finished_note: ['baseline'],
 }
 
 function checkPlaceholders(file, where, value, data) {
@@ -488,6 +489,7 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'house_words.storeys.', h.storeys, { one: 'string', other: 'string' })
   checkObject(file, 'house_words.size_band.', h.size_band, { under2000: 'string', atLeast2000: 'string' })
   checkObject(file, 'house_words.windows_band.', h.windows_band, { fewer: 'string', typical: 'string', more: 'string' })
+  checkPlaceholders(file, 'not_finished_note', data.not_finished_note, data)
   for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words']) {
     for (const [key, v] of Object.entries(data[section])) checkPlaceholders(file, `${section}.${key}`, v, data)
   }

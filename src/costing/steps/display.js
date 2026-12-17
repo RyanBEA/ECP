@@ -47,7 +47,11 @@ export default function buildDisplay(record, words, assumed) {
   // Inside an opened category figures are shown to this finer unit (Ryan, 2026-12-17).
   const detailUnit = record.settings.detailRoundingUnitDollars.value
   const detailUnitPath = 'settings.detailRoundingUnitDollars'
-  const picks = record.inputs.designPicks.value
+  // A wall not finished on the Points tab is unpicked: it takes the baseline's pick, and says so.
+  const given = record.inputs.designPicks.value
+  const picks = Object.fromEntries(Object.entries(given).map(([c, p]) => [c, p?.kind === 'notFinished' ? null : p]))
+  const notFinished = (id) => given[id]?.kind === 'notFinished'
+  const baselineName = words.baseline_names[record.inputs.baseline.id.value]
   const exactPath = (category) => `differences.${category}.exact`
 
   const statusOf = (category) => {
@@ -103,10 +107,11 @@ export default function buildDisplay(record, words, assumed) {
   const entries = CATEGORIES.map((id) => {
     const { status, reason } = statusOf(id)
     const picked = picks[id] !== null
-    if (status !== 'costed') return compact({ id, name: nameOf(id), status, reason, picked, bar: false, hollow: false })
+    const note = notFinished(id) ? builtInValue(fill(words.not_finished_note, { baseline: baselineName }), null, wordsSource('not_finished_note')) : undefined
+    if (status !== 'costed') return compact({ id, name: nameOf(id), status, reason, picked, note, bar: false, hollow: false })
     const share = absSum === 0 ? 0 : Math.abs(record.differences[id].exact.value) / absSum
     return {
-      id, name: nameOf(id), status, picked,
+      ...compact({ id, name: nameOf(id), status, picked, note }),
       figure: figureOf(id),
       ...signed(shownOf[id]),
       share: calculated(share, 'fraction', 'M9', [...costedIds.map(exactPath)]),

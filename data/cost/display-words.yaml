@@ -113,3 +113,5 @@ split_words:
 not_costed_reasons:
   wallNotFinished: Wall not finished on the Points tab
   noPrice: Prices for this are not available yet.
+# not_finished_note: the note on a wall the wall builder has not finished; {baseline} is the baseline's name.
+not_finished_note: Not finished on the Points tab, taken as the same as {baseline}
