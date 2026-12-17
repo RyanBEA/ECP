@@ -1,12 +1,15 @@
 ---
 adr: 0009
-status: accepted
+status: amended
 governs:
   - src/costing/index.js
   - src/costing/engine.js
+  - src/costing/words.js
+  - src/costing/steps/display.js
 enforced_by:
   - src/structure.test.js
-last_verified: 2026-11-12
+  - src/costing/words.test.js
+last_verified: 2026-12-17
 ---
 # 0009 — The record is the only thing a screen reads about cost
 
@@ -32,3 +35,12 @@ file in it other than `src/costing/index.js`.
 
 - Anything a screen needs to show must be in the record, so the record grows with the screens.
 - The JSON opened to check a figure is the same data the screen drew from (ADR 0005).
+
+## Amended 2026-12-17: two words functions, and the display section
+
+The Cost tab must describe things before any figure exists (the baselines in "Compared with", the folded line of
+answers). So a screen may also call `baselineContents(baselineId, partialHouseDetails)` and
+`houseSummary(houseDetails)`, both exported from `src/costing/index.js`. They return words, never figures. Everything
+a screen shows about a costed house comes from the record's `display` section, which holds every figure and word the
+Cost tab shows, already rounded so lists add up (ADR 0014). Screens (`src/components/`, `src/costTab/`,
+`src/App.jsx`) import from `src/costing/` only through `src/costing/index.js`; `src/structure.test.js` checks it.

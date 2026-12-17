@@ -41,13 +41,27 @@ building code. The cost layer adds what that design costs against a baseline hou
 - **This design.** The house the builder has described on the Points tab. _Avoid:_ "proposed house", "yours".
 - **Baseline.** The house this design is compared against. The builder selects which baseline; what each baseline
   contains is built in. _Avoid:_ "reference house" (that is a performance-path term).
-- **House details.** The facts both houses share: type, storeys, footprint, storey height, glazing, foundation.
+- **House details.** The five choices both houses share: house type, storeys above ground, size band, windows band,
+  foundation (ADR 0012). The builder chooses them; no dimension is typed.
+- **Size band.** Floor area above ground as one of two bands, "Under 2,000 sq ft" and "2,000 sq ft and over" (the
+  threshold is a built-in value). A mini-home has one size.
+- **Windows band.** Fewer, typical or more windows, each a built-in fraction of storey wall (0.14, 0.195, 0.25).
+  _Avoid:_ showing a ratio or an area to the builder.
+- **Stored house.** The house a combination of type, storeys and size band names in `data/cost/house-defaults.yaml`,
+  with every dimension the quantities need. Placeholders until Volta's archetypes arrive.
+- **Mini-home.** A single-section manufactured home, always on a vented crawl space. _Avoid:_ "mobile home".
+- **Heat pump question.** The yes/no on the Cost tab. It changes no cost on that tab; it is for Capability 3.
+- **House graphic.** The drawing in the Cost tab's top card that builds up as the house questions are answered.
 - **Quantity.** An amount the tool works out from the house details (for example square feet of opaque wall).
   Quantities are never sent to the cost system.
 - **Unit cost.** A cost per unit returned by the cost system for one item.
 - **Item.** One thing the tool asks the cost system to price, named by a taxonomy ID (for example one wall layer).
-- **Difference.** This design's cost minus the baseline's, per category and for the whole house. The tool shows
-  differences, not absolute prices.
+- **Difference.** This design's cost minus the baseline's, per category and for the whole house. The headline and
+  the category list show differences only; an opened category also shows each house's total (ADR 0015).
+- **Own price.** A builder's price for an option, filed under the option and the context that changes its price, used
+  wherever that option appears in either house (ADR 0013). Shown to the builder as "your price".
+- **Not applicable.** A category that does not exist for this house: below-grade walls on a slab or a vented crawl
+  space. Listed under "Not costed" with its reason; never counted among the things picked.
 - **Package.** One complete set of picks for a house that reaches the target Tier (Capability 2).
 
 ## Walls and layers
@@ -103,7 +117,7 @@ its kind.
 
 ## Flagged ambiguities
 
-- **Storeys.** The Points tab counts total levels for heated volume. The cost house details need above-ground storeys
-  only, because the foundation wall is counted separately. The two need different words; not settled.
+- **Storeys.** Settled for the Cost tab: "storeys above ground" (the foundation is its own question). The Points
+  tab's heated volume still counts total levels; it keeps its own wording.
 - **A wall picked by RSI only.** Resolved in the tool for now, through the assumed walls (ADR 0008). Whether that
   stays or moves to the cost system is decided when its API exists.

@@ -1,6 +1,6 @@
 ---
 adr: 0011
-status: accepted
+status: amended
 governs:
   - data/cost/taxonomy-lookup.yaml
   - data/cost/reference/ecp-measures-2026-12-11-ids.json
