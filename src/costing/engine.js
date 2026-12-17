@@ -155,7 +155,6 @@ export function calculate(prepared, answers) {
 // own prices never asks again.
 
 const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
-const WATER_HEATER_PART = 'water-heater-parts.'
 
 // A pick as the items step takes it: a baseline's ventilation is resolved for this house.
 function resolvedPick(category, pick, { houseType, foundation }) {
@@ -166,8 +165,7 @@ function prepareCategoryHouse(category, pick, pickFrom, stored) {
   const made = categoryItems(category, pick, stored, builtIn)
   const base = { pick, pickFrom }
   if (made.status !== 'ok') return { ...base, status: made.status, reason: made.reason }
-  const items = made.items.map((i) => ({ ...i, part: i.from?.startsWith(WATER_HEATER_PART) || undefined }))
-  return { ...base, status: 'ok', items }
+  return { ...base, status: 'ok', items: made.items }
 }
 
 // { houseDetails, designPicks, baselineId } -> { baselineId, stored, categories: { [category]: { design, baseline } } },

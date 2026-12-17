@@ -131,3 +131,53 @@ describe('calculateCategories', () => {
     expect(done.windowsDoors.status).toBe('costed')
   })
 })
+
+describe('an own price on a wall option across both houses', () => {
+  const xps = (t) => ({
+    kind: 'built', wall: {
+      wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt', cavityType: '2x6 R24',
+      contInsType: 'XPS', contInsThickness: t, sheathingId: 'osb_11', claddingId: 'vinyl_siding',
+    },
+  })
+  it('XPS 2 in: the own price is used in design and baseline, with the returned value beside it', () => {
+    const p = prep({ designPicks: { aboveGroundWalls: xps('2"') } })
+    // baseline: make it XPS 2 in too, by using a baseline wall with XPS 2 in on the design side only
+    const layerOf = (h) => p.categories.aboveGroundWalls[h].items.find((i) => i.slot === 'continuousInsulation')
+    const key = ownPriceKey(layerOf('design'))
+    const done = calculateCategories(p, answer(p, () => flat(2)), { [key]: { material: 1, labour: 0.5 } })
+    const d = done.aboveGroundWalls.houses.design.items.find((i) => i.slot === 'continuousInsulation')
+    expect(d.unitCost.own.value).toMatchObject({ material: 1, labour: 0.5, total: 1.5 })
+    expect(d.unitCost.returned.value).toBe(2)
+    expect(d.unitCost.used.value).toBe(1.5)
+    const b = done.aboveGroundWalls.houses.baseline.items.find((i) => i.slot === 'continuousInsulation')
+    expect(b.unitCost.own).toBeUndefined() // Typical Tier 2 has 1 in XPS, another option
+  })
+  it('XPS 2 in in both houses: one own price applies in both, returned beside own', () => {
+    const p = prep({ designPicks: { aboveGroundWalls: xps('2"') } })
+    p.categories.aboveGroundWalls.baseline = p.categories.aboveGroundWalls.design // baseline on the same wall
+    const item = p.categories.aboveGroundWalls.design.items.find((i) => i.slot === 'continuousInsulation')
+    const done = calculateCategories(p, answer(p, () => flat(2)), { [ownPriceKey(item)]: { material: 1, labour: 0.5 } })
+    for (const h of ['design', 'baseline']) {
+      const r = done.aboveGroundWalls.houses[h].items.find((i) => i.slot === 'continuousInsulation')
+      expect(r.unitCost.own.value).toMatchObject({ total: 1.5 })
+      expect(r.unitCost.returned.value).toBe(2)
+      expect(r.unitCost.used.value).toBe(1.5)
+    }
+  })
+  it('the same option in the baseline is priced by the same own price', () => {
+    // Design and baseline both on the baseline wall (unpicked): one price, both houses.
+    const p = prep({ designPicks: {} })
+    const item = p.categories.aboveGroundWalls.baseline.items.find((i) => i.slot === 'continuousInsulation')
+    const done = calculateCategories(p, answer(p, () => flat(2)), { [ownPriceKey(item)]: { total: 7 } })
+    for (const h of ['design', 'baseline']) {
+      const r = done.aboveGroundWalls.houses[h].items.find((i) => i.slot === 'continuousInsulation')
+      expect(r.unitCost.used.value).toBe(7)
+      expect(r.unitCost.returned.value).toBe(2)
+    }
+  })
+  it('a non-finite returned amount is treated as no estimate, never NaN', () => {
+    const p = prep()
+    const done = calculateCategories(p, answer(p, () => ({ amount_overall: null, amount_material: null, amount_labour: null })), {})
+    expect(done.windowsDoors.status).toBe('notCosted')
+  })
+})

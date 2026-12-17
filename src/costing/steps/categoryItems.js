@@ -96,7 +96,8 @@ export default function categoryItems(category, pick, stored, builtIn) {
     }
     case 'waterHeating': {
       const heater = lookupList(builtIn, 'waterHeating', pick.type).map((row, i) => fromRow(row, `waterHeating.${pick.type}[${i}]`))
-      const parts = builtIn.waterHeaterParts[pick.type].map((row, i) => fromRow(row, `water-heater-parts.${pick.type}[${i}]`))
+      const parts = builtIn.waterHeaterParts[pick.type]
+        .map((row, i) => ({ ...fromRow(row, `water-heater-parts.${pick.type}[${i}]`), part: true }))
       return { status: 'ok', items: [...heater, ...parts] }
     }
     default:

@@ -29,7 +29,8 @@ const typed = (price, name) => {
 export function applyOwnPrices(items, ownPrices) {
   return items.map((it) => {
     const { entry } = it
-    const none = entry.noEstimate === true
+    // An entry with no usable overall amount is treated as no estimate.
+    const none = entry.noEstimate === true || typeof entry.amount_overall !== 'number' || !Number.isFinite(entry.amount_overall)
     const returned = none ? null : entry.amount_overall
     const returnedSplit = none ? null : split(entry)
     const unit = UNIT[it.item.takeoffUnit]
