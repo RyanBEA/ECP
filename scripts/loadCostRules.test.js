@@ -20,7 +20,7 @@ describe('layer rules', () => {
 
   it('rejects a rule with no description', () => {
     const dir = tempDirWith('layer-rules.yaml',
-      'vapour_barrier:\n  adds: vapourBarrier\n  applies_to: [wood]\n  when: always\n')
-    expect(() => loadCost(dir)).toThrow(/layer-rules\.yaml.*vapour_barrier\.description/)
+      'strapping:\n  adds: strapping\n  applies_to: [wood]\n  when: always\n')
+    expect(() => loadCost(dir)).toThrow(/layer-rules\.yaml.*strapping\.description/)
   })
 })

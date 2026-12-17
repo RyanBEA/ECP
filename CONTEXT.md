@@ -57,7 +57,7 @@ building code. The cost layer adds what that design costs against a baseline hou
   its type (ADR 0011).
 - **Layer slot.** The kind of layer, with an instance number where a wall has two of a kind (a double stud's
   outer and inner framing). Two houses are compared slot by slot.
-- **Layer rule.** A rule that adds a layer the builder never chooses (poly; strapping over thick exterior
+- **Layer rule.** A rule that adds a layer the builder never chooses (strapping over thick exterior
   insulation). Rules live in `data/cost/layer-rules.yaml`.
 - **RSI level.** One of the effective-RSI values in the code's points table for above-ground walls, plus the
   2.97 minimum.

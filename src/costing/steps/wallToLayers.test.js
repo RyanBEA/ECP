@@ -134,7 +134,7 @@ describe('wallToLayers', () => {
       .toBe('wall not finished')
   })
 
-  it('steel with 2 in XPS has strapping and poly', () => {
+  it('steel with 2 in XPS has strapping', () => {
     const wall = {
       wallType: 'steel', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
       cavityType: '2x6 R22', contInsType: 'XPS', contInsThickness: '2"',
@@ -145,7 +145,7 @@ describe('wallToLayers', () => {
     expect(r.layers.find((l) => l.slot === 'sheathing').addedBy).toBe('wall builder default')
   })
 
-  it('ICF has exactly three layers and neither poly nor strapping', () => {
+  it('ICF has exactly three layers and no strapping', () => {
     const r = wallToLayers({ wallType: 'icf', icfFormThickness: '3-1/8"' }, builtIn)
     expect(slots(r)).toEqual(['cladding', 'icfForm', 'interiorFinish'])
     expect(r.layers.find((l) => l.slot === 'icfForm').lookup).toEqual({ section: 'icf_form', key: '3-1/8"' })
