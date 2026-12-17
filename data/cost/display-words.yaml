@@ -19,3 +19,6 @@ sign_words:
   more: more
   less: less
   same: the same
+# not_costed_words: why a category the tool does not cost reads as not costed.
+not_costed_words:
+  heatedVolume: earns points; not costed

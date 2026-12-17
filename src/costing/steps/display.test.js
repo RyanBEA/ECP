@@ -41,12 +41,12 @@ describe('the display of the worked house, one wall picked', () => {
   })
 
   it('every category has a figure, status, share and bar; one is picked and costed', () => {
-    expect(d.categories.map((c) => c.id)).toEqual(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating'])
+    expect(d.categories.map((c) => c.id)).toEqual(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'])
     const walls = d.categories[0]
     expect(walls).toMatchObject({ status: 'costed', picked: true, bar: true })
     expect(walls.figure.value).toBe(5000)
     expect(walls.share.value).toBe(1)
-    expect(d.categories.slice(1).every((c) => c.figure.value === 0 && c.share.value === 0 && c.bar === false && c.picked === false)).toBe(true)
+    expect(d.categories.slice(1, 6).every((c) => c.figure.value === 0 && c.share.value === 0 && c.bar === false && c.picked === false)).toBe(true)
     expect(d.pickedCount.value).toBe(1)
   })
 
@@ -75,8 +75,15 @@ describe('the display of the worked house, one wall picked', () => {
     expect(m.unchanged.some((x) => x.slot === 'strapping')).toBe(false)
   })
 
-  it('a category with a layer lacking a split shows totals only, and says why', () => {
+  it('the worked wall shows a material and labour pair that adds up to its figure', () => {
     const s = d.detail.aboveGroundWalls.split
+    expect(s.available).toBe(true)
+    expect(s.material.value + s.labour.value).toBe(5000)
+  })
+
+  it('a category with an item lacking a split shows totals only, and says why', async () => {
+    const other = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood({ cavityType: '2x6 R22' }) } })
+    const s = other.display.detail.aboveGroundWalls.split
     expect(s.available).toBe(false)
     expect(s.reason).toMatch(/no material and labour split for/i)
   })
@@ -94,7 +101,7 @@ describe('the display of the worked house, one wall picked', () => {
 
 describe('material and labour pair', () => {
   it('appears when every item in both houses has a split, and adds up to the category figure', async () => {
-    const r = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood({ contInsThickness: '1"', claddingId: 'brick_veneer' }) } })
+    const r = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood({ contInsThickness: '1"', claddingId: 'fiber_cement' }) } })
     const s = r.display.detail.aboveGroundWalls.split
     expect(s.available).toBe(true)
     expect(s.material.value + s.labour.value).toBe(r.display.detail.aboveGroundWalls.totals.difference.value)
@@ -107,7 +114,7 @@ describe('a headline that is zero or negative', () => {
     const r = await run({})
     expect(r.display.headline).toMatchObject({ sign: 'same' })
     expect(r.display.headline.figure.value).toBe(0)
-    expect(r.display.categories.every((c) => c.bar === false && c.share.value === 0)).toBe(true)
+    expect(r.display.categories.every((c) => c.bar === false && (c.share === undefined || c.share.value === 0))).toBe(true)
     expect(r.display.pickedCount.value).toBe(0)
   })
 
@@ -119,6 +126,29 @@ describe('a headline that is zero or negative', () => {
     expect(r.display.headline.signWord.value).toBe('less')
     expect(c).toMatchObject({ bar: true, hollow: true })
     expect(c.share.value).toBe(1)
+  })
+})
+
+describe('edge cases', () => {
+  it('heated volume is listed as not costed, with no figure, in no share, count or sum', async () => {
+    const r = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood() } })
+    const h = r.display.categories.find((c) => c.id === 'heatedVolume')
+    expect(h).toEqual({ id: 'heatedVolume', status: 'notCosted', reason: 'earns points; not costed', picked: false, bar: false, hollow: false })
+    expect(r.display.pickedCount.value).toBe(1)
+    expect(r.display.categories.filter((c) => c.figure).reduce((s, c) => s + c.figure.value, 0)).toBe(r.display.headline.figure.value)
+  })
+
+  it('hollow follows the sign of the exact difference, so a small decrease shown as $0 is still hollow', async () => {
+    const r = await runWorked({ aboveGroundWalls: { kind: 'rsiLevel', rsi: 2.97 } })
+    const walls = r.display.categories.find((c) => c.id === 'aboveGroundWalls')
+    expect(walls.hollow).toBe(r.differences.aboveGroundWalls.exact.value < 0)
+    // a decrease that rounds to nothing: the category's shown figure is 0 but its exact is below 0
+    const small = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood({ contInsThickness: '1"', cavityType: '2x6 R22' }) } })
+    const c = small.display.categories.find((x) => x.id === 'aboveGroundWalls')
+    expect(small.differences.aboveGroundWalls.exact.value).toBeLessThan(0)
+    expect(c.figure.value).toBe(0)
+    expect(c.hollow).toBe(true)
+    for (const other of r.display.categories.filter((x) => x.status !== 'costed')) expect(other.hollow).toBe(false)
   })
 })
 

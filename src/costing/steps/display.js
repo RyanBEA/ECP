@@ -54,16 +54,19 @@ export default function buildDisplay(record, words) {
   const categories = CATEGORIES.map((id) => {
     const { status, reason } = statusOf(id)
     const picked = picks[id] !== null
-    if (status !== 'costed') return compact({ id, status, reason, picked, bar: false })
+    if (status !== 'costed') return compact({ id, status, reason, picked, bar: false, hollow: false })
     const share = absSum === 0 ? 0 : Math.abs(record.differences[id].exact.value) / absSum
     return {
       id, status, picked,
       figure: figureOf(id),
       share: calculated(share, 'fraction', 'M9', [...costedIds.map(exactPath)]),
       bar: share > 0,
-      hollow: shownOf[id] < 0,
+      hollow: record.differences[id].exact.value < 0,
     }
   })
+
+  // Heated volume earns points but is not costed: listed, with no figure, in no share, count or sum.
+  categories.push({ id: 'heatedVolume', status: 'notCosted', reason: words.not_costed_words.heatedVolume, picked: false, bar: false, hollow: false })
 
   const signWord = headline.value > 0 ? 'more' : headline.value < 0 ? 'less' : 'same'
 
@@ -87,6 +90,8 @@ export default function buildDisplay(record, words) {
         description: row.description,
         designDescription: row.design?.description,
         baselineDescription: row.baseline?.description,
+        ...(row.noEstimate && { noEstimate: true }),
+        ...(row.noEstimate && { noEstimate: true }),
         onlyIn: row.design && row.baseline ? null : row.design ? 'design' : 'baseline',
         unitDifference: calculated(cents(row.unitDifference.value), row.unitDifference.unit, 'M9', [`differences.${category}.madeOf[${at}].unitDifference`]),
         difference: calculated(rounded[i], '$', 'M9', [...changed.map(({ at: k }) => `differences.${category}.madeOf[${k}].difference`), `differences.${category}.exact`, unitPath]),

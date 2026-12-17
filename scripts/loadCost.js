@@ -411,7 +411,8 @@ const QUANTITY_WORD_KEYS = ['one', 'other', 'text']
 const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_window', 'per_opening', 'per_dwelling_unit']
 
 function validateDisplayWords(file, data) {
-  checkObject(file, '', data, { quantity_words: 'mapping', sign_words: 'mapping' })
+  checkObject(file, '', data, { quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping' })
+  checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
   checkObject(file, 'sign_words.', data.sign_words, { more: 'string', less: 'string', same: 'string' })
   checkObject(file, 'quantity_words.', data.quantity_words, Object.fromEntries(TAKEOFF_UNITS.map((u) => [u, 'mapping'])))
   for (const [unit, words] of Object.entries(data.quantity_words)) {

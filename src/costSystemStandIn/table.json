@@ -354,8 +354,7 @@
     },
     "derivation": "Placeholder: an invented unit cost for wall.cavity_insulation.r22_batt_2x6, standing in for a cost system answer. Not a price.",
     "placeholder": true,
-    "takeoff_unit": "per_sqft_wall",
-    "material_share": 0.6
+    "takeoff_unit": "per_sqft_wall"
   },
   "wall.cavity_insulation.r22_mineral_wool_batt_2x6": {
     "amount_overall": 1.95,
@@ -1307,7 +1306,8 @@
     },
     "derivation": "Placeholder: an invented unit cost for wall.strapping.1x3_16oc, standing in for a cost system answer. Not a price.",
     "placeholder": true,
-    "takeoff_unit": "per_sqft_wall"
+    "takeoff_unit": "per_sqft_wall",
+    "material_share": 0.5
   },
   "window.window_unit.double_vinyl": {
     "resolution_applied": {

@@ -21,5 +21,8 @@
     "more": "more",
     "less": "less",
     "same": "the same"
+  },
+  "not_costed_words": {
+    "heatedVolume": "earns points; not costed"
   }
 }

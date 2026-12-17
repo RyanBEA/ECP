@@ -183,6 +183,7 @@ function madeOfRecord(rows, category, houses) {
       design: sideOf(d),
       baseline: sideOf(b),
       same: row.same,
+      ...(found.some(([, f]) => f.line.unitCost.noEstimate) && { noEstimate: true }),
       unitDifference: calculated(row.unitDifference, (d ?? b).line.unitCost.used.unit, 'M3', found.map(([h, f]) => `${lineAt(h, category, f.n)}.unitCost.used`)),
       difference: calculated(row.difference, '$', 'M3', found.map(([h, f]) => `${lineAt(h, category, f.n)}.cost`)),
     })

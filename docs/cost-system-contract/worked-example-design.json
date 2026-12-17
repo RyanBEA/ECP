@@ -67,8 +67,8 @@
         "target_id": "wall.strapping.1x3_16oc",
         "takeoff_unit": "per_sqft_wall",
         "amount_overall": 0.95,
-        "amount_material": null,
-        "amount_labour": null,
+        "amount_material": 0.475,
+        "amount_labour": 0.475,
         "amount_components": null,
         "field_availability": {
           "n_total": 0,

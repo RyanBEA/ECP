@@ -437,15 +437,34 @@
                 "unit": "$/sqft",
                 "kind": "returned"
               },
-              "split": null
+              "split": {
+                "material": {
+                  "value": 0.475,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.475,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+                  ]
+                }
+              }
             },
             "entry": {
               "value": {
                 "target_id": "wall.strapping.1x3_16oc",
                 "takeoff_unit": "per_sqft_wall",
                 "amount_overall": 0.95,
-                "amount_material": null,
-                "amount_labour": null,
+                "amount_material": 0.475,
+                "amount_labour": 0.475,
                 "amount_components": null,
                 "field_availability": {
                   "n_total": 0,
@@ -1093,6 +1112,52 @@
             "houses.design.aboveGroundWalls.layers[5].cost",
             "houses.design.aboveGroundWalls.layers[6].cost"
           ]
+        },
+        "split": {
+          "material": {
+            "value": 18799.0803,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "houses.design.aboveGroundWalls.layers[0].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[0].quantity",
+              "houses.design.aboveGroundWalls.layers[1].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[1].quantity",
+              "houses.design.aboveGroundWalls.layers[2].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[2].quantity",
+              "houses.design.aboveGroundWalls.layers[3].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[3].quantity",
+              "houses.design.aboveGroundWalls.layers[4].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[4].quantity",
+              "houses.design.aboveGroundWalls.layers[5].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[5].quantity",
+              "houses.design.aboveGroundWalls.layers[6].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[6].quantity"
+            ]
+          },
+          "labour": {
+            "value": 14284.739700000002,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "houses.design.aboveGroundWalls.layers[0].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[0].quantity",
+              "houses.design.aboveGroundWalls.layers[1].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[1].quantity",
+              "houses.design.aboveGroundWalls.layers[2].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[2].quantity",
+              "houses.design.aboveGroundWalls.layers[3].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[3].quantity",
+              "houses.design.aboveGroundWalls.layers[4].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[4].quantity",
+              "houses.design.aboveGroundWalls.layers[5].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[5].quantity",
+              "houses.design.aboveGroundWalls.layers[6].unitCost.split",
+              "houses.design.aboveGroundWalls.layers[6].quantity"
+            ]
+          }
         }
       },
       "belowGradeWalls": {
@@ -4384,8 +4449,8 @@
             "target_id": "wall.strapping.1x3_16oc",
             "takeoff_unit": "per_sqft_wall",
             "amount_overall": 0.95,
-            "amount_material": null,
-            "amount_labour": null,
+            "amount_material": 0.475,
+            "amount_labour": 0.475,
             "amount_components": null,
             "field_availability": {
               "n_total": 0,
@@ -6100,8 +6165,27 @@
         }
       ],
       "split": {
-        "available": false,
-        "reason": "The cost system gave no material and labour split for 1x3 strapping, and no own price for it has both."
+        "available": true,
+        "material": {
+          "value": 3745.9422000000013,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M3",
+          "of": [
+            "houses.design.aboveGroundWalls.split.material",
+            "houses.baseline.aboveGroundWalls.split.material"
+          ]
+        },
+        "labour": {
+          "value": 1056.5478000000003,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M3",
+          "of": [
+            "houses.design.aboveGroundWalls.split.labour",
+            "houses.baseline.aboveGroundWalls.split.labour"
+          ]
+        }
       }
     },
     "belowGradeWalls": {
@@ -7291,6 +7375,14 @@
         },
         "bar": false,
         "hollow": false
+      },
+      {
+        "id": "heatedVolume",
+        "status": "notCosted",
+        "reason": "earns points; not costed",
+        "picked": false,
+        "bar": false,
+        "hollow": false
       }
     ],
     "pickedCount": {
@@ -7438,8 +7530,43 @@
           ]
         },
         "split": {
-          "available": false,
-          "reason": "The cost system gave no material and labour split for 1x3 strapping, and no own price for it has both."
+          "available": true,
+          "material": {
+            "value": 4000,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M9",
+            "of": [
+              "differences.aboveGroundWalls.split.material",
+              "differences.aboveGroundWalls.split.labour",
+              "differences.aboveGroundWalls.exact",
+              "differences.belowGradeWalls.exact",
+              "differences.windowsDoors.exact",
+              "differences.airtightness.exact",
+              "differences.ventilation.exact",
+              "differences.waterHeating.exact",
+              "differences.house.display",
+              "settings.roundingUnitDollars"
+            ]
+          },
+          "labour": {
+            "value": 1000,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M9",
+            "of": [
+              "differences.aboveGroundWalls.split.material",
+              "differences.aboveGroundWalls.split.labour",
+              "differences.aboveGroundWalls.exact",
+              "differences.belowGradeWalls.exact",
+              "differences.windowsDoors.exact",
+              "differences.airtightness.exact",
+              "differences.ventilation.exact",
+              "differences.waterHeating.exact",
+              "differences.house.display",
+              "settings.roundingUnitDollars"
+            ]
+          }
         },
         "prices": [
           {
@@ -7512,6 +7639,24 @@
               "unit": "$/sqft",
               "kind": "calculated",
               "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+              ]
+            },
+            "material": {
+              "value": 0.475,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M8",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+              ]
+            },
+            "labour": {
+              "value": 0.475,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M8",
               "of": [
                 "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
               ]
