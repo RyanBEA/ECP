@@ -10,7 +10,7 @@ const UNIT_COSTS = {
   'wall.cladding.vinyl_siding': 4.05, 'wall.strapping.1x3_16oc': 0.95,
   'wall.continuous_insulation.xps_iv_2in': 2.9, 'wall.continuous_insulation.xps_iv_1in': 1.6,
   'wall.sheathing.waferboard_osb_7_16in': 0.85, 'wall.framing.stud_2x6_16oc': 3.5,
-  'wall.cavity_insulation.r24_batt_2x6': 1.6, 'wall.control_layer.poly_vapour_6mil': 0.23,
+  'wall.cavity_insulation.r24_batt_2x6': 1.6,
   'wall.interior_finish.gypsum_1_2in': 1.65,
 }
 const design = {
@@ -48,9 +48,9 @@ describe('difference (M3)', () => {
     expect(r.difference).toBeCloseTo(2027.72, 2)
     expect(r.same).toBe(false)
   })
-  it('the other six rows are the same with no difference', () => {
+  it('the other five rows are the same with no difference', () => {
     const others = d.madeOf.filter((r) => r.slot !== 'continuousInsulation' && r.slot !== 'strapping')
-    expect(others).toHaveLength(6)
+    expect(others).toHaveLength(5)
     for (const r of others) { expect(r.same).toBe(true); expect(r.difference).toBe(0) }
   })
   it('rows follow the design order, and the parts sum to exact', () => {

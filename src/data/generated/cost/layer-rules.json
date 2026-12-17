@@ -1,13 +1,4 @@
 {
-  "vapour_barrier": {
-    "adds": "vapourBarrier",
-    "description": "6 mil poly",
-    "applies_to": [
-      "wood",
-      "steel"
-    ],
-    "when": "always"
-  },
   "strapping": {
     "adds": "strapping",
     "description": "1x3 strapping",

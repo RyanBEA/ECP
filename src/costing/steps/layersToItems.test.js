@@ -11,13 +11,13 @@ const worked = {
 const items = (wall) => layersToItems(wallToLayers(wall, builtIn).layers, builtIn)
 
 describe('layersToItems', () => {
-  it('the worked-example design maps to the eight item IDs', () => {
+  it('the worked-example design maps to the seven item IDs', () => {
     const r = items(worked)
     expect(r.status).toBe('ok')
     expect(r.layers.map((l) => l.item.itemId)).toEqual([
       'wall.cladding.vinyl_siding', 'wall.strapping.1x3_16oc', 'wall.continuous_insulation.xps_iv_2in',
       'wall.sheathing.waferboard_osb_7_16in', 'wall.framing.stud_2x6_16oc', 'wall.cavity_insulation.r24_batt_2x6',
-      'wall.control_layer.poly_vapour_6mil', 'wall.interior_finish.gypsum_1_2in',
+      'wall.interior_finish.gypsum_1_2in',
     ])
     expect(r.layers.every((l) => l.match === 'exact' && !('standsInFor' in l))).toBe(true)
     expect(r.layers.every((l) => l.item.context === undefined)).toBe(true)

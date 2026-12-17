@@ -9,7 +9,7 @@ const UNIT_COSTS = {
   'wall.cladding.vinyl_siding': 4.05, 'wall.strapping.1x3_16oc': 0.95,
   'wall.continuous_insulation.xps_iv_2in': 2.9, 'wall.continuous_insulation.xps_iv_1in': 1.6,
   'wall.sheathing.waferboard_osb_7_16in': 0.85, 'wall.framing.stud_2x6_16oc': 3.5,
-  'wall.cavity_insulation.r24_batt_2x6': 1.6, 'wall.control_layer.poly_vapour_6mil': 0.23,
+  'wall.cavity_insulation.r24_batt_2x6': 1.6,
   'wall.interior_finish.gypsum_1_2in': 1.65,
 }
 const design = {
@@ -23,19 +23,19 @@ const entriesFor = (layers) => layers.map((l) => ({
 const AREA = 2134.44
 
 describe('costWall (M2)', () => {
-  it('the design wall: 15.73 per sq ft, $33,574.74', () => {
+  it('the design wall: 15.50 per sq ft, $33,083.82', () => {
     const layers = layersOf(design)
     const r = costWall(layers, entriesFor(layers), AREA)
     expect(r.status).toBe('costed')
-    expect(r.unitTotal).toBeCloseTo(15.73, 6)
-    expect(r.cost).toBeCloseTo(33574.74, 2)
+    expect(r.unitTotal).toBeCloseTo(15.5, 6)
+    expect(r.cost).toBeCloseTo(33083.82, 2)
     for (const l of r.layers) expect(l.cost).toBeCloseTo(l.unitCost * AREA, 6)
   })
-  it('the baseline wall: 13.48 per sq ft, $28,772.25', () => {
+  it('the baseline wall: 13.25 per sq ft, $28,281.33', () => {
     const layers = layersOf({ ...design, contInsThickness: '1"' })
     const r = costWall(layers, entriesFor(layers), AREA)
-    expect(r.unitTotal).toBeCloseTo(13.48, 6)
-    expect(r.cost).toBeCloseTo(28772.25, 2)
+    expect(r.unitTotal).toBeCloseTo(13.25, 6)
+    expect(r.cost).toBeCloseTo(28281.33, 2)
   })
   it('each costed layer keeps its input layer, entry and drawnFrom', () => {
     const layers = layersOf(design)

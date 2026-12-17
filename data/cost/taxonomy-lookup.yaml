@@ -664,5 +664,4 @@ interior_finish:
 
 # rule_layers: '<layer>' -> the layers added by layer-rules.yaml, keyed by each rule's `adds`.
 rule_layers:
-  'vapourBarrier': { target_id: wall.control_layer.poly_vapour_6mil, match: exact }
   'strapping': { target_id: wall.strapping.1x3_16oc, match: exact }

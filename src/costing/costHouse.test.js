@@ -21,8 +21,8 @@ describe('the worked example', () => {
   it('has the figures worked by hand in the methodology', async () => {
     const r = await run(built(design))
     expect(r.quantities.opaqueWallAreaSqFt.value).toBeCloseTo(2134.44, 6)
-    expect(r.houses.design.aboveGroundWalls.cost.value).toBeCloseTo(33574.74, 2)
-    expect(r.houses.baseline.aboveGroundWalls.cost.value).toBeCloseTo(28772.25, 2)
+    expect(r.houses.design.aboveGroundWalls.cost.value).toBeCloseTo(33083.82, 2)
+    expect(r.houses.baseline.aboveGroundWalls.cost.value).toBeCloseTo(28281.33, 2)
     expect(r.differences.aboveGroundWalls.exact.value).toBeCloseTo(4802.49, 2)
     expect(r.differences.aboveGroundWalls.display.value).toBe(5000)
     expect(r.differences.house.exact.value).toBeCloseTo(4802.49, 2)

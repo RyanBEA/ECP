@@ -10,7 +10,7 @@ import icfData from '../../data/generated/icf-data.json'
 const MM_PER_IN = 25.4
 const NOT_FINISHED = { status: 'notCosted', reason: 'wall not finished' }
 // The rule layers this function knows where to place.
-const RULE_PLACED = ['vapourBarrier', 'strapping']
+const RULE_PLACED = ['strapping']
 const noInch = (spacing) => (spacing || '').replace('"', '')
 
 // '1-1/2"' -> 1.5
@@ -160,7 +160,7 @@ export default function wallToLayers(wall, builtIn, { assumed = false } = {}) {
     ? [cladding, sheathing]
     : [cladding, ruleLayers.strapping, continuous, sheathing]
   const layers = [
-    ...outside, ...primary, ruleLayers.vapourBarrier, ...service, finish,
+    ...outside, ...primary, ...service, finish,
   ].filter(Boolean)
   return { status: 'ok', wallType, hasServiceWall, layers }
 }

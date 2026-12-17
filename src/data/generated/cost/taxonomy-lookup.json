@@ -780,10 +780,6 @@
     }
   },
   "rule_layers": {
-    "vapourBarrier": {
-      "target_id": "wall.control_layer.poly_vapour_6mil",
-      "match": "exact"
-    },
     "strapping": {
       "target_id": "wall.strapping.1x3_16oc",
       "match": "exact"

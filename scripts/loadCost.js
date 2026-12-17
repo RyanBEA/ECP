@@ -90,7 +90,7 @@ function validateHouseDefaults(file, data) {
 }
 
 // The layer slots a rule may add. Adding one here means teaching wallToLayers where it goes.
-const RULE_SLOTS = ['vapourBarrier', 'strapping']
+const RULE_SLOTS = ['strapping']
 
 function validateLayerRules(file, data) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping of rule name to rule`)

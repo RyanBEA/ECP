@@ -118,7 +118,6 @@ describe('taxonomy lookup', () => {
       ['sheathing', 'osb_11', 'wall.sheathing.waferboard_osb_7_16in', 'exact'],
       ['cladding', 'vinyl_siding', 'wall.cladding.vinyl_siding', 'exact'],
       ['interior_finish', 'drywall', 'wall.interior_finish.gypsum_1_2in', 'exact'],
-      ['rule_layers', 'vapourBarrier', 'wall.control_layer.poly_vapour_6mil', 'exact'],
       ['rule_layers', 'strapping', 'wall.strapping.1x3_16oc', 'exact'],
       ['continuous_insulation', 'Polyiso|2-1/2"', 'wall.continuous_insulation.isocyanurate_2in', 'nearest'],
       ['continuous_insulation', 'Polyiso|3"', 'wall.continuous_insulation.isocyanurate_2in', 'nearest'],

@@ -82,10 +82,11 @@ Worked, with placeholder unit costs in $ per sq ft:
 | 7/16 in OSB | 0.85 | 0.85 |
 | 2x6 framing at 16 in | 3.50 | 3.50 |
 | R24 batt | 1.60 | 1.60 |
-| 6 mil poly | 0.23 | 0.23 |
 | 1/2 in drywall | 1.65 | 1.65 |
-| **Total per sq ft** | **15.73** | **13.48** |
-| **x 2,134.44 sq ft** | **$33,574.74** | **$28,772.25** |
+| **Total per sq ft** | **15.50** | **13.25** |
+| **x 2,134.44 sq ft** | **$33,083.82** | **$28,281.33** |
+
+6 mil poly is not priced (Ryan, 2026-12-17); it is in both houses, so no difference changes.
 
 ## M3 Difference
 
@@ -96,7 +97,7 @@ house difference    = sum of the category differences
 
 Both are kept exact. A design that costs less than the baseline has a negative difference.
 
-Worked: $33,574.74 - $28,772.25 = **$4,802.49**. With one category in this piece, the house difference is
+Worked: $33,083.82 - $28,281.33 = **$4,802.49**. With one category in this piece, the house difference is
 the same figure.
 
 What the difference is made of. For each layer, (this design's unit cost - the baseline's unit cost) x
@@ -287,7 +288,6 @@ for that wall type, which are also the layers the RSI calculation counts.
 
 | Rule | Adds | Applies to |
 |---|---|---|
-| Vapour barrier | 6 mil poly | wood and steel framed walls, always. Not ICF. |
 | Strapping | 1x3 at 16 in | wood and steel framed walls with 1.5 in or more of exterior continuous insulation. Not ICF. |
 
 A service wall's interior layer and a double stud's gap fill are not exterior continuous insulation and

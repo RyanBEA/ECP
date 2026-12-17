@@ -15,19 +15,19 @@ const ds = (plate, extra = {}) => ({
 })
 
 describe('wallToLayers', () => {
-  it('the worked-example design has eight layers in order, exterior to interior', () => {
+  it('the worked-example design has seven layers in order, exterior to interior', () => {
     const r = wallToLayers(worked, builtIn)
     expect(r.status).toBe('ok')
     expect(r.wallType).toBe('wood')
     expect(r.hasServiceWall).toBe(false)
     expect(slots(r)).toEqual(['cladding', 'strapping', 'continuousInsulation', 'sheathing', 'framing',
-      'cavityInsulation', 'vapourBarrier', 'interiorFinish'])
+      'cavityInsulation', 'interiorFinish'])
   })
 
   it('Typical Tier 2 has the same layers without strapping', () => {
     const r = wallToLayers(builtIn.baselines.typicalTier2.aboveGroundWalls.wall, builtIn)
     expect(slots(r)).toEqual(['cladding', 'continuousInsulation', 'sheathing', 'framing',
-      'cavityInsulation', 'vapourBarrier', 'interiorFinish'])
+      'cavityInsulation', 'interiorFinish'])
   })
 
   it('1 in of XPS gives no strapping; 1-1/2 in gives strapping', () => {
@@ -38,7 +38,7 @@ describe('wallToLayers', () => {
   it('2x4+2x4 on 2x10 gives two framings and fills of 3.5, 3.5 and 2.25 in, summing to the plate depth', () => {
     const r = wallToLayers(ds('2x10'), builtIn)
     expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation', 'gapFill', 'framing',
-      'cavityInsulation', 'vapourBarrier', 'interiorFinish'].filter(Boolean))
+      'cavityInsulation', 'interiorFinish'].filter(Boolean))
     expect(r.layers.filter((l) => l.slot === 'framing').map((l) => l.instance)).toEqual([1, 2])
     const fills = r.layers.filter((l) => ['cavityInsulation', 'gapFill'].includes(l.slot))
     expect(fills.map((l) => l.depthIn)).toEqual([89 / 25.4, 57 / 25.4, 89 / 25.4])
@@ -64,7 +64,7 @@ describe('wallToLayers', () => {
     }
     const r = wallToLayers(wall, builtIn)
     expect(r.hasServiceWall).toBe(true)
-    expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation', 'vapourBarrier',
+    expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation',
       'interiorLayer', 'serviceFraming', 'serviceCavityInsulation', 'interiorFinish'])
     expect(r.layers.find((l) => l.slot === 'interiorLayer').lookup).toEqual({ section: 'interior_layer', key: 'osb_11' })
     expect(r.layers.find((l) => l.slot === 'serviceFraming').lookup).toEqual({ section: 'service_framing', key: '2x4|16' })
@@ -121,7 +121,7 @@ describe('wallToLayers', () => {
     for (const interiorLayerMaterial of [undefined, null, '']) {
       const r = wallToLayers({ ...svcBase, interiorLayerMaterial }, builtIn)
       expect(r.status).toBe('ok')
-      expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation', 'vapourBarrier',
+      expect(slots(r)).toEqual(['cladding', 'sheathing', 'framing', 'cavityInsulation',
         'serviceFraming', 'serviceCavityInsulation', 'interiorFinish'])
     }
   })
@@ -141,7 +141,7 @@ describe('wallToLayers', () => {
     }
     const r = wallToLayers(wall, builtIn)
     expect(slots(r)).toEqual(['cladding', 'strapping', 'continuousInsulation', 'sheathing', 'framing',
-      'cavityInsulation', 'vapourBarrier', 'interiorFinish'])
+      'cavityInsulation', 'interiorFinish'])
     expect(r.layers.find((l) => l.slot === 'sheathing').addedBy).toBe('wall builder default')
   })
 
@@ -182,19 +182,16 @@ describe('wallToLayers', () => {
     const by = Object.fromEntries(r.layers.map((l) => [l.slot, l.addedBy]))
     expect(by.framing).toBe('assumed wall')
     expect(by.sheathing).toBe('wall builder default')
-    expect(by.vapourBarrier).toBe('rule:vapour_barrier')
     expect(by.strapping).toBe('rule:strapping')
     expect(by.interiorFinish).toBe('wall builder default')
     expect(wallToLayers(worked, builtIn).layers[0].addedBy).toBe('pick')
     expect(r.layers.every((l) => l.description.length > 0)).toBe(true)
   })
 
-  it('the two rule layers are described by the rules in the YAML', () => {
+  it('the rule layer is described by the rules in the YAML', () => {
     const r = wallToLayers(worked, builtIn)
     const by = (slot) => r.layers.find((l) => l.slot === slot).description
-    expect(by('vapourBarrier')).toBe(builtIn.layerRules.vapour_barrier.description)
     expect(by('strapping')).toBe(builtIn.layerRules.strapping.description)
-    expect(by('vapourBarrier')).toBe('6 mil poly')
     expect(by('strapping')).toBe('1x3 strapping')
   })
 

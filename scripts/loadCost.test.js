@@ -33,12 +33,6 @@ describe('loadCost', () => {
       },
     })
     expect(c.layerRules).toEqual({
-      vapour_barrier: {
-        adds: 'vapourBarrier',
-        description: '6 mil poly',
-        applies_to: ['wood', 'steel'],
-        when: 'always',
-      },
       strapping: {
         adds: 'strapping',
         description: '1x3 strapping',
@@ -72,7 +66,7 @@ describe('loadCost', () => {
   it('rejects a layer rule naming a wall type other than wood, steel, icf', () => {
     const dir = tempDirWith(
       'layer-rules.yaml',
-      'vapour_barrier:\n  adds: vapourBarrier\n  description: 6 mil poly\n  applies_to: [wood, brick]\n  when: always\n',
+      'strapping:\n  adds: strapping\n  description: 1x3 strapping\n  applies_to: [wood, brick]\n  when: always\n',
     )
     expect(() => loadCost(dir)).toThrow(/layer-rules\.yaml.*brick/)
   })
