@@ -21,10 +21,17 @@ const settings = (over = {}) => {
   }
   return Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('\n') + '\n'
 }
-// The real house-defaults file with the legacy worked house changed by `over`.
+// The real house-defaults file with the stored house singleDetached.2.under2000 changed by `over`.
+const STORED = 'singleDetached.2.under2000'
 const house = (over = {}) => {
   const data = load(readFileSync(join(defaultCostDir, 'house-defaults.yaml'), 'utf8'))
-  Object.assign(data.legacy.singleDetached, over)
+  Object.assign(data.houses[STORED], over)
+  return dump(data)
+}
+// The real house-defaults file with the windows band `band` set to `fraction`.
+const windows = (band, fraction) => {
+  const data = load(readFileSync(join(defaultCostDir, 'house-defaults.yaml'), 'utf8'))
+  data.windowsFractions[band] = fraction
   return dump(data)
 }
 
@@ -41,17 +48,20 @@ describe('loader ranges', () => {
   })
 
   it.each([
-    ['storeys', 0], ['glazingFraction', 1.5], ['glazingFraction', 1], ['glazingFraction', -0.1],
-    ['rimJoistCount', 1.5], ['rimJoistCount', -1], ['footprintLengthFt', -30], ['footprintWidthFt', 0],
-    ['storeyHeightFt', 0], ['rimJoistHeightFt', -1],
-  ])('rejects house default %s = %s, naming the key', (key, value) => {
+    ['frontageFt', -30], ['depthFt', 0], ['storeyHeightFt', 0], ['rimJoistHeightFt', -1],
+  ])('rejects stored house %s = %s, naming the key', (key, value) => {
     const dir = tempDirWith('house-defaults.yaml', house({ [key]: value }))
-    expect(() => loadCost(dir)).toThrow(new RegExp(`house-defaults\\.yaml.*legacy\\.singleDetached\\.${key}`))
+    expect(() => loadCost(dir)).toThrow(new RegExp(`house-defaults\\.yaml.*houses\\.singleDetached\\.2\\.under2000\\.${key}`))
   })
 
-  it('accepts storeys of 1.5 and a rim joist count of 0', () => {
-    const dir = tempDirWith('house-defaults.yaml', house({ storeys: 1.5, rimJoistCount: 0 }))
-    expect(loadCost(dir).houseDefaults.legacy.singleDetached.storeys).toBe(1.5)
+  it.each([1.5, 1, -0.1])('rejects windows band fraction %s, naming the key', (fraction) => {
+    const dir = tempDirWith('house-defaults.yaml', windows('typical', fraction))
+    expect(() => loadCost(dir)).toThrow(/house-defaults\.yaml.*windowsFractions\.typical/)
+  })
+
+  it('accepts a rim joist height of 0', () => {
+    const dir = tempDirWith('house-defaults.yaml', house({ rimJoistHeightFt: 0 }))
+    expect(loadCost(dir).houseDefaults.houses[STORED].rimJoistHeightFt).toBe(0)
   })
 
   it('rejects a negative continuous insulation threshold', () => {

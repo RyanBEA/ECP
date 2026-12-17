@@ -180,16 +180,5 @@
       "tankSizeGal": 40,
       "floorAreaSqFt": 1152
     }
-  },
-  "legacy": {
-    "singleDetached": {
-      "storeys": 2,
-      "footprintLengthFt": 33,
-      "footprintWidthFt": 30,
-      "storeyHeightFt": 9,
-      "glazingFraction": 0.17,
-      "rimJoistCount": 2,
-      "rimJoistHeightFt": 1
-    }
   }
 }

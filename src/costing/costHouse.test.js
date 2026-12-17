@@ -1,19 +1,35 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
-import { costHouse } from './index.js'
+import { costHouse, InvalidHouseDetailsError } from './index.js'
+import { costResolvedHouse } from './engine.js'
 import { getUnitCosts } from '../costSystem/index.js'
 
 const FIXTURE = new URL('./records/worked-example.record.json', import.meta.url)
-const houseDetails = { houseType: 'singleDetached' }
+// Piece 1's worked house as a resolved house: 33 x 30 ft, two storeys of 9 ft, glazing 0.17, two rim joists
+// 1 ft high, on a basement.
+const resolved = {
+  houseType: 'singleDetached',
+  house: {
+    id: 'worked', frontageFt: 33, depthFt: 30, storeyHeightFt: 9, rimJoistHeightFt: 1, basementWallHeightFt: 8,
+    partyWalls: 0, exteriorDoors: 2, bedrooms: 3, tankSizeGal: 50, floorAreaSqFt: 1980,
+  },
+  windowsFraction: 0.17, foundation: 'basement', rimJoistCount: 2,
+}
+// One request per category per house, for the other five cards (every house on its baseline's pick, so the
+// same for any wall picked). Typical Tier 2 is untested, so airtightness asks nothing.
+const OTHER_REQUESTS = [
+  ['belowGradeWalls', 'design'], ['belowGradeWalls', 'baseline'], ['windowsDoors', 'design'], ['windowsDoors', 'baseline'],
+  ['ventilation', 'design'], ['ventilation', 'baseline'], ['waterHeating', 'design'], ['waterHeating', 'baseline'],
+]
+const choices = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
 const design = {
   wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
   cavityType: '2x6 R24', contInsType: 'XPS', contInsThickness: '2"', sheathingId: 'osb_11', claddingId: 'vinyl_siding',
 }
 const built = (wall) => ({ aboveGroundWalls: { kind: 'built', wall } })
 const rsi = (level) => ({ aboveGroundWalls: { kind: 'rsiLevel', rsi: level } })
-const run = (designPicks, baselineId = 'typicalTier2', details = houseDetails) =>
-  costHouse({ houseDetails: details, designPicks, baselineId })
+const run = (designPicks, baselineId = 'typicalTier2') => costResolvedHouse(resolved, { designPicks, baselineId })
 const layerOf = (house, slot, instance = 1) =>
   house.aboveGroundWalls.layers.find((l) => l.slot === slot && l.instance === instance)
 
@@ -119,16 +135,17 @@ describe('an unfinished design wall', () => {
     expect(d.wallType).toBeNull()
     expect(d.hasServiceWall).toBeNull()
     expect(r.houses.baseline.aboveGroundWalls.status).toBe('costed')
-    expect(r.requests.map((q) => q.house)).toEqual(['baseline'])
+    expect(r.requests.map((q) => [q.category, q.house])).toEqual([['aboveGroundWalls', 'baseline'], ...OTHER_REQUESTS])
     expect(r.differences.aboveGroundWalls).toBeNull()
     expect(r.differences.house.exact.value).toBe(0)
   })
 })
 
 describe('input that cannot be used', () => {
-  it('missing houseDetails rejects with a clear error', async () => {
-    await expect(costHouse({ designPicks: built(design), baselineId: 'typicalTier2' })).rejects.toThrow(
-      /houseDetails is required/)
+  it('missing houseDetails rejects with InvalidHouseDetailsError', async () => {
+    const missing = costHouse({ designPicks: built(design), baselineId: 'typicalTier2' })
+    await expect(missing).rejects.toThrow(InvalidHouseDetailsError)
+    await expect(missing).rejects.toThrow(/houseDetails must be an object/)
   })
   it('an unknown baseline id rejects, naming the valid ids', async () => {
     await expect(run(built(design), 'typical')).rejects.toThrow(/codeMinimum, typicalTier2/)
@@ -140,7 +157,9 @@ describe('input that cannot be used', () => {
     await expect(run({ aboveGroundWalls: { kind: 'cheapest' } })).rejects.toThrow(/kind/)
   })
   it('a bad house detail rejects', async () => {
-    await expect(run(built(design), 'typicalTier2', { houseType: 'singleDetached', storeys: 0 })).rejects.toThrow(/storeys/)
+    const bad = costHouse({ houseDetails: { ...choices, storeys: 0 }, designPicks: built(design), baselineId: 'typicalTier2' })
+    await expect(bad).rejects.toThrow(InvalidHouseDetailsError)
+    await expect(bad).rejects.toThrow(/storeys/)
   })
 })
 
@@ -197,7 +216,7 @@ describe('the record', () => {
       count += 1
       expect(KINDS).toContain(o.kind)
       if (o.kind === 'calculated') {
-        expect(o.formula).toMatch(/^M[1-4]$/)
+        expect(o.formula).toMatch(/^M(1|2|3|4|8)$/)
         expect(Array.isArray(o.of)).toBe(true)
       }
       if (o.kind === 'builtIn') {
@@ -216,12 +235,14 @@ describe('the record', () => {
 
   it('requests hold exactly what the client returned, and no quantity', async () => {
     const r = await run(built(design))
-    expect(r.requests.map((q) => [q.house, q.category])).toEqual([['design', 'aboveGroundWalls'], ['baseline', 'aboveGroundWalls']])
+    expect(r.requests.map((q) => [q.category, q.house])).toEqual([['aboveGroundWalls', 'design'], ['aboveGroundWalls', 'baseline'], ...OTHER_REQUESTS])
     for (const q of r.requests) {
-      const items = r.houses[q.house].aboveGroundWalls.layers.map((l) => ({ itemId: l.item.itemId, context: l.item.context }))
-      const again = await getUnitCosts(items)
-      expect(q.request).toEqual(again.request)
-      expect(q.response).toEqual(again.response)
+      if (q.category === 'aboveGroundWalls') {
+        const items = r.houses[q.house].aboveGroundWalls.layers.map((l) => ({ itemId: l.item.itemId, takeoffUnit: 'per_sqft_wall', context: l.item.context }))
+        const again = await getUnitCosts(items)
+        expect(q.request).toEqual(again.request)
+        expect(q.response).toEqual(again.response)
+      }
       expect(Object.keys(q.request).sort()).toEqual(['construction_context', 'region', 'targets', 'year'])
       for (const t of q.request.targets) {
         expect(Object.keys(t).every((k) => ['target_id', 'takeoff_unit', 'context'].includes(k))).toBe(true)

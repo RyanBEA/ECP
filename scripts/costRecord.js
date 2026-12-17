@@ -1,5 +1,5 @@
 // npm run cost:record -- <input.json>
-// Prints the record of a costed house. The input file is { houseDetails, designPicks, baselineId }.
+// Prints the record of a costed house. The input file is { houseDetails (the five choices), designPicks, baselineId, ownPrices? }.
 import fs from 'node:fs'
 import { costHouse } from '../src/costing/index.js'
 

@@ -58,3 +58,14 @@ export function applyOwnPrices(items, ownPrices) {
     return result(none ? { noEstimate: true } : {})
   })
 }
+
+// The caller's list of own prices [{ option, context?, material?, labour?, total? }] -> { [ownPriceKey]: { material?, labour?, total? } }.
+// A later entry for the same key replaces an earlier one.
+export function ownPricesByKey(list) {
+  if (!Array.isArray(list)) throw new Error('ownPrices must be a list')
+  const out = {}
+  for (const { option, context, material, labour, total } of list) {
+    out[ownPriceKey({ from: option, item: { context } })] = { material, labour, total }
+  }
+  return out
+}

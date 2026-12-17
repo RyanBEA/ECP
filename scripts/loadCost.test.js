@@ -45,7 +45,7 @@ describe('loadCost', () => {
     expect(c.houseDefaults.houses.miniHome).toMatchObject({
       frontageFt: 16, depthFt: 72, storeyHeightFt: 8, bedrooms: 2, tankSizeGal: 40, floorAreaSqFt: 1152,
     })
-    expect(c.houseDefaults.legacy.singleDetached.glazingFraction).toBe(0.17)
+    expect(c.houseDefaults.legacy).toBeUndefined()
     expect(c.layerRules).toEqual({
       strapping: {
         adds: 'strapping',

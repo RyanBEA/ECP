@@ -12,7 +12,7 @@ describe('getUnitCosts when the cost system cannot be reached', () => {
     const original = new Error('connection refused')
     vi.mocked(send).mockRejectedValueOnce(original)
 
-    const failure = getUnitCosts([{ itemId: STUD }])
+    const failure = getUnitCosts([{ itemId: STUD, takeoffUnit: 'per_sqft_wall' }])
 
     await expect(failure).rejects.toBeInstanceOf(CostSystemUnreachableError)
     await expect(failure).rejects.toHaveProperty('name', 'CostSystemUnreachableError')
@@ -25,7 +25,7 @@ describe('getUnitCosts when the cost system cannot be reached', () => {
       throw original
     })
 
-    const failure = getUnitCosts([{ itemId: STUD }])
+    const failure = getUnitCosts([{ itemId: STUD, takeoffUnit: 'per_sqft_wall' }])
 
     await expect(failure).rejects.toBeInstanceOf(CostSystemUnreachableError)
     await expect(failure).rejects.toHaveProperty('cause', original)

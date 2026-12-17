@@ -9,13 +9,15 @@ export class CostSystemUnreachableError extends Error {
 }
 
 function buildRequest(items) {
+  const bare = items.find((item) => !item.takeoffUnit)
+  if (bare) throw new Error(`Item ${JSON.stringify(bare.itemId)} has no takeoffUnit; every item is sent with the unit it is priced in`)
   return {
     region: settings.region,
     year: settings.year,
     construction_context: settings.construction_context,
     targets: items.map((item) => ({
       target_id: item.itemId,
-      takeoff_unit: item.takeoffUnit ?? settings.wall_takeoff_unit,
+      takeoff_unit: item.takeoffUnit,
       ...(item.context !== undefined && { context: item.context }),
     })),
   }

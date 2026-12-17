@@ -8,14 +8,24 @@ vi.mock('../costSystem/index.js', async (importOriginal) => ({
 
 const { getUnitCosts, CostSystemUnreachableError: ClientError } = await import('../costSystem/index.js')
 const actual = await vi.importActual('../costSystem/index.js')
-const { costHouse, CostSystemUnreachableError } = await import('./index.js')
+const { CostSystemUnreachableError } = await import('./index.js')
+const { costResolvedHouse } = await import('./engine.js')
 
 const design = {
   wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt',
   cavityType: '2x6 R24', contInsType: 'XPS', contInsThickness: '2"', sheathingId: 'osb_11', claddingId: 'vinyl_siding',
 }
+// Piece 1's worked house as a resolved house (see costHouse.test.js).
+const resolved = {
+  houseType: 'singleDetached',
+  house: {
+    id: 'worked', frontageFt: 33, depthFt: 30, storeyHeightFt: 9, rimJoistHeightFt: 1, basementWallHeightFt: 8,
+    partyWalls: 0, exteriorDoors: 2, bedrooms: 3, tankSizeGal: 50, floorAreaSqFt: 1980,
+  },
+  windowsFraction: 0.17, foundation: 'basement', rimJoistCount: 2,
+}
+const costHouse = (input) => costResolvedHouse(resolved, input)
 const input = {
-  houseDetails: { houseType: 'singleDetached' },
   designPicks: { aboveGroundWalls: { kind: 'built', wall: design } },
   baselineId: 'typicalTier2',
 }
@@ -45,10 +55,12 @@ describe('with a controlled cost system', () => {
     expect(r.differences.house.display.value).toBe(0)
   })
 
-  it('asks once per house with items, design first', async () => {
+  it('asks once per category per house with items, design first', async () => {
     getUnitCosts.mockImplementation((items) => actual.getUnitCosts(items))
     await costHouse(input)
-    expect(getUnitCosts).toHaveBeenCalledTimes(2)
+    // Walls, then below-grade walls, windows and doors, ventilation and water heating, design then baseline each
+    // (Typical Tier 2 is untested, so airtightness asks nothing).
+    expect(getUnitCosts).toHaveBeenCalledTimes(10)
     expect(getUnitCosts.mock.calls[0][0].some((it) => it.itemId === 'wall.continuous_insulation.xps_iv_2in')).toBe(true)
     expect(getUnitCosts.mock.calls[1][0].some((it) => it.itemId === 'wall.continuous_insulation.xps_iv_1in')).toBe(true)
   })

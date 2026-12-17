@@ -10,7 +10,7 @@ import boundaryOptions from '../data/generated/boundary-options.json'
 import icfData from '../data/generated/icf-data.json'
 import assumedWalls from '../data/generated/cost/assumed-walls.json'
 
-const houseDetails = { houseType: 'singleDetached' }
+const houseDetails = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
 const cost = (wall, baselineId = 'typicalTier2') =>
   costHouse({ houseDetails, designPicks: { aboveGroundWalls: { kind: 'built', wall } }, baselineId })
 

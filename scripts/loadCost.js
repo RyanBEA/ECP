@@ -47,30 +47,9 @@ const SETTINGS_SCHEMA = {
   hrv_size_classes_ls: 'list',
 }
 
-const HOUSE_SCHEMA = {
-  storeys: 'number',
-  footprintLengthFt: 'number',
-  footprintWidthFt: 'number',
-  storeyHeightFt: 'number',
-  glazingFraction: 'number',
-  rimJoistCount: 'integer',
-  rimJoistHeightFt: 'number',
-}
-
-// Range checks, applied after the type check. The house ranges match resolveHouseDetails in
-// src/costing/steps/quantities.js, so a default the loader accepts is one costHouse accepts.
+// Range checks, applied after the type check.
 const checkRange = (file, key, value, ok, rule) => {
   if (!ok(value)) throw new Error(`${file}: key "${key}" must be ${rule}, got ${value}`)
-}
-
-const HOUSE_RANGES = {
-  storeys: [(v) => v > 0, 'above 0'],
-  footprintLengthFt: [(v) => v > 0, 'above 0'],
-  footprintWidthFt: [(v) => v > 0, 'above 0'],
-  storeyHeightFt: [(v) => v > 0, 'above 0'],
-  glazingFraction: [(v) => v >= 0 && v < 1, 'at least 0 and below 1'],
-  rimJoistCount: [(v) => v >= 0 && Number.isInteger(v), 'a whole number, 0 or more'],
-  rimJoistHeightFt: [(v) => v >= 0, '0 or more'],
 }
 
 function validateSettings(file, data) {
@@ -117,20 +96,19 @@ function storedHouseStoreys(file, id) {
 
 function validateHouseDefaults(file, data) {
   if (!isObject(data)) throw new Error(`${file}: must be a mapping`)
-  const { legacy, ...current } = data
-  checkObject(file, '', current, {
+  checkObject(file, '', data, {
     sizeThresholdSqFt: 'mapping', windowsFractions: 'mapping', areaPerDoorSqFt: 'number', houses: 'mapping',
   })
-  checkObject(file, 'sizeThresholdSqFt.', current.sizeThresholdSqFt,
+  checkObject(file, 'sizeThresholdSqFt.', data.sizeThresholdSqFt,
     Object.fromEntries(HOUSE_TYPES.map((t) => [t, 'number'])))
-  checkObject(file, 'windowsFractions.', current.windowsFractions,
+  checkObject(file, 'windowsFractions.', data.windowsFractions,
     Object.fromEntries(WINDOWS_BANDS.map((b) => [b, 'number'])))
-  for (const [band, fraction] of Object.entries(current.windowsFractions)) {
+  for (const [band, fraction] of Object.entries(data.windowsFractions)) {
     checkRange(file, `windowsFractions.${band}`, fraction, (v) => v >= 0 && v < 1, 'at least 0 and below 1')
   }
-  checkRange(file, 'areaPerDoorSqFt', current.areaPerDoorSqFt, (v) => v > 0, 'above 0')
-  const { fewer } = current.windowsFractions
-  for (const [id, house] of Object.entries(current.houses)) {
+  checkRange(file, 'areaPerDoorSqFt', data.areaPerDoorSqFt, (v) => v > 0, 'above 0')
+  const { fewer } = data.windowsFractions
+  for (const [id, house] of Object.entries(data.houses)) {
     const where = `houses.${id}.`
     checkObject(file, where, house, STORED_HOUSE_SCHEMA)
     if (house.id !== id) throw new Error(`${file}: key "${where}id" must be "${id}"`)
@@ -148,7 +126,7 @@ function validateHouseDefaults(file, data) {
     }
     const perimeter = exposedPerimeterFt(house)
     const openings = perimeter * storeys * house.storeyHeightFt * fewer
-    const doors = house.exteriorDoors * current.areaPerDoorSqFt
+    const doors = house.exteriorDoors * data.areaPerDoorSqFt
     if (!(openings > doors)) {
       throw new Error(`${file}: "${where.slice(0, -1)}" has door area ${doors} sq ft, not below its openings ${openings} sq ft at the fewer windows band`)
     }
@@ -156,21 +134,13 @@ function validateHouseDefaults(file, data) {
   for (const type of ['singleDetached', 'rowEnd', 'rowMiddle']) {
     for (const storeys of [1, 2]) {
       for (const band of ['under2000', 'atLeast2000']) {
-        if (!(`${type}.${storeys}.${band}` in current.houses)) {
+        if (!(`${type}.${storeys}.${band}` in data.houses)) {
           throw new Error(`${file}: missing required key "houses.${type}.${storeys}.${band}"`)
         }
       }
     }
   }
-  if (!('miniHome' in current.houses)) throw new Error(`${file}: missing required key "houses.miniHome"`)
-  // Piece 1's worked house, read only by resolveHouseDetails (removed in Task 8).
-  if (!isObject(legacy)) throw new Error(`${file}: missing required key "legacy"`)
-  for (const [houseType, details] of Object.entries(legacy)) {
-    checkObject(file, `legacy.${houseType}.`, details, HOUSE_SCHEMA)
-    for (const [key, [ok, rule]] of Object.entries(HOUSE_RANGES)) {
-      checkRange(file, `legacy.${houseType}.${key}`, details[key], ok, rule)
-    }
-  }
+  if (!('miniHome' in data.houses)) throw new Error(`${file}: missing required key "houses.miniHome"`)
 }
 
 // The layer slots a rule may add. Adding one here means teaching wallToLayers where it goes.

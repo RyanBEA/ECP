@@ -7,47 +7,77 @@
         "unit": null,
         "kind": "user"
       },
-      "storeys": {
-        "value": 2,
-        "unit": "storeys",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.storeys"
+      "foundation": {
+        "value": "basement",
+        "unit": null,
+        "kind": "user"
       },
-      "footprintLengthFt": {
-        "value": 33,
-        "unit": "ft",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.footprintLengthFt"
-      },
-      "footprintWidthFt": {
-        "value": 30,
-        "unit": "ft",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.footprintWidthFt"
-      },
-      "storeyHeightFt": {
-        "value": 9,
-        "unit": "ft",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.storeyHeightFt"
-      },
-      "glazingFraction": {
+      "windowsFraction": {
         "value": 0.17,
         "unit": "fraction",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.glazingFraction"
+        "kind": "user"
       },
       "rimJoistCount": {
         "value": 2,
         "unit": "count",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.rimJoistCount"
+        "kind": "user"
       },
-      "rimJoistHeightFt": {
-        "value": 1,
-        "unit": "ft",
-        "kind": "builtIn",
-        "from": "data/cost/house-defaults.yaml#singleDetached.rimJoistHeightFt"
+      "house": {
+        "id": {
+          "value": "worked",
+          "unit": null,
+          "kind": "user"
+        },
+        "frontageFt": {
+          "value": 33,
+          "unit": "ft",
+          "kind": "user"
+        },
+        "depthFt": {
+          "value": 30,
+          "unit": "ft",
+          "kind": "user"
+        },
+        "storeyHeightFt": {
+          "value": 9,
+          "unit": "ft",
+          "kind": "user"
+        },
+        "rimJoistHeightFt": {
+          "value": 1,
+          "unit": "ft",
+          "kind": "user"
+        },
+        "basementWallHeightFt": {
+          "value": 8,
+          "unit": "ft",
+          "kind": "user"
+        },
+        "partyWalls": {
+          "value": 0,
+          "unit": null,
+          "kind": "user"
+        },
+        "exteriorDoors": {
+          "value": 2,
+          "unit": null,
+          "kind": "user"
+        },
+        "bedrooms": {
+          "value": 3,
+          "unit": null,
+          "kind": "user"
+        },
+        "tankSizeGal": {
+          "value": 50,
+          "unit": "gal",
+          "kind": "user"
+        },
+        "floorAreaSqFt": {
+          "value": 1980,
+          "unit": "sqft",
+          "kind": "user"
+        }
       }
     },
     "baseline": {
@@ -111,8 +141,18 @@
             "sheathingId": "osb_11",
             "claddingId": "vinyl_siding"
           }
-        }
+        },
+        "belowGradeWalls": null,
+        "windowsDoors": null,
+        "airtightness": null,
+        "ventilation": null,
+        "waterHeating": null
       },
+      "unit": null,
+      "kind": "user"
+    },
+    "ownPrices": {
+      "value": [],
       "unit": null,
       "kind": "user"
     }
@@ -136,8 +176,9 @@
         "kind": "calculated",
         "formula": "M1",
         "of": [
-          "footprintLengthFt",
-          "footprintWidthFt"
+          "frontageFt",
+          "depthFt",
+          "partyWalls"
         ]
       },
       "storeyWallSqFt": {
@@ -169,7 +210,7 @@
         "formula": "M1",
         "of": [
           "storeyWallSqFt",
-          "glazingFraction"
+          "windowsFraction"
         ]
       }
     }
@@ -622,6 +663,738 @@
             "layers.cost"
           ]
         }
+      },
+      "belowGradeWalls": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "rsi": 3.46
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "foundation",
+            "description": "200 mm poured concrete",
+            "item": {
+              "itemId": "basement_wall.framing.concrete_8in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.foundation|Poured concrete, 200 mm",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 18,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 18,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": null
+            },
+            "cost": {
+              "value": 18144,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "interiorInsulation",
+            "description": "1 in XPS, inside the concrete",
+            "item": {
+              "itemId": "basement_wall.continuous_insulation.xps_iv_1in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.interior_insulation|XPS|1\"",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.7,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.7,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.19,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.51,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1713.6,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "framing",
+            "description": "2x6 studs at 24 in",
+            "item": {
+              "itemId": "basement_wall.framing.stud_2x6_24oc",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.framing|2x6|24",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 3.1,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 3.1,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 2.17,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.9300000000000002,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 3124.8,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "cavityInsulation",
+            "description": "R20 fibreglass batt",
+            "item": {
+              "itemId": "basement_wall.cavity_insulation.r20_batt_2x6",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.cavity_insulation|Fiberglass Batt|2x6 R20",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.5,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.5,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.05,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.44999999999999996,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1512,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "interiorFinish",
+            "description": "1/2 in gypsum board",
+            "item": {
+              "itemId": "basement_wall.interior_finish.gypsum_1_2in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.interior_finish|1/2 in gypsum board",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.75,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.75,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.22,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.53,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1764,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 26258.399999999998,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        }
+      },
+      "windowsDoors": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "u": 1.61
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "windows",
+            "description": "Windows, double-glazed vinyl, U 1.61",
+            "item": {
+              "itemId": "window.window_unit.double_vinyl",
+              "context": {
+                "glazing": "double",
+                "frame_material": "vinyl",
+                "usi": 1.61
+              },
+              "kind": "sent"
+            },
+            "from": "windowsDoors.1.61[0]",
+            "quantity": {
+              "value": 345.56,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 55,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 55,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 38.5,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 16.5,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 19005.8,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "doors",
+            "description": "Insulated steel doors, U 1.61",
+            "item": {
+              "itemId": "door.door_type.steel_polystyrene_core",
+              "context": {
+                "usi": 1.61
+              },
+              "kind": "sent"
+            },
+            "from": "windowsDoors.1.61[1]",
+            "quantity": {
+              "value": 2,
+              "unit": "openings",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1650,
+                "unit": "$/opening",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1650,
+                "unit": "$/opening",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1155,
+                  "unit": "$/opening",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 495,
+                  "unit": "$/opening",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 3300,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 22305.8,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 15614.06,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 6691.74,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
+        }
+      },
+      "airtightness": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "ach": null
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [],
+        "cost": {
+          "value": 0,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 0,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 0,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
+        }
+      },
+      "ventilation": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "sre": 65
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "hrv",
+            "description": "HRV, 65% SRE",
+            "item": {
+              "itemId": "ventilation.hrv.unit",
+              "context": {
+                "sensible_recovery_pct": 65,
+                "airflow_ls": 45
+              },
+              "kind": "sent"
+            },
+            "from": "ventilation.65[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 3000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 3000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": null
+            },
+            "cost": {
+              "value": 3000,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 3000,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        }
+      },
+      "waterHeating": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "type": "electricTank"
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "waterHeater",
+            "description": "Electric storage tank water heater",
+            "item": {
+              "itemId": "domestic_hot_water.water_heater.electric_tank",
+              "context": {
+                "tank_size_gal": 50
+              },
+              "kind": "sent"
+            },
+            "from": "waterHeating.electricTank[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 800,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 200,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1000,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "circuit240v",
+            "description": "240 V circuit",
+            "item": {
+              "itemId": "domestic_hot_water.electrical.circuit_240v",
+              "kind": "sent"
+            },
+            "from": "water-heater-parts.electricTank[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 600,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 600,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 420,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 180,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 600,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 1600,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 1220,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 380,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
+        }
       }
     },
     "baseline": {
@@ -1010,6 +1783,738 @@
           "of": [
             "layers.cost"
           ]
+        }
+      },
+      "belowGradeWalls": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "rsi": 3.46
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "foundation",
+            "description": "200 mm poured concrete",
+            "item": {
+              "itemId": "basement_wall.framing.concrete_8in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.foundation|Poured concrete, 200 mm",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 18,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 18,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": null
+            },
+            "cost": {
+              "value": 18144,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "interiorInsulation",
+            "description": "1 in XPS, inside the concrete",
+            "item": {
+              "itemId": "basement_wall.continuous_insulation.xps_iv_1in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.interior_insulation|XPS|1\"",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.7,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.7,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.19,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.51,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1713.6,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "framing",
+            "description": "2x6 studs at 24 in",
+            "item": {
+              "itemId": "basement_wall.framing.stud_2x6_24oc",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.framing|2x6|24",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 3.1,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 3.1,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 2.17,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.9300000000000002,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 3124.8,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "cavityInsulation",
+            "description": "R20 fibreglass batt",
+            "item": {
+              "itemId": "basement_wall.cavity_insulation.r20_batt_2x6",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.cavity_insulation|Fiberglass Batt|2x6 R20",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.5,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.5,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.05,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.44999999999999996,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1512,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "interiorFinish",
+            "description": "1/2 in gypsum board",
+            "item": {
+              "itemId": "basement_wall.interior_finish.gypsum_1_2in",
+              "kind": "sent"
+            },
+            "from": "belowGradeWalls.interior_finish|1/2 in gypsum board",
+            "quantity": {
+              "value": 1008,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1.75,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1.75,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1.22,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 0.53,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1764,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 26258.399999999998,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        }
+      },
+      "windowsDoors": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "u": 1.61
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "windows",
+            "description": "Windows, double-glazed vinyl, U 1.61",
+            "item": {
+              "itemId": "window.window_unit.double_vinyl",
+              "context": {
+                "glazing": "double",
+                "frame_material": "vinyl",
+                "usi": 1.61
+              },
+              "kind": "sent"
+            },
+            "from": "windowsDoors.1.61[0]",
+            "quantity": {
+              "value": 345.56,
+              "unit": "sqft",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 55,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 55,
+                "unit": "$/sqft",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 38.5,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 16.5,
+                  "unit": "$/sqft",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 19005.8,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "doors",
+            "description": "Insulated steel doors, U 1.61",
+            "item": {
+              "itemId": "door.door_type.steel_polystyrene_core",
+              "context": {
+                "usi": 1.61
+              },
+              "kind": "sent"
+            },
+            "from": "windowsDoors.1.61[1]",
+            "quantity": {
+              "value": 2,
+              "unit": "openings",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1650,
+                "unit": "$/opening",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1650,
+                "unit": "$/opening",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 1155,
+                  "unit": "$/opening",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 495,
+                  "unit": "$/opening",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 3300,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 22305.8,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 15614.06,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 6691.74,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
+        }
+      },
+      "airtightness": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "ach": null
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [],
+        "cost": {
+          "value": 0,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 0,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 0,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
+        }
+      },
+      "ventilation": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "sre": 65
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "hrv",
+            "description": "HRV, 65% SRE",
+            "item": {
+              "itemId": "ventilation.hrv.unit",
+              "context": {
+                "sensible_recovery_pct": 65,
+                "airflow_ls": 45
+              },
+              "kind": "sent"
+            },
+            "from": "ventilation.65[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 3000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 3000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": null
+            },
+            "cost": {
+              "value": 3000,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 3000,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        }
+      },
+      "waterHeating": {
+        "status": "costed",
+        "pickFrom": "baseline",
+        "pick": {
+          "value": {
+            "type": "electricTank"
+          },
+          "unit": null,
+          "kind": "user"
+        },
+        "items": [
+          {
+            "slot": "waterHeater",
+            "description": "Electric storage tank water heater",
+            "item": {
+              "itemId": "domestic_hot_water.water_heater.electric_tank",
+              "context": {
+                "tank_size_gal": 50
+              },
+              "kind": "sent"
+            },
+            "from": "waterHeating.electricTank[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 1000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 1000,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 800,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 200,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 1000,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          },
+          {
+            "slot": "circuit240v",
+            "description": "240 V circuit",
+            "item": {
+              "itemId": "domestic_hot_water.electrical.circuit_240v",
+              "kind": "sent"
+            },
+            "from": "water-heater-parts.electricTank[0]",
+            "quantity": {
+              "value": 1,
+              "unit": "dwelling units",
+              "kind": "calculated",
+              "formula": "M1",
+              "of": []
+            },
+            "unitCost": {
+              "returned": {
+                "value": 600,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "used": {
+                "value": 600,
+                "unit": "$/dwelling unit",
+                "kind": "returned"
+              },
+              "split": {
+                "material": {
+                  "value": 420,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                },
+                "labour": {
+                  "value": 180,
+                  "unit": "$/dwelling unit",
+                  "kind": "calculated",
+                  "formula": "M8",
+                  "of": [
+                    "unitCost.returned"
+                  ]
+                }
+              }
+            },
+            "cost": {
+              "value": 600,
+              "unit": "$",
+              "kind": "calculated",
+              "formula": "M2",
+              "of": [
+                "unitCost.used",
+                "quantity"
+              ]
+            }
+          }
+        ],
+        "cost": {
+          "value": 1600,
+          "unit": "$",
+          "kind": "calculated",
+          "formula": "M2",
+          "of": [
+            "items.cost"
+          ]
+        },
+        "split": {
+          "material": {
+            "value": 1220,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          },
+          "labour": {
+            "value": 380,
+            "unit": "$",
+            "kind": "calculated",
+            "formula": "M8",
+            "of": [
+              "items.unitCost.split",
+              "items.quantity"
+            ]
+          }
         }
       }
     }
@@ -1447,6 +2952,776 @@
           }
         ]
       }
+    },
+    {
+      "house": "design",
+      "category": "belowGradeWalls",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "basement_wall.framing.concrete_8in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.framing.stud_2x6_24oc",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.cavity_insulation.r20_batt_2x6",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "basement_wall.framing.concrete_8in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 18,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.framing.concrete_8in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.7,
+            "amount_material": 1.19,
+            "amount_labour": 0.51,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.continuous_insulation.xps_iv_1in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.framing.stud_2x6_24oc",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 3.1,
+            "amount_material": 2.17,
+            "amount_labour": 0.93,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.framing.stud_2x6_24oc, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.cavity_insulation.r20_batt_2x6",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.5,
+            "amount_material": 1.05,
+            "amount_labour": 0.45,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.cavity_insulation.r20_batt_2x6, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.75,
+            "amount_material": 1.22,
+            "amount_labour": 0.53,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "baseline",
+      "category": "belowGradeWalls",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "basement_wall.framing.concrete_8in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.framing.stud_2x6_24oc",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.cavity_insulation.r20_batt_2x6",
+            "takeoff_unit": "per_sqft_basement_wall"
+          },
+          {
+            "target_id": "basement_wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_basement_wall"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "basement_wall.framing.concrete_8in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 18,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.framing.concrete_8in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.continuous_insulation.xps_iv_1in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.7,
+            "amount_material": 1.19,
+            "amount_labour": 0.51,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.continuous_insulation.xps_iv_1in, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.framing.stud_2x6_24oc",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 3.1,
+            "amount_material": 2.17,
+            "amount_labour": 0.93,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.framing.stud_2x6_24oc, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.cavity_insulation.r20_batt_2x6",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.5,
+            "amount_material": 1.05,
+            "amount_labour": 0.45,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.cavity_insulation.r20_batt_2x6, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "basement_wall.interior_finish.gypsum_1_2in",
+            "takeoff_unit": "per_sqft_basement_wall",
+            "amount_overall": 1.75,
+            "amount_material": 1.22,
+            "amount_labour": 0.53,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for basement_wall.interior_finish.gypsum_1_2in, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "design",
+      "category": "windowsDoors",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "window.window_unit.double_vinyl",
+            "takeoff_unit": "per_sqft_window",
+            "context": {
+              "glazing": "double",
+              "frame_material": "vinyl",
+              "usi": 1.61
+            }
+          },
+          {
+            "target_id": "door.door_type.steel_polystyrene_core",
+            "takeoff_unit": "per_opening",
+            "context": {
+              "usi": 1.61
+            }
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "window.window_unit.double_vinyl",
+            "takeoff_unit": "per_sqft_window",
+            "amount_overall": 55,
+            "amount_material": 38.5,
+            "amount_labour": 16.5,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for window.window_unit.double_vinyl, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "door.door_type.steel_polystyrene_core",
+            "takeoff_unit": "per_opening",
+            "amount_overall": 1650,
+            "amount_material": 1155,
+            "amount_labour": 495,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for door.door_type.steel_polystyrene_core, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "baseline",
+      "category": "windowsDoors",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "window.window_unit.double_vinyl",
+            "takeoff_unit": "per_sqft_window",
+            "context": {
+              "glazing": "double",
+              "frame_material": "vinyl",
+              "usi": 1.61
+            }
+          },
+          {
+            "target_id": "door.door_type.steel_polystyrene_core",
+            "takeoff_unit": "per_opening",
+            "context": {
+              "usi": 1.61
+            }
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "window.window_unit.double_vinyl",
+            "takeoff_unit": "per_sqft_window",
+            "amount_overall": 55,
+            "amount_material": 38.5,
+            "amount_labour": 16.5,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for window.window_unit.double_vinyl, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "door.door_type.steel_polystyrene_core",
+            "takeoff_unit": "per_opening",
+            "amount_overall": 1650,
+            "amount_material": 1155,
+            "amount_labour": 495,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for door.door_type.steel_polystyrene_core, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "design",
+      "category": "ventilation",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "ventilation.hrv.unit",
+            "takeoff_unit": "per_dwelling_unit",
+            "context": {
+              "sensible_recovery_pct": 65,
+              "airflow_ls": 45
+            }
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "ventilation.hrv.unit",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 3000,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for ventilation.hrv.unit, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "baseline",
+      "category": "ventilation",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "ventilation.hrv.unit",
+            "takeoff_unit": "per_dwelling_unit",
+            "context": {
+              "sensible_recovery_pct": 65,
+              "airflow_ls": 45
+            }
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "ventilation.hrv.unit",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 3000,
+            "amount_material": null,
+            "amount_labour": null,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for ventilation.hrv.unit, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "design",
+      "category": "waterHeating",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "domestic_hot_water.water_heater.electric_tank",
+            "takeoff_unit": "per_dwelling_unit",
+            "context": {
+              "tank_size_gal": 50
+            }
+          },
+          {
+            "target_id": "domestic_hot_water.electrical.circuit_240v",
+            "takeoff_unit": "per_dwelling_unit"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "domestic_hot_water.water_heater.electric_tank",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 1000,
+            "amount_material": 800,
+            "amount_labour": 200,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for domestic_hot_water.water_heater.electric_tank, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "domestic_hot_water.electrical.circuit_240v",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 600,
+            "amount_material": 420,
+            "amount_labour": 180,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for domestic_hot_water.electrical.circuit_240v, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
+    },
+    {
+      "house": "baseline",
+      "category": "waterHeating",
+      "request": {
+        "region": "CA-NS",
+        "year": 2026,
+        "construction_context": "new_construction",
+        "targets": [
+          {
+            "target_id": "domestic_hot_water.water_heater.electric_tank",
+            "takeoff_unit": "per_dwelling_unit",
+            "context": {
+              "tank_size_gal": 50
+            }
+          },
+          {
+            "target_id": "domestic_hot_water.electrical.circuit_240v",
+            "takeoff_unit": "per_dwelling_unit"
+          }
+        ]
+      },
+      "response": {
+        "estimates": [
+          {
+            "target_id": "domestic_hot_water.water_heater.electric_tank",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 1000,
+            "amount_material": 800,
+            "amount_labour": 200,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: invented unit costs by context for domestic_hot_water.water_heater.electric_tank, standing in for a cost system answer. Not a price."
+          },
+          {
+            "target_id": "domestic_hot_water.electrical.circuit_240v",
+            "takeoff_unit": "per_dwelling_unit",
+            "amount_overall": 600,
+            "amount_material": 420,
+            "amount_labour": 180,
+            "amount_components": null,
+            "field_availability": {
+              "n_total": 0,
+              "n_overall": 0,
+              "n_material": 0,
+              "n_labour": 0
+            },
+            "currency": "CAD",
+            "region_requested": "CA-NS",
+            "region_used": "CA-NS",
+            "year_requested": 2026,
+            "year_used": 2026,
+            "certainty": {
+              "tier": "low",
+              "sample_size": 0
+            },
+            "resolution_applied": {
+              "target_match": "exact"
+            },
+            "derivation": "Placeholder: an invented unit cost for domestic_hot_water.electrical.circuit_240v, standing in for a cost system answer. Not a price."
+          }
+        ]
+      }
     }
   ],
   "differences": {
@@ -1641,6 +3916,66 @@
         }
       ]
     },
+    "belowGradeWalls": {
+      "exact": {
+        "value": 0,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.belowGradeWalls.cost",
+          "houses.baseline.belowGradeWalls.cost"
+        ]
+      }
+    },
+    "windowsDoors": {
+      "exact": {
+        "value": 0,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.windowsDoors.cost",
+          "houses.baseline.windowsDoors.cost"
+        ]
+      }
+    },
+    "airtightness": {
+      "exact": {
+        "value": 0,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.airtightness.cost",
+          "houses.baseline.airtightness.cost"
+        ]
+      }
+    },
+    "ventilation": {
+      "exact": {
+        "value": 0,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.ventilation.cost",
+          "houses.baseline.ventilation.cost"
+        ]
+      }
+    },
+    "waterHeating": {
+      "exact": {
+        "value": 0,
+        "unit": "$",
+        "kind": "calculated",
+        "formula": "M3",
+        "of": [
+          "houses.design.waterHeating.cost",
+          "houses.baseline.waterHeating.cost"
+        ]
+      }
+    },
     "house": {
       "exact": {
         "value": 4802.490000000002,
@@ -1648,7 +3983,12 @@
         "kind": "calculated",
         "formula": "M3",
         "of": [
-          "differences.aboveGroundWalls.exact"
+          "differences.aboveGroundWalls.exact",
+          "differences.belowGradeWalls.exact",
+          "differences.windowsDoors.exact",
+          "differences.airtightness.exact",
+          "differences.ventilation.exact",
+          "differences.waterHeating.exact"
         ]
       },
       "display": {
