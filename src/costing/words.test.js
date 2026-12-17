@@ -2,7 +2,11 @@
 // The words the Cost tab shows before and beside a costing: what a baseline contains, the house in words,
 // and the record's display names (the baseline, each house's pick in a category).
 import { describe, it, expect } from 'vitest'
+import { mkdtempSync, writeFileSync, copyFileSync, readdirSync, readFileSync, rmSync, cpSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { baselineContents, houseSummary, costHouse } from './index.js'
+import { loadCost } from '../../scripts/loadCost.js'
 
 const full = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
 const line = (lines, category) => lines.find((l) => l.category === category)
@@ -104,5 +108,42 @@ describe('the record names the baseline and each house\'s pick', () => {
     })
     expect(r.display.detail.waterHeating.pickDescriptions.design).toBe('Heat pump water heater, EF 2.35')
     expect(r.display.detail.aboveGroundWalls.pickDescriptions).toEqual({ design: 'RSI 3.96 wall', baseline: 'RSI 2.97 wall' })
+  })
+})
+
+describe('words fail loudly', () => {
+  it.each([
+    ['houseType', { houseType: 'castle' }],
+    ['sizeBand', { sizeBand: 'huge' }],
+    ['windowsBand', { windowsBand: undefined }],
+    ['foundation', { foundation: 'stilts' }],
+  ])('houseSummary throws on an unknown %s', (field, bad) => {
+    expect(() => houseSummary({ ...full, ...bad })).toThrow(new RegExp(`houseSummary: no words for ${field}`))
+  })
+
+  it('houseSummary still omits a mini-home\'s size band', () => {
+    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'typical', foundation: 'crawlSpace' }))
+      .toBe('Mini-home · 1 storey · typical windows · crawl space')
+  })
+
+  const withWords = (edit, fn) => {
+    const dir = mkdtempSync(join(tmpdir(), 'ecp-words-'))
+    try {
+      for (const f of readdirSync('data/cost').filter((n) => n.endsWith('.yaml'))) copyFileSync(join('data/cost', f), join(dir, f))
+      cpSync('data/cost/reference', join(dir, 'reference'), { recursive: true })
+      writeFileSync(join(dir, 'display-words.yaml'), edit(readFileSync('data/cost/display-words.yaml', 'utf8')))
+      fn(dir)
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  }
+
+  it('the shipped words load', () => {
+    withWords((t) => t, (dir) => expect(() => loadCost(dir)).not.toThrow())
+  })
+  it.each([
+    ['a misspelt placeholder', 'HRV {sre}% SRE\n', 'HRV {sra}% SRE\n', /pick_words\.ventilation.*\{sre\}.*\{sra\}/],
+    ['a missing placeholder', 'RSI {rsi} below-grade wall', 'RSI below-grade wall', /pick_words\.belowGradeWalls/],
+    ['a placeholder where the code fills none', 'Electric storage tank', 'Electric {tank} storage tank', /pick_words\.waterHeating\.electricTank/],
+  ])('rejects %s', (_, from, to, message) => {
+    withWords((t) => { expect(t).toContain(from); return t.replace(from, to) }, (dir) => expect(() => loadCost(dir)).toThrow(message))
   })
 })

@@ -427,6 +427,38 @@ function validateDisplayWords(file, data) {
   }
 }
 
+// The {placeholders} each template in display-words.yaml may and must have: exactly the ones the code
+// fills (src/costing/steps/pickWords.js, src/costing/words.js). Any other string has none.
+const TEMPLATE_PLACEHOLDERS = {
+  'pick_words.belowGradeWalls': ['rsi'],
+  'pick_words.windowsDoors': ['u'],
+  'pick_words.airtightness': ['ach'],
+  'pick_words.ventilation': ['sre'],
+  'pick_words.ventilationByFoundation': ['sre', 'variants'],
+  'pick_words.ventilationVariant': ['sre', 'foundations'],
+  'pick_words.belowGradeByFoundation': ['description'],
+  'pick_words.waterHeating.dhwElectric': ['value'],
+  'pick_words.waterHeating.dhwGas': ['value'],
+  'pick_words.wall.rsiLevel': ['rsi'],
+  'pick_words.wall.cavity': ['cavityType', 'cavityMaterial'],
+  'pick_words.wall.doubleStudFill': ['doubleStudMaterial'],
+  'pick_words.wall.continuous': ['contInsThickness', 'contInsType'],
+  'pick_words.wall.icfForm': ['icfFormThickness'],
+  'house_words.storeys.other': ['n'],
+}
+
+function checkPlaceholders(file, where, value, data) {
+  if (typeof value === 'string') {
+    const found = [...new Set([...value.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]))].sort()
+    const wanted = [...(TEMPLATE_PLACEHOLDERS[where] ?? [])].sort()
+    if (found.join() !== wanted.join()) {
+      throw new Error(`${file}: key "${where}" must have the placeholders {${wanted.join('}, {')}}, has {${found.join('}, {')}}`)
+    }
+  } else if (isObject(value)) {
+    for (const [key, v] of Object.entries(value)) checkPlaceholders(file, `${where}.${key}`, v, data)
+  }
+}
+
 function validateDisplayWordsMore(file, data) {
   checkObject(file, 'baseline_names.', data.baseline_names, { codeMinimum: 'string', typicalTier2: 'string' })
   checkObject(file, 'foundation_words.', data.foundation_words, { basement: 'string', crawlSpace: 'string', slab: 'string' })
@@ -448,6 +480,9 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'house_words.storeys.', h.storeys, { one: 'string', other: 'string' })
   checkObject(file, 'house_words.size_band.', h.size_band, { under2000: 'string', atLeast2000: 'string' })
   checkObject(file, 'house_words.windows_band.', h.windows_band, { fewer: 'string', typical: 'string', more: 'string' })
+  for (const section of ['baseline_names', 'pick_words', 'foundation_words', 'house_words']) {
+    for (const [key, v] of Object.entries(data[section])) checkPlaceholders(file, `${section}.${key}`, v, data)
+  }
 }
 
 const FILES = [

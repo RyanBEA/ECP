@@ -55,7 +55,17 @@ export function baselineContents(baselineId, partialHouseDetails = {}) {
 export function houseSummary({ houseType, storeys, sizeBand, windowsBand, foundation }) {
   const w = builtIn.displayWords.house_words
   const storeysWords = storeys === 1 ? w.storeys.one : fill(w.storeys.other, { n: storeys })
-  return [w.house_type[houseType], storeysWords, w.size_band[sizeBand], w.windows_band[windowsBand], builtIn.displayWords.foundation_words[foundation]]
-    .filter(Boolean).join(w.separator)
+  const word = (map, key, field) => {
+    if (!Object.hasOwn(map, key)) throw new Error(`houseSummary: no words for ${field} ${JSON.stringify(key)}; valid: ${Object.keys(map).join(', ')}`)
+    return map[key]
+  }
+  // A mini-home's one size is not a choice, so its size band has no words and is left out of the summary.
+  const size = sizeBand === 'miniHome' ? [] : [word(w.size_band, sizeBand, 'sizeBand')]
+  return [
+    word(w.house_type, houseType, 'houseType'),
+    storeysWords,
+    ...size,
+    word(w.windows_band, windowsBand, 'windowsBand'),
+    word(builtIn.displayWords.foundation_words, foundation, 'foundation'),
+  ].join(w.separator)
 }
-
