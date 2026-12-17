@@ -18,6 +18,7 @@ const OUTPUT_NAMES = {
   taxonomyIds: 'taxonomy-ids.json',
   waterHeaterParts: 'water-heater-parts.json',
   assumedFoundations: 'assumed-foundations.json',
+  displayWords: 'display-words.json',
 }
 
 export const generatedCostDir = outDir

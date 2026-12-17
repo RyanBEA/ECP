@@ -407,6 +407,22 @@ function validateBaselines(file, data, dir, loaded) {
   }
 }
 
+const QUANTITY_WORD_KEYS = ['one', 'other', 'text']
+const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_window', 'per_opening', 'per_dwelling_unit']
+
+function validateDisplayWords(file, data) {
+  checkObject(file, '', data, { quantity_words: 'mapping', sign_words: 'mapping' })
+  checkObject(file, 'sign_words.', data.sign_words, { more: 'string', less: 'string', same: 'string' })
+  checkObject(file, 'quantity_words.', data.quantity_words, Object.fromEntries(TAKEOFF_UNITS.map((u) => [u, 'mapping'])))
+  for (const [unit, words] of Object.entries(data.quantity_words)) {
+    for (const key of Object.keys(words)) {
+      if (!QUANTITY_WORD_KEYS.includes(key)) throw new Error(`${file}: unknown key "quantity_words.${unit}.${key}"`)
+      if (!isString(words[key])) throw new Error(`${file}: key "quantity_words.${unit}.${key}" must be a string`)
+    }
+    if (!('text' in words) && !('other' in words)) throw new Error(`${file}: key "quantity_words.${unit}" needs "other" or "text"`)
+  }
+}
+
 const FILES = [
   { prop: 'settings', file: 'settings.yaml', validate: validateSettings, required: true },
   { prop: 'houseDefaults', file: 'house-defaults.yaml', validate: validateHouseDefaults, required: true },
@@ -416,6 +432,7 @@ const FILES = [
   { prop: 'waterHeaterParts', file: 'water-heater-parts.yaml', validate: validateWaterHeaterParts, required: true },
   { prop: 'assumedFoundations', file: 'assumed-foundations.yaml', validate: validateAssumedFoundations, required: true },
   { prop: 'baselines', file: 'baselines.yaml', validate: validateBaselines, required: true },
+  { prop: 'displayWords', file: 'display-words.yaml', validate: validateDisplayWords, required: true },
 ]
 
 export function loadCost(dir = defaultCostDir) {

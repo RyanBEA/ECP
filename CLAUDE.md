@@ -128,6 +128,7 @@ Cost layer (piece 1, Foundations; `dev` only):
 | `src/costing/index.js` | `costHouse(input)`: the one function a screen calls; returns the record of a costed house |
 | `src/costing/engine.js` | `prepare` and `calculate`: the pure halves of `costHouse`, with the record assembled in one place |
 | `src/costing/steps/*.js` | One formula or rule per file; `quantities`, `costWall`, `difference`, `roundForDisplay` are M1 to M4 |
+| `src/costing/steps/roundToAddUp.js`, `steps/display.js` | M9, and the record's `display` section: every figure and word the Cost tab shows, built from the record alone |
 | `src/costSystem/index.js` | `getUnitCosts(items)`: the tool's side of the cost-system seam; `transport.js` is the one wiring line |
 | `src/costSystemStandIn/` | Answers in place of the cost system from invented unit costs; deleted when the API exists |
 | `data/cost/*.yaml` | Built-in values: settings, house defaults, baselines, assumed walls, layer rules, taxonomy lookup |

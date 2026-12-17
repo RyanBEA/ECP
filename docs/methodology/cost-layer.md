@@ -252,6 +252,21 @@ Worked, unit $500, three categories of +$4,802.49, +$1,210.00 and +$620.00 (exac
 by M4 as +$6,500): rounded down, $4,500, $1,000 and $500 (remainders $302.49, $210.00, $120.00) make $6,000.
 One unit goes to the largest remainder: **+$5,000, +$1,000, +$500**, which add up to +$6,500.
 
+The rest of the record's `display` section is built the same way, from the record and nothing else (formula `M9` in
+the record names every figure made this way):
+
+- **Categories against the headline.** Every costed category's exact difference is a figure in the list; the target
+  is the headline shown by M4. A category the design leaves unpicked has an exact difference of 0 and stays 0.
+- **Share.** A category's share is its absolute exact difference over the sum of the absolute exact differences of the
+  costed categories, so mixed signs never divide by zero. When that sum is 0 every share is 0 and no bar is drawn.
+  A decrease is drawn hollow.
+- **Made-of rows.** Only rows that are not the same in both houses, largest absolute exact first. The target is the
+  category's shown figure. Rows that are the same are listed without figures.
+- **Material and labour.** The exact material difference and labour difference of the category (each house's M8
+  totals subtracted), against the category's shown figure; shown only when every item in both houses has a split.
+- **Per-unit figures** (a row's unit difference, the own-price editor's prices) are taken to the cent and part of no
+  sum. The counts (things picked and costed, own prices in use) are whole numbers.
+
 ### M10 Heated volume of a stored house
 
 ```

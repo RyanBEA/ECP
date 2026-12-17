@@ -9,6 +9,7 @@ import taxonomyLookup from '../data/generated/cost/taxonomy-lookup.json'
 import taxonomyIds from '../data/generated/cost/taxonomy-ids.json'
 import waterHeaterParts from '../data/generated/cost/water-heater-parts.json'
 import assumedFoundations from '../data/generated/cost/assumed-foundations.json'
+import displayWords from '../data/generated/cost/display-words.json'
 
 // The `from` of a Value that came from a built-in file, e.g. 'data/cost/settings.yaml#year'.
 function source(file, key) {
@@ -22,8 +23,9 @@ function source(file, key) {
 // description? }; the other four categories [key] -> [{ slot, description, target_id, takeoff_unit,
 // match, context?, house_context? }]. waterHeaterParts[heater key] -> the parts, rows of that shape.
 // assumedFoundations -> [{ rsiLevel, layers: [{ slot, key }] }], keys into belowGradeWalls.
+// displayWords: { quantity_words: { [takeoff unit]: { one?, other?, text? } }, sign_words: { more, less, same } }.
 // taxonomyIds: every target_id on the measures-list reference, sorted.
 export default {
   settings, houseDefaults, layerRules, assumedWalls, baselines, taxonomyLookup, taxonomyIds, waterHeaterParts,
-  assumedFoundations, source,
+  assumedFoundations, displayWords, source,
 }

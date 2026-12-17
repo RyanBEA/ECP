@@ -62,7 +62,7 @@ describe('costHouse on the five choices', () => {
   it('an own price changes the cost without a second ask', async () => {
     const base = await cost()
     const item = base.houses.design.windowsDoors.items[0]
-    const own = [{ option: item.from, context: item.item.context, material: 1, labour: 1, unit: '$/sqft', typedOn: '2026-12-17' }]
+    const own = [{ option: item.from.value, context: item.item.value.context, material: 1, labour: 1, unit: '$/sqft', typedOn: '2026-12-17' }]
     const r = await cost({ ownPrices: own })
     expect(r.houses.design.windowsDoors.cost.value).not.toBe(base.houses.design.windowsDoors.cost.value)
     expect(r.requests).toEqual(base.requests)
@@ -78,7 +78,7 @@ describe('costHouse on the five choices', () => {
       cavityType: '2x6 R24', contInsType: 'XPS', contInsThickness: '2"', sheathingId: 'osb_11', claddingId: 'vinyl_siding',
     }
     const ci = (house) => house.aboveGroundWalls.layers.find((l) => l.slot === 'continuousInsulation')
-    const ownFor = (layer, prices) => [{ option: layer.match.from.split('#')[1], context: layer.item.context, unit: '$/sqft', typedOn: '2026-12-17', ...prices }]
+    const ownFor = (layer, prices) => [{ option: layer.match.from.split('#')[1], context: layer.item.value.context, unit: '$/sqft', typedOn: '2026-12-17', ...prices }]
 
     it('changes the design wall cost, with the returned value beside it, and asks no more', async () => {
       const picks = { ...allPicks, aboveGroundWalls: { kind: 'built', wall: xps2 } }

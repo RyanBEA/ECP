@@ -113,15 +113,15 @@ describe('something close', () => {
   it('2.5 in XPS is drawn from the 2in_plus band', async () => {
     const r = await run(built({ ...design, contInsThickness: '2-1/2"' }))
     const ci = layerOf(r.houses.design, 'continuousInsulation')
-    expect(ci.drawnFrom.target_match).toBe('context_band')
-    expect(ci.drawnFrom.band).toBe('2in_plus')
+    expect(ci.drawnFrom.value.target_match).toBe('context_band')
+    expect(ci.drawnFrom.value.band).toBe('2in_plus')
   })
 
   it('3 in polyiso asks for its own item, an exact match', async () => {
     const three = await run(built({ ...design, contInsType: 'Polyiso', contInsThickness: '3"' }))
     const layer3 = layerOf(three.houses.design, 'continuousInsulation')
     expect(layer3.match.value).toBe('exact')
-    expect(layer3.item.itemId).toBe('wall.continuous_insulation.isocyanurate_3in')
+    expect(layer3.item.value.itemId).toBe('wall.continuous_insulation.isocyanurate_3in')
   })
 })
 
@@ -172,7 +172,7 @@ describe('the same item twice (double stud)', () => {
   it('asks for the framing item twice and three fills at their own depths', async () => {
     const r = await run(built(wall))
     const targets = r.requests[0].request.targets
-    const framingId = layerOf(r.houses.design, 'framing').item.itemId
+    const framingId = layerOf(r.houses.design, 'framing').item.value.itemId
     expect(targets.filter((t) => t.target_id === framingId)).toHaveLength(2)
     const depths = targets.filter((t) => t.context).map((t) => t.context.installed_depth_in)
     expect(depths).toHaveLength(3)
@@ -193,7 +193,7 @@ describe('the same item twice (double stud)', () => {
     const all = [...new Set([...keys('design'), ...keys('baseline')])]
     const rows = r.differences.aboveGroundWalls.madeOf
     expect(rows.map((m) => `${m.slot}|${m.instance}`).sort()).toEqual(all.sort())
-    expect(rows.reduce((s, m) => s + m.difference, 0)).toBeCloseTo(r.differences.aboveGroundWalls.exact.value, 2)
+    expect(rows.reduce((s, m) => s + m.difference.value, 0)).toBeCloseTo(r.differences.aboveGroundWalls.exact.value, 2)
   })
 })
 
@@ -216,7 +216,7 @@ describe('the record', () => {
       count += 1
       expect(KINDS).toContain(o.kind)
       if (o.kind === 'calculated') {
-        expect(o.formula).toMatch(/^M(1|2|3|4|8)$/)
+        expect(o.formula).toMatch(/^M(1|2|3|4|8|9)$/)
         expect(Array.isArray(o.of)).toBe(true)
       }
       if (o.kind === 'builtIn') {
@@ -238,7 +238,7 @@ describe('the record', () => {
     expect(r.requests.map((q) => [q.category, q.house])).toEqual([['aboveGroundWalls', 'design'], ['aboveGroundWalls', 'baseline'], ...OTHER_REQUESTS])
     for (const q of r.requests) {
       if (q.category === 'aboveGroundWalls') {
-        const items = r.houses[q.house].aboveGroundWalls.layers.map((l) => ({ itemId: l.item.itemId, takeoffUnit: 'per_sqft_wall', context: l.item.context }))
+        const items = r.houses[q.house].aboveGroundWalls.layers.map((l) => ({ itemId: l.item.value.itemId, takeoffUnit: 'per_sqft_wall', context: l.item.value.context }))
         const again = await getUnitCosts(items)
         expect(q.request).toEqual(again.request)
         expect(q.response).toEqual(again.response)
@@ -261,7 +261,7 @@ describe('the record', () => {
   it('records the inputs, with the baseline picks named from their file', async () => {
     const r = await run(built(design))
     expect(r.schemaVersion).toBe(1)
-    expect(Object.keys(r)).toEqual(['schemaVersion', 'inputs', 'quantities', 'houses', 'requests', 'differences', 'settings'])
+    expect(Object.keys(r)).toEqual(['schemaVersion', 'inputs', 'quantities', 'houses', 'requests', 'differences', 'settings', 'display'])
     expect(r.inputs.baseline.id).toEqual({ value: 'typicalTier2', unit: null, kind: 'user' })
     expect(r.inputs.baseline.picks.from).toBe('data/cost/baselines.yaml#typicalTier2')
     expect(r.inputs.designPicks.kind).toBe('user')

@@ -13,33 +13,66 @@ import categoryItems from './steps/categoryItems.js'
 import { applyOwnPrices, ownPricesByKey } from './steps/ownPrices.js'
 import costCategory from './steps/costCategory.js'
 import baselineVentilationSre from './baselineVentilation.js'
-import { user, returned, calculated, builtInValue } from './values.js'
+import itemsDifference from './steps/itemsDifference.js'
+import buildDisplay from './steps/display.js'
+import { user, sent, returned, calculated, builtInValue } from './values.js'
 
 const HOUSES = ['design', 'baseline']
 const compact = (object) => Object.fromEntries(Object.entries(object).filter(([, v]) => v !== undefined))
 
-// A made-of row as difference() returns it, without the keys it leaves undefined.
-const madeOfRow = (row) => compact({ ...row, design: row.design && compact(row.design), baseline: row.baseline && compact(row.baseline) })
+// Where a line (a wall layer or an item) sits in the record, and the record paths its figures are made from.
+const COLLECTION = { aboveGroundWalls: 'layers' }
+const collectionOf = (category) => COLLECTION[category] ?? 'items'
+const lineAt = (house, category, n) => `houses.${house}.${category}.${collectionOf(category)}[${n}]`
 
-function layerRecord(layer) {
-  const { section, key } = layer.lookup
+// The record path of the quantity an item is costed for, by its takeoff unit; none for a once-per-house item.
+const QUANTITY_PATH = {
+  per_sqft_wall: ['quantities.opaqueWallAreaSqFt'],
+  per_sqft_basement_wall: ['quantities.working.belowGradeWallSqFt'],
+  per_sqft_window: ['quantities.working.windowAreaSqFt'],
+  per_opening: ['inputs.houseDetails.storedHouse.exteriorDoors'],
+  per_dwelling_unit: [],
+}
+
+// The built-in file an option (an item's `from`) is read from.
+function optionSource(from) {
+  const parts = 'water-heater-parts.'
+  return from.startsWith(parts) ? builtIn.source('water-heater-parts', from.slice(parts.length)) : builtIn.source('taxonomy-lookup', from)
+}
+
+// One wall layer or one item of another category, in one shape: what it is, how much, its unit cost, its cost.
+// line: { slot, instance?, description, addedBy?, item, from, match?, quantity, quantityUnit, entry, cost } with its
+// unit cost (applyOwnPrices' result) in `priced`.
+function lineRecord(line, house, category, n) {
+  const at = lineAt(house, category, n)
+  const { itemId, takeoffUnit, context } = line.item
   return compact({
-    slot: layer.slot,
-    instance: layer.instance,
-    description: layer.description,
-    addedBy: layer.addedBy,
-    item: compact({ itemId: layer.item.itemId, context: layer.item.context, kind: 'sent' }),
-    match: compact({
-      value: layer.match, kind: 'builtIn', from: builtIn.source('taxonomy-lookup', `aboveGroundWalls.${section}.${key}`),
-    }),
-    unitCost: unitCostRecord(layer.priced),
-    entry: layer.entry,
-    drawnFrom: layer.drawnFrom,
-    cost: calculated(layer.cost, '$', 'M2', ['unitCost.used', 'opaqueWallAreaSqFt']),
+    slot: line.slot,
+    instance: line.instance,
+    description: line.description,
+    addedBy: line.addedBy,
+    item: sent(compact({ itemId, takeoffUnit, context })),
+    from: builtInValue(line.from, null, optionSource(line.from)),
+    match: line.match === undefined ? undefined : builtInValue(line.match, null, optionSource(line.from)),
+    quantity: calculated(line.quantity, line.quantityUnit, 'M1', QUANTITY_PATH[takeoffUnit] ?? []),
+    unitCost: unitCostRecord(line.priced, `${at}.unitCost`),
+    entry: returned(line.entry, null),
+    drawnFrom: returned(line.entry.resolution_applied, null),
+    cost: calculated(line.cost, '$', 'M2', [`${at}.unitCost.used`, `${at}.quantity`]),
   })
 }
 
-function houseRecord(prepared, costed) {
+// A category's material and labour, summed over its lines (M8), when every line has a split.
+function splitTotals(costedSplit, house, category, count) {
+  if (!costedSplit) return {}
+  const of = Array.from({ length: count }, (_, n) => [`${lineAt(house, category, n)}.unitCost.split`, `${lineAt(house, category, n)}.quantity`]).flat()
+  return { split: {
+    material: calculated(costedSplit.material, '$', 'M8', of),
+    labour: calculated(costedSplit.labour, '$', 'M8', of),
+  } }
+}
+
+function houseRecord(prepared, costed, house) {
   const { pickFrom, wallInfo, reason } = prepared
   const { assumedWall, wallType, hasServiceWall } = wallInfo ?? {}
   const base = {
@@ -51,11 +84,17 @@ function houseRecord(prepared, costed) {
     assumedWall: assumedWall && { rsiLevel: assumedWall.rsiLevel, from: builtIn.source('assumed-walls', String(assumedWall.rsiLevel)) },
   }
   if (costed.status !== 'costed') return base
+  const count = costed.layers.length
+  const layerPaths = (suffix) => costed.layers.map((_, n) => `${lineAt(house, 'aboveGroundWalls', n)}.${suffix}`)
+  const wholeSplit = costed.layers.every((l) => l.priced.split)
+    ? { material: costed.layers.reduce((s, l) => s + l.priced.split.material * l.quantity, 0), labour: costed.layers.reduce((s, l) => s + l.priced.split.labour * l.quantity, 0) }
+    : null
   return {
     ...base,
-    layers: costed.layers.map(layerRecord),
-    unitTotal: calculated(costed.unitTotal, '$/sqft', 'M2', ['layers.unitCost.used']),
-    cost: calculated(costed.cost, '$', 'M2', ['layers.cost']),
+    layers: costed.layers.map((l, n) => lineRecord(l, house, 'aboveGroundWalls', n)),
+    unitTotal: calculated(costed.unitTotal, '$/sqft', 'M2', layerPaths('unitCost.used')),
+    cost: calculated(costed.cost, '$', 'M2', layerPaths('cost')),
+    ...splitTotals(wholeSplit, house, 'aboveGroundWalls', count),
   }
 }
 
@@ -84,31 +123,82 @@ function wallRecord(prepared, answers, ownPriceMap) {
       const used = entries.map((entry, n) => (priced[n].unitCost.noEstimate ? entry : { ...entry, amount_overall: priced[n].unitCost.used }))
       const wall = costWall(layers, used, area.opaqueWallSqFt)
       costed[house] = wall.status !== 'costed' ? wall : {
-        ...wall, layers: wall.layers.map((l, n) => ({ ...l, entry: entries[n], priced: priced[n].unitCost })),
+        ...wall,
+        layers: wall.layers.map((l, n) => ({
+          ...l, from: priced[n].from, quantity: area.opaqueWallSqFt, quantityUnit: 'sqft', entry: entries[n], priced: priced[n].unitCost,
+        })),
       }
     }
-    aboveGroundWalls[house] = houseRecord(p, costed[house])
+    aboveGroundWalls[house] = houseRecord(p, costed[house], house)
   }
-  return { costed, aboveGroundWalls, diff: difference(costed.design, costed.baseline, area.opaqueWallSqFt) }
+  const diff = difference(costed.design, costed.baseline, area.opaqueWallSqFt)
+  return { costed, aboveGroundWalls, diff }
 }
 
 const STORED_UNITS = { frontageFt: 'ft', depthFt: 'ft', storeyHeightFt: 'ft', rimJoistHeightFt: 'ft', basementWallHeightFt: 'ft', floorAreaSqFt: 'sqft', tankSizeGal: 'gal' }
 
 // inputs.houseDetails: the five choices (user), when the caller gave them, and the stored house they
 // resolve to (built in, from data/cost/house-defaults.yaml). A resolved house passed without choices is
-// recorded as built in alone.
+// recorded as built in alone, houseType and foundation each under the stored house's own entry.
 function houseDetailsRecord(resolved) {
   const { house, choices } = resolved
   const at = (key) => builtIn.source('house-defaults', key)
   const stored = (key, value, unit = null) => builtInValue(value, unit, at(`houses.${house.id}${key ? `.${key}` : ''}`))
+  const here = 'inputs.houseDetails'
   return {
     ...(choices && { choices: Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, user(v)])) }),
     storedHouse: Object.fromEntries(Object.entries(house).map(([k, v]) => [k, stored(k === 'id' ? '' : k, v, STORED_UNITS[k])])),
-    houseType: choices ? user(resolved.houseType) : stored('', resolved.houseType),
-    foundation: choices ? user(resolved.foundation) : stored('', resolved.foundation),
+    houseType: choices ? user(resolved.houseType) : stored('houseType', resolved.houseType),
+    foundation: choices ? user(resolved.foundation) : stored('foundation', resolved.foundation),
     windowsFraction: builtInValue(resolved.windowsFraction, 'fraction', at(choices ? `windowsFractions.${choices.windowsBand}` : 'windowsFractions')),
-    rimJoistCount: calculated(resolved.rimJoistCount, 'count', 'M1', ['houseType', 'storeys', 'foundation']),
+    // Storeys are a choice, or, for a resolved house passed without choices, the stored house's floor area over its footprint.
+    rimJoistCount: calculated(resolved.rimJoistCount, 'count', 'M1', [
+      `${here}.houseType`, `${here}.foundation`,
+      ...(choices ? [`${here}.choices.storeys`] : [`${here}.storedHouse.floorAreaSqFt`, `${here}.storedHouse.frontageFt`, `${here}.storedHouse.depthFt`]),
+    ]),
   }
+}
+
+const lackingReason = (description) => `The cost system gave no material and labour split for ${description}, and no own price for it has both.`
+
+// The made-of rows of one category, as the record shows them: rows (difference() or itemsDifference(), plain
+// numbers) joined to the two houses' lines they come from, every number a Value.
+function madeOfRecord(rows, category, houses) {
+  const lines = (house) => houses[house][category][collectionOf(category)]
+  const find = (house, row) => {
+    const n = lines(house).findIndex((l) => l.slot === row.slot && (l.instance ?? '') === (row.instance ?? ''))
+    return n < 0 ? null : { n, line: lines(house)[n] }
+  }
+  const sideOf = (found) => found && compact({
+    item: found.line.item, description: found.line.description, match: found.line.match, drawnFrom: found.line.drawnFrom, unitCost: found.line.unitCost.used,
+  })
+  return rows.map((row) => {
+    const d = find('design', row)
+    const b = find('baseline', row)
+    const found = [['design', d], ['baseline', b]].filter(([, f]) => f)
+    return compact({
+      slot: row.slot,
+      instance: row.instance,
+      description: (d ?? b).line.description,
+      design: sideOf(d),
+      baseline: sideOf(b),
+      same: row.same,
+      unitDifference: calculated(row.unitDifference, (d ?? b).line.unitCost.used.unit, 'M3', found.map(([h, f]) => `${lineAt(h, category, f.n)}.unitCost.used`)),
+      difference: calculated(row.difference, '$', 'M3', found.map(([h, f]) => `${lineAt(h, category, f.n)}.cost`)),
+    })
+  })
+}
+
+// A category's material and labour difference (M8, M3): both houses' totals, when each has a split; otherwise why not.
+function splitDifference(category, houses) {
+  const [design, baseline] = HOUSES.map((h) => houses[h][category])
+  if (design.split && baseline.split) {
+    const part = (name) => calculated(design.split[name].value - baseline.split[name].value, '$', 'M3', [
+      `houses.design.${category}.split.${name}`, `houses.baseline.${category}.split.${name}`])
+    return { available: true, material: part('material'), labour: part('labour') }
+  }
+  const lacking = [design, baseline].flatMap((h) => h[collectionOf(category)]).find((l) => l.unitCost.split === null)
+  return { available: false, reason: lackingReason(lacking.description) }
 }
 
 // prepared (prepareResolved), answers { [category]: { design?, baseline? } } as asked, ownPrices the list
@@ -123,29 +213,32 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
   const others = calculateCategories(prepared, answers, ownPriceMap)
 
   const houses = { design: { aboveGroundWalls: wall.aboveGroundWalls.design }, baseline: { aboveGroundWalls: wall.aboveGroundWalls.baseline } }
+  for (const category of CATEGORIES.filter((c) => c !== 'aboveGroundWalls')) {
+    houses.design[category] = others[category].houses.design
+    houses.baseline[category] = others[category].houses.baseline
+  }
   const exacts = {}
   const differences = {}
-  if (wall.diff) {
-    exacts.aboveGroundWalls = calculated(wall.diff.exact, '$', 'M3', [
-      'houses.design.aboveGroundWalls.cost', 'houses.baseline.aboveGroundWalls.cost'])
-  }
-  differences.aboveGroundWalls = wall.diff && { exact: exacts.aboveGroundWalls, display: null, madeOf: wall.diff.madeOf.map(madeOfRow) }
-  for (const category of CATEGORIES.filter((c) => c !== 'aboveGroundWalls')) {
-    const done = others[category]
-    houses.design[category] = done.houses.design
-    houses.baseline[category] = done.houses.baseline
+  const exactOf = (category, value) => calculated(value, '$', 'M3', [`houses.design.${category}.cost`, `houses.baseline.${category}.cost`])
+  for (const category of CATEGORIES) {
     differences[category] = null
-    if (done.status === 'costed') {
-      exacts[category] = calculated(done.houses.design.cost.value - done.houses.baseline.cost.value, '$', 'M3', [
-        `houses.design.${category}.cost`, `houses.baseline.${category}.cost`])
-      differences[category] = { exact: exacts[category] }
+    const diff = category === 'aboveGroundWalls' ? wall.diff : (others[category].status === 'costed' ? itemsDifference(others[category].costed.design, others[category].costed.baseline) : null)
+    if (!diff) continue
+    exacts[category] = exactOf(category, diff.exact)
+    differences[category] = {
+      exact: exacts[category],
+      ...(category === 'aboveGroundWalls' && { display: null }),
+      madeOf: madeOfRecord(diff.madeOf, category, houses),
+      split: splitDifference(category, houses),
     }
   }
-  const display = (figure) => calculated(roundForDisplay(figure.value, roundingUnit), '$', 'M4', ['exact', 'settings.roundingUnitDollars'])
-  if (differences.aboveGroundWalls) differences.aboveGroundWalls.display = display(exacts.aboveGroundWalls)
+  const display = (figure) => calculated(roundForDisplay(figure.value, roundingUnit), '$', 'M4', ['differences.house.exact', 'settings.roundingUnitDollars'])
   const total = Object.values(exacts).reduce((sum, e) => sum + e.value, 0)
   const houseExact = calculated(total, '$', 'M3', Object.keys(exacts).map((c) => `differences.${c}.exact`))
   differences.house = { exact: houseExact, display: display(houseExact) }
+  if (differences.aboveGroundWalls) {
+    differences.aboveGroundWalls.display = calculated(roundForDisplay(exacts.aboveGroundWalls.value, roundingUnit), '$', 'M4', ['differences.aboveGroundWalls.exact', 'settings.roundingUnitDollars'])
+  }
 
   const requests = []
   for (const category of CATEGORIES) {
@@ -155,7 +248,7 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
     }
   }
 
-  return {
+  const record = {
     schemaVersion: 1,
     inputs: {
       houseDetails: houseDetailsRecord(prepared.resolved),
@@ -167,12 +260,17 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
       ownPrices: user(ownPrices),
     },
     quantities: {
-      opaqueWallAreaSqFt: m1(area.opaqueWallSqFt, 'sqft', ['storeyWallSqFt', 'rimJoistSqFt', 'openingsSqFt']),
+      opaqueWallAreaSqFt: m1(area.opaqueWallSqFt, 'sqft', ['quantities.working.storeyWallSqFt', 'quantities.working.rimJoistSqFt', 'quantities.working.openingsSqFt']),
       working: {
-        perimeterFt: m1(area.perimeterFt, 'ft', ['frontageFt', 'depthFt', 'partyWalls']),
-        storeyWallSqFt: m1(area.storeyWallSqFt, 'sqft', ['perimeterFt', 'storeys', 'storeyHeightFt']),
-        rimJoistSqFt: m1(area.rimJoistSqFt, 'sqft', ['perimeterFt', 'rimJoistCount', 'rimJoistHeightFt']),
-        openingsSqFt: m1(area.openingsSqFt, 'sqft', ['storeyWallSqFt', 'windowsFraction']),
+        perimeterFt: m1(area.perimeterFt, 'ft', ['inputs.houseDetails.storedHouse.frontageFt', 'inputs.houseDetails.storedHouse.depthFt', 'inputs.houseDetails.storedHouse.partyWalls']),
+        storeyWallSqFt: m1(area.storeyWallSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.storedHouse.floorAreaSqFt', 'inputs.houseDetails.storedHouse.frontageFt', 'inputs.houseDetails.storedHouse.depthFt', 'inputs.houseDetails.storedHouse.storeyHeightFt']),
+        rimJoistSqFt: m1(area.rimJoistSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.rimJoistCount', 'inputs.houseDetails.storedHouse.rimJoistHeightFt']),
+        openingsSqFt: m1(area.openingsSqFt, 'sqft', ['quantities.working.storeyWallSqFt', 'inputs.houseDetails.windowsFraction']),
+        windowAreaSqFt: m1(area.windowAreaSqFt, 'sqft', ['quantities.working.openingsSqFt', 'quantities.working.doorAreaSqFt']),
+        doorAreaSqFt: m1(area.doorAreaSqFt, 'sqft', ['inputs.houseDetails.storedHouse.exteriorDoors']),
+        ...(area.belowGradeWallSqFt !== null && {
+          belowGradeWallSqFt: m1(area.belowGradeWallSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.storedHouse.basementWallHeightFt']),
+        }),
       },
     },
     houses,
@@ -181,6 +279,7 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
     settings: Object.fromEntries(SETTINGS.map(([name, key, unit]) =>
       [name, builtInValue(builtIn.settings[key], unit, builtIn.source('settings', key))])),
   }
+  return { ...record, display: buildDisplay(record, builtIn.displayWords) }
 }
 
 // ---- Every category, per house (cost tab design 5.3 to 5.7) -------------------------------------------
@@ -248,11 +347,11 @@ export function categoryRequests(prepared) {
 }
 
 // A unit cost as the record shows it (applyOwnPrices' result): the returned figure, the own price when one
-// was typed, the figure used, and its material and labour split.
-function unitCostRecord(u) {
+// was typed, the figure used, and its material and labour split. at: the record path of this unit cost.
+function unitCostRecord(u, at) {
   const ownTyped = u.own !== undefined
   const usedFormula = ownTyped ? user(u.used, u.unit) : returned(u.used, u.unit)
-  const part = (figure) => (ownTyped ? user(figure, u.unit) : calculated(figure, u.unit, 'M8', ['unitCost.returned']))
+  const part = (figure) => (ownTyped ? user(figure, u.unit) : calculated(figure, u.unit, 'M8', [`${at}.returned`]))
   return compact({
     returned: u.returned === null ? null : returned(u.returned, u.unit),
     own: ownTyped ? user(u.own, u.unit) : undefined,
@@ -263,18 +362,7 @@ function unitCostRecord(u) {
   })
 }
 
-function itemRecord(i) {
-  return compact({
-    slot: i.slot, instance: i.instance, description: i.description,
-    item: compact({ itemId: i.item.itemId, context: i.item.context, kind: 'sent' }),
-    from: i.from,
-    quantity: calculated(i.quantity, i.quantityUnit, 'M1', []),
-    unitCost: unitCostRecord(i.unitCost),
-    cost: calculated(i.cost, '$', 'M2', ['unitCost.used', 'quantity']),
-  })
-}
-
-function categoryHouseRecord(prep, answer, ownPrices) {
+function categoryHouseRecord(category, house, prep, answer, ownPrices) {
   const base = { pickFrom: prep.pickFrom, pick: user(prep.pick) }
   if (prep.status !== 'ok') return { houseStatus: prep.status, record: { status: prep.status, reason: prep.reason, ...base } }
   const entries = answer?.entries ?? []
@@ -283,18 +371,14 @@ function categoryHouseRecord(prep, answer, ownPrices) {
   }
   const costed = costCategory(applyOwnPrices(prep.items.map((i, n) => ({ ...i, entry: entries[n] })), ownPrices))
   if (costed.status !== 'costed') return { houseStatus: 'notCosted', record: { status: 'notCosted', reason: costed.reason, ...base } }
+  const items = costed.items.map((i) => ({ ...i, priced: i.unitCost }))
   return {
     houseStatus: 'costed', costed,
     record: {
       status: 'costed', ...base,
-      items: costed.items.map(itemRecord),
-      cost: calculated(costed.cost, '$', 'M2', ['items.cost']),
-      ...(costed.split && {
-        split: {
-          material: calculated(costed.split.material, '$', 'M8', ['items.unitCost.split', 'items.quantity']),
-          labour: calculated(costed.split.labour, '$', 'M8', ['items.unitCost.split', 'items.quantity']),
-        },
-      }),
+      items: items.map((i, n) => lineRecord(i, house, category, n)),
+      cost: calculated(costed.cost, '$', 'M2', items.map((_, n) => `${lineAt(house, category, n)}.cost`)),
+      ...splitTotals(costed.split, house, category, items.length),
     },
   }
 }
@@ -303,7 +387,7 @@ function categoryHouseRecord(prep, answer, ownPrices) {
 function splitStatus(both) {
   const lacking = both.map((h) => h.costed?.items.find((i) => i.unitCost.split === null)).find(Boolean)
   if (!lacking) return { available: true }
-  return { available: false, reason: `The cost system gave no material and labour split for ${lacking.description}, and no own price for it has both.` }
+  return { available: false, reason: lackingReason(lacking.description) }
 }
 
 // prepared (prepareCategories), answers { [category]: { design?, baseline? } } each what getUnitCosts
@@ -312,12 +396,13 @@ function splitStatus(both) {
 export function calculateCategories(prepared, answers, ownPrices = {}) {
   const out = {}
   for (const category of CATEGORIES) {
-    const results = HOUSES.map((house) => categoryHouseRecord(prepared.categories[category][house], answers?.[category]?.[house], ownPrices))
+    const results = HOUSES.map((house) => categoryHouseRecord(category, house, prepared.categories[category][house], answers?.[category]?.[house], ownPrices))
     const bad = results.find((r) => r.houseStatus === 'notApplicable') ?? results.find((r) => r.houseStatus === 'notCosted')
     out[category] = {
       status: bad ? bad.houseStatus : 'costed',
       ...(bad && { reason: bad.record.reason }),
       houses: { design: results[0].record, baseline: results[1].record },
+      costed: { design: results[0].costed, baseline: results[1].costed },
       ...(!bad && { split: splitStatus(results) }),
     }
   }

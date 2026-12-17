@@ -25,8 +25,8 @@
         "target_id": "wall.framing.stud_2x6_16oc",
         "takeoff_unit": "per_sqft_wall",
         "amount_overall": 3.5,
-        "amount_material": null,
-        "amount_labour": null,
+        "amount_material": 1.575,
+        "amount_labour": 1.925,
         "amount_components": null,
         "field_availability": {
           "n_total": 0,

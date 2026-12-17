@@ -1,0 +1,21 @@
+# Words the record's display section builds from a quantity or a sign, kept here so no wording is fixed in
+# code. Built-in values (ADR 0004).
+# quantity_words: by takeoff unit. A unit with `other` (and optionally `one`) is written after its number
+# ("2,134 sq ft of wall", "1 exterior door", "2 exterior doors"); a unit with `text` is written alone.
+quantity_words:
+  per_sqft_wall:
+    other: sq ft of wall
+  per_sqft_basement_wall:
+    other: sq ft of below-grade wall
+  per_sqft_window:
+    other: sq ft of windows
+  per_opening:
+    one: exterior door
+    other: exterior doors
+  per_dwelling_unit:
+    text: once per house
+# sign_words: what the headline difference reads as against the baseline.
+sign_words:
+  more: more
+  less: less
+  same: the same

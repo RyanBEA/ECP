@@ -16,8 +16,8 @@
         "target_id": "wall.continuous_insulation.xps_iv_2_5in",
         "takeoff_unit": "per_sqft_wall",
         "amount_overall": 3.3,
-        "amount_material": null,
-        "amount_labour": null,
+        "amount_material": 2.31,
+        "amount_labour": 0.99,
         "amount_components": null,
         "field_availability": {
           "n_total": 0,

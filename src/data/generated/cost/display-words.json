@@ -1,0 +1,25 @@
+{
+  "quantity_words": {
+    "per_sqft_wall": {
+      "other": "sq ft of wall"
+    },
+    "per_sqft_basement_wall": {
+      "other": "sq ft of below-grade wall"
+    },
+    "per_sqft_window": {
+      "other": "sq ft of windows"
+    },
+    "per_opening": {
+      "one": "exterior door",
+      "other": "exterior doors"
+    },
+    "per_dwelling_unit": {
+      "text": "once per house"
+    }
+  },
+  "sign_words": {
+    "more": "more",
+    "less": "less",
+    "same": "the same"
+  }
+}
