@@ -413,8 +413,9 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
     quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping',
-    baseline_names: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
+    baseline_names: 'mapping', category_names: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping',
   })
+  checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
   checkObject(file, 'sign_words.', data.sign_words, { more: 'string', less: 'string', same: 'string' })
   checkObject(file, 'quantity_words.', data.quantity_words, Object.fromEntries(TAKEOFF_UNITS.map((u) => [u, 'mapping'])))
@@ -432,6 +433,7 @@ function validateDisplayWords(file, data) {
 const TEMPLATE_PLACEHOLDERS = {
   'pick_words.belowGradeWalls': ['rsi'],
   'pick_words.windowsDoors': ['u'],
+  'pick_words.costedAs': ['pick', 'wall'],
   'pick_words.airtightness': ['ach'],
   'pick_words.ventilation': ['sre'],
   'pick_words.ventilationByFoundation': ['sre', 'variants'],
@@ -464,7 +466,7 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'foundation_words.', data.foundation_words, { basement: 'string', crawlSpace: 'string', slab: 'string' })
   const p = data.pick_words
   checkObject(file, 'pick_words.', p, {
-    belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string',
+    belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string', costedAs: 'string',
     ventilation: 'string', ventilationByFoundation: 'string', ventilationVariant: 'string', ventilationVariantJoin: 'string',
     foundationJoin: 'string', belowGradeByFoundation: 'string', noBelowGrade: 'mapping', waterHeating: 'mapping', wall: 'mapping',
   })

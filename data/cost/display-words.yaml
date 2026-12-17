@@ -14,6 +14,15 @@ quantity_words:
     other: exterior doors
   per_dwelling_unit:
     text: once per house
+# category_names: each category as the Cost tab names it (water heating is one category here).
+category_names:
+  aboveGroundWalls: Above-ground walls
+  belowGradeWalls: Below-grade walls
+  windowsDoors: Windows and doors
+  airtightness: Airtightness
+  ventilation: Ventilation
+  waterHeating: Water heating
+  heatedVolume: Heated volume
 # sign_words: what the headline difference reads as against the baseline.
 sign_words:
   more: more
@@ -29,6 +38,8 @@ baseline_names:
 # pick_words: one option of a card in builder words. {name} is replaced by the option's own value.
 pick_words:
   belowGradeWalls: RSI {rsi} below-grade wall
+  # A pick by RSI level only is costed as an assumed wall: {pick} is the pick in words, {wall} the wall.
+  costedAs: "{pick}, costed as: {wall}"
   windowsDoors: U {u} windows and doors
   airtightness: "{ach} ACH at 50 Pa"
   airtightnessUntested: Not tested

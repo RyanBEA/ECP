@@ -7162,6 +7162,12 @@
     "categories": [
       {
         "id": "aboveGroundWalls",
+        "name": {
+          "value": "Above-ground walls",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.aboveGroundWalls"
+        },
         "status": "costed",
         "picked": true,
         "figure": {
@@ -7180,6 +7186,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "more",
+        "signWord": {
+          "value": "more",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.more"
+        },
         "share": {
           "value": 1,
           "unit": "fraction",
@@ -7195,10 +7208,17 @@
           ]
         },
         "bar": true,
-        "hollow": false
+        "hollow": false,
+        "rank": 1
       },
       {
         "id": "belowGradeWalls",
+        "name": {
+          "value": "Below-grade walls",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.belowGradeWalls"
+        },
         "status": "costed",
         "picked": false,
         "figure": {
@@ -7217,6 +7237,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "same",
+        "signWord": {
+          "value": "the same",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.same"
+        },
         "share": {
           "value": 0,
           "unit": "fraction",
@@ -7232,10 +7259,17 @@
           ]
         },
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 2
       },
       {
         "id": "windowsDoors",
+        "name": {
+          "value": "Windows and doors",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.windowsDoors"
+        },
         "status": "costed",
         "picked": false,
         "figure": {
@@ -7254,6 +7288,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "same",
+        "signWord": {
+          "value": "the same",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.same"
+        },
         "share": {
           "value": 0,
           "unit": "fraction",
@@ -7269,10 +7310,17 @@
           ]
         },
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 3
       },
       {
         "id": "airtightness",
+        "name": {
+          "value": "Airtightness",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.airtightness"
+        },
         "status": "costed",
         "picked": false,
         "figure": {
@@ -7291,6 +7339,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "same",
+        "signWord": {
+          "value": "the same",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.same"
+        },
         "share": {
           "value": 0,
           "unit": "fraction",
@@ -7306,10 +7361,17 @@
           ]
         },
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 4
       },
       {
         "id": "ventilation",
+        "name": {
+          "value": "Ventilation",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.ventilation"
+        },
         "status": "costed",
         "picked": false,
         "figure": {
@@ -7328,6 +7390,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "same",
+        "signWord": {
+          "value": "the same",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.same"
+        },
         "share": {
           "value": 0,
           "unit": "fraction",
@@ -7343,10 +7412,17 @@
           ]
         },
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 5
       },
       {
         "id": "waterHeating",
+        "name": {
+          "value": "Water heating",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.waterHeating"
+        },
         "status": "costed",
         "picked": false,
         "figure": {
@@ -7365,6 +7441,13 @@
             "settings.roundingUnitDollars"
           ]
         },
+        "sign": "same",
+        "signWord": {
+          "value": "the same",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#sign_words.same"
+        },
         "share": {
           "value": 0,
           "unit": "fraction",
@@ -7380,15 +7463,23 @@
           ]
         },
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 6
       },
       {
         "id": "heatedVolume",
+        "name": {
+          "value": "Heated volume",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.heatedVolume"
+        },
         "status": "notCosted",
         "reason": "earns points; not costed",
         "picked": false,
         "bar": false,
-        "hollow": false
+        "hollow": false,
+        "rank": 7
       }
     ],
     "pickedCount": {
@@ -7402,6 +7493,12 @@
     },
     "detail": {
       "aboveGroundWalls": {
+        "name": {
+          "value": "Above-ground walls",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.aboveGroundWalls"
+        },
         "totals": {
           "baseline": {
             "value": 28500,
@@ -7439,12 +7536,24 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "more",
+          "signWord": {
+            "value": "more",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.more"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "Single-stud wood wall, 2x6 R24 Fiberglass Batt, 2\" XPS outside",
           "baseline": "Single-stud wood wall, 2x6 R24 Fiberglass Batt, 1\" XPS outside"
         },
+        "costedAs": {},
         "quantityLine": {
           "text": "2,134 sq ft of wall",
           "of": [
@@ -7460,6 +7569,21 @@
               "designDescription": "XPS 2\"",
               "baselineDescription": "XPS 1\"",
               "onlyIn": null,
+              "sign": "more",
+              "signWord": {
+                "value": "more",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.more"
+              },
+              "ownPrice": {
+                "design": false,
+                "baseline": false
+              },
+              "keys": {
+                "design": "aboveGroundWalls.continuous_insulation.XPS|2\"",
+                "baseline": "aboveGroundWalls.continuous_insulation.XPS|1\""
+              },
               "unitDifference": {
                 "value": 1.3,
                 "unit": "$/sqft",
@@ -7488,6 +7612,21 @@
               "description": "1x3 strapping",
               "designDescription": "1x3 strapping",
               "onlyIn": "design",
+              "sign": "more",
+              "signWord": {
+                "value": "more",
+                "unit": null,
+                "kind": "builtIn",
+                "from": "data/cost/display-words.yaml#sign_words.more"
+              },
+              "ownPrice": {
+                "design": false,
+                "baseline": false
+              },
+              "keys": {
+                "design": "aboveGroundWalls.rule_layers.strapping",
+                "baseline": null
+              },
               "unitDifference": {
                 "value": 0.95,
                 "unit": "$/sqft",
@@ -7598,6 +7737,15 @@
                 "houses.design.aboveGroundWalls.layers[0].unitCost.used"
               ]
             },
+            "total": {
+              "value": 4.05,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[0].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 4.05,
               "unit": "$/sqft",
@@ -7608,21 +7756,23 @@
               ]
             },
             "material": {
-              "value": 2.2275,
+              "value": 2.23,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[0].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[0].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[0].unitCost.used"
               ]
             },
             "labour": {
-              "value": 1.8224999999999998,
+              "value": 1.82,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[0].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[0].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[0].unitCost.used"
               ]
             }
           },
@@ -7644,6 +7794,15 @@
                 "houses.design.aboveGroundWalls.layers[1].unitCost.used"
               ]
             },
+            "total": {
+              "value": 0.95,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[1].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 0.95,
               "unit": "$/sqft",
@@ -7654,21 +7813,23 @@
               ]
             },
             "material": {
-              "value": 0.475,
+              "value": 0.48,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[1].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[1].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.475,
+              "value": 0.47,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[1].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[1].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[1].unitCost.used"
               ]
             }
           },
@@ -7690,6 +7851,15 @@
                 "houses.design.aboveGroundWalls.layers[2].unitCost.used"
               ]
             },
+            "total": {
+              "value": 2.9,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[2].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 2.9,
               "unit": "$/sqft",
@@ -7703,18 +7873,20 @@
               "value": 2.4,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[2].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[2].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[2].unitCost.used"
               ]
             },
             "labour": {
               "value": 0.5,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[2].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[2].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[2].unitCost.used"
               ]
             }
           },
@@ -7737,6 +7909,15 @@
                 "houses.design.aboveGroundWalls.layers[3].unitCost.used"
               ]
             },
+            "total": {
+              "value": 0.85,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[3].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 0.85,
               "unit": "$/sqft",
@@ -7750,18 +7931,20 @@
               "value": 0.51,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[3].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[3].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[3].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.33999999999999997,
+              "value": 0.34,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[3].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[3].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[3].unitCost.used"
               ]
             }
           },
@@ -7784,6 +7967,15 @@
                 "houses.design.aboveGroundWalls.layers[4].unitCost.used"
               ]
             },
+            "total": {
+              "value": 3.5,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[4].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 3.5,
               "unit": "$/sqft",
@@ -7794,21 +7986,23 @@
               ]
             },
             "material": {
-              "value": 1.575,
+              "value": 1.57,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[4].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[4].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[4].unitCost.used"
               ]
             },
             "labour": {
-              "value": 1.925,
+              "value": 1.93,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[4].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[4].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[4].unitCost.used"
               ]
             }
           },
@@ -7831,6 +8025,15 @@
                 "houses.design.aboveGroundWalls.layers[5].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.6,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[5].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.6,
               "unit": "$/sqft",
@@ -7844,18 +8047,20 @@
               "value": 0.96,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[5].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[5].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[5].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.6400000000000001,
+              "value": 0.64,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[5].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[5].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[5].unitCost.used"
               ]
             }
           },
@@ -7878,6 +8083,15 @@
                 "houses.design.aboveGroundWalls.layers[6].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.65,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.aboveGroundWalls.layers[6].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.65,
               "unit": "$/sqft",
@@ -7891,18 +8105,20 @@
               "value": 0.66,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[6].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[6].unitCost.split.material",
+                "houses.design.aboveGroundWalls.layers[6].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.9899999999999999,
+              "value": 0.99,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.aboveGroundWalls.layers[6].unitCost.returned"
+                "houses.design.aboveGroundWalls.layers[6].unitCost.split.labour",
+                "houses.design.aboveGroundWalls.layers[6].unitCost.used"
               ]
             }
           },
@@ -7924,6 +8140,15 @@
                 "houses.baseline.aboveGroundWalls.layers[1].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.6,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.baseline.aboveGroundWalls.layers[1].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.6,
               "unit": "$/sqft",
@@ -7937,24 +8162,32 @@
               "value": 1.12,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.baseline.aboveGroundWalls.layers[1].unitCost.returned"
+                "houses.baseline.aboveGroundWalls.layers[1].unitCost.split.material",
+                "houses.baseline.aboveGroundWalls.layers[1].unitCost.used"
               ]
             },
             "labour": {
               "value": 0.48,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.baseline.aboveGroundWalls.layers[1].unitCost.returned"
+                "houses.baseline.aboveGroundWalls.layers[1].unitCost.split.labour",
+                "houses.baseline.aboveGroundWalls.layers[1].unitCost.used"
               ]
             }
           }
         ]
       },
       "belowGradeWalls": {
+        "name": {
+          "value": "Below-grade walls",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.belowGradeWalls"
+        },
         "totals": {
           "baseline": {
             "value": 26500,
@@ -7992,11 +8225,26 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "same",
+          "signWord": {
+            "value": "the same",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.same"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "RSI 3.46 below-grade wall",
           "baseline": "RSI 3.46 below-grade wall"
+        },
+        "costedAs": {
+          "design": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS, inside the concrete, 2x6 studs at 24 in, R20 fibreglass batt, 1/2 in gypsum board",
+          "baseline": "RSI 3.46 below-grade wall, costed as: 200 mm poured concrete, 1 in XPS, inside the concrete, 2x6 studs at 24 in, R20 fibreglass batt, 1/2 in gypsum board"
         },
         "quantityLine": {
           "text": "1,008 sq ft of below-grade wall",
@@ -8052,6 +8300,15 @@
                 "houses.design.belowGradeWalls.items[0].unitCost.used"
               ]
             },
+            "total": {
+              "value": 18,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.belowGradeWalls.items[0].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 18,
               "unit": "$/sqft",
@@ -8080,6 +8337,15 @@
                 "houses.design.belowGradeWalls.items[1].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.7,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.belowGradeWalls.items[1].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.7,
               "unit": "$/sqft",
@@ -8093,18 +8359,20 @@
               "value": 1.19,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[1].unitCost.returned"
+                "houses.design.belowGradeWalls.items[1].unitCost.split.material",
+                "houses.design.belowGradeWalls.items[1].unitCost.used"
               ]
             },
             "labour": {
               "value": 0.51,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[1].unitCost.returned"
+                "houses.design.belowGradeWalls.items[1].unitCost.split.labour",
+                "houses.design.belowGradeWalls.items[1].unitCost.used"
               ]
             }
           },
@@ -8126,6 +8394,15 @@
                 "houses.design.belowGradeWalls.items[2].unitCost.used"
               ]
             },
+            "total": {
+              "value": 3.1,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.belowGradeWalls.items[2].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 3.1,
               "unit": "$/sqft",
@@ -8139,18 +8416,20 @@
               "value": 2.17,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[2].unitCost.returned"
+                "houses.design.belowGradeWalls.items[2].unitCost.split.material",
+                "houses.design.belowGradeWalls.items[2].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.9300000000000002,
+              "value": 0.93,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[2].unitCost.returned"
+                "houses.design.belowGradeWalls.items[2].unitCost.split.labour",
+                "houses.design.belowGradeWalls.items[2].unitCost.used"
               ]
             }
           },
@@ -8172,6 +8451,15 @@
                 "houses.design.belowGradeWalls.items[3].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.5,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.belowGradeWalls.items[3].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.5,
               "unit": "$/sqft",
@@ -8185,18 +8473,20 @@
               "value": 1.05,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[3].unitCost.returned"
+                "houses.design.belowGradeWalls.items[3].unitCost.split.material",
+                "houses.design.belowGradeWalls.items[3].unitCost.used"
               ]
             },
             "labour": {
-              "value": 0.44999999999999996,
+              "value": 0.45,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[3].unitCost.returned"
+                "houses.design.belowGradeWalls.items[3].unitCost.split.labour",
+                "houses.design.belowGradeWalls.items[3].unitCost.used"
               ]
             }
           },
@@ -8218,6 +8508,15 @@
                 "houses.design.belowGradeWalls.items[4].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1.75,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.belowGradeWalls.items[4].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1.75,
               "unit": "$/sqft",
@@ -8231,24 +8530,32 @@
               "value": 1.22,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[4].unitCost.returned"
+                "houses.design.belowGradeWalls.items[4].unitCost.split.material",
+                "houses.design.belowGradeWalls.items[4].unitCost.used"
               ]
             },
             "labour": {
               "value": 0.53,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.belowGradeWalls.items[4].unitCost.returned"
+                "houses.design.belowGradeWalls.items[4].unitCost.split.labour",
+                "houses.design.belowGradeWalls.items[4].unitCost.used"
               ]
             }
           }
         ]
       },
       "windowsDoors": {
+        "name": {
+          "value": "Windows and doors",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.windowsDoors"
+        },
         "totals": {
           "baseline": {
             "value": 22500,
@@ -8286,12 +8593,24 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "same",
+          "signWord": {
+            "value": "the same",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.same"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "U 1.61 windows and doors",
           "baseline": "U 1.61 windows and doors"
         },
+        "costedAs": {},
         "quantityLine": {
           "text": "346 sq ft of windows and 2 exterior doors",
           "of": [
@@ -8375,6 +8694,15 @@
                 "houses.design.windowsDoors.items[0].unitCost.used"
               ]
             },
+            "total": {
+              "value": 55,
+              "unit": "$/sqft",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.windowsDoors.items[0].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 55,
               "unit": "$/sqft",
@@ -8388,18 +8716,20 @@
               "value": 38.5,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.windowsDoors.items[0].unitCost.returned"
+                "houses.design.windowsDoors.items[0].unitCost.split.material",
+                "houses.design.windowsDoors.items[0].unitCost.used"
               ]
             },
             "labour": {
               "value": 16.5,
               "unit": "$/sqft",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.windowsDoors.items[0].unitCost.returned"
+                "houses.design.windowsDoors.items[0].unitCost.split.labour",
+                "houses.design.windowsDoors.items[0].unitCost.used"
               ]
             }
           },
@@ -8424,6 +8754,15 @@
                 "houses.design.windowsDoors.items[1].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1650,
+              "unit": "$/opening",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.windowsDoors.items[1].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1650,
               "unit": "$/opening",
@@ -8437,24 +8776,32 @@
               "value": 1155,
               "unit": "$/opening",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.windowsDoors.items[1].unitCost.returned"
+                "houses.design.windowsDoors.items[1].unitCost.split.material",
+                "houses.design.windowsDoors.items[1].unitCost.used"
               ]
             },
             "labour": {
               "value": 495,
               "unit": "$/opening",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.windowsDoors.items[1].unitCost.returned"
+                "houses.design.windowsDoors.items[1].unitCost.split.labour",
+                "houses.design.windowsDoors.items[1].unitCost.used"
               ]
             }
           }
         ]
       },
       "airtightness": {
+        "name": {
+          "value": "Airtightness",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.airtightness"
+        },
         "totals": {
           "baseline": {
             "value": 0,
@@ -8492,12 +8839,24 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "same",
+          "signWord": {
+            "value": "the same",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.same"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "Not tested",
           "baseline": "Not tested"
         },
+        "costedAs": {},
         "quantityLine": {
           "text": "",
           "of": []
@@ -8548,6 +8907,12 @@
         "prices": []
       },
       "ventilation": {
+        "name": {
+          "value": "Ventilation",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.ventilation"
+        },
         "totals": {
           "baseline": {
             "value": 3000,
@@ -8585,12 +8950,24 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "same",
+          "signWord": {
+            "value": "the same",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.same"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "HRV 65% SRE",
           "baseline": "HRV 65% SRE"
         },
+        "costedAs": {},
         "quantityLine": {
           "text": "once per house",
           "of": []
@@ -8631,6 +9008,15 @@
                 "houses.design.ventilation.items[0].unitCost.used"
               ]
             },
+            "total": {
+              "value": 3000,
+              "unit": "$/dwelling unit",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.ventilation.items[0].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 3000,
               "unit": "$/dwelling unit",
@@ -8644,6 +9030,12 @@
         ]
       },
       "waterHeating": {
+        "name": {
+          "value": "Water heating",
+          "unit": null,
+          "kind": "builtIn",
+          "from": "data/cost/display-words.yaml#category_names.waterHeating"
+        },
         "totals": {
           "baseline": {
             "value": 1500,
@@ -8681,12 +9073,24 @@
               "differences.house.display",
               "settings.roundingUnitDollars"
             ]
+          },
+          "sign": "same",
+          "signWord": {
+            "value": "the same",
+            "unit": null,
+            "kind": "builtIn",
+            "from": "data/cost/display-words.yaml#sign_words.same"
+          },
+          "ownPrice": {
+            "design": false,
+            "baseline": false
           }
         },
         "pickDescriptions": {
           "design": "Electric storage tank",
           "baseline": "Electric storage tank"
         },
+        "costedAs": {},
         "quantityLine": {
           "text": "once per house",
           "of": []
@@ -8765,6 +9169,15 @@
                 "houses.design.waterHeating.items[0].unitCost.used"
               ]
             },
+            "total": {
+              "value": 1000,
+              "unit": "$/dwelling unit",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.waterHeating.items[0].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 1000,
               "unit": "$/dwelling unit",
@@ -8778,18 +9191,20 @@
               "value": 800,
               "unit": "$/dwelling unit",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.waterHeating.items[0].unitCost.returned"
+                "houses.design.waterHeating.items[0].unitCost.split.material",
+                "houses.design.waterHeating.items[0].unitCost.used"
               ]
             },
             "labour": {
               "value": 200,
               "unit": "$/dwelling unit",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.waterHeating.items[0].unitCost.returned"
+                "houses.design.waterHeating.items[0].unitCost.split.labour",
+                "houses.design.waterHeating.items[0].unitCost.used"
               ]
             }
           },
@@ -8811,6 +9226,15 @@
                 "houses.design.waterHeating.items[1].unitCost.used"
               ]
             },
+            "total": {
+              "value": 600,
+              "unit": "$/dwelling unit",
+              "kind": "calculated",
+              "formula": "M9",
+              "of": [
+                "houses.design.waterHeating.items[1].unitCost.used"
+              ]
+            },
             "returned": {
               "value": 600,
               "unit": "$/dwelling unit",
@@ -8824,18 +9248,20 @@
               "value": 420,
               "unit": "$/dwelling unit",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.waterHeating.items[1].unitCost.returned"
+                "houses.design.waterHeating.items[1].unitCost.split.material",
+                "houses.design.waterHeating.items[1].unitCost.used"
               ]
             },
             "labour": {
               "value": 180,
               "unit": "$/dwelling unit",
               "kind": "calculated",
-              "formula": "M8",
+              "formula": "M9",
               "of": [
-                "houses.design.waterHeating.items[1].unitCost.returned"
+                "houses.design.waterHeating.items[1].unitCost.split.labour",
+                "houses.design.waterHeating.items[1].unitCost.used"
               ]
             }
           }

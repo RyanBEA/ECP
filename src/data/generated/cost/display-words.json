@@ -17,6 +17,15 @@
       "text": "once per house"
     }
   },
+  "category_names": {
+    "aboveGroundWalls": "Above-ground walls",
+    "belowGradeWalls": "Below-grade walls",
+    "windowsDoors": "Windows and doors",
+    "airtightness": "Airtightness",
+    "ventilation": "Ventilation",
+    "waterHeating": "Water heating",
+    "heatedVolume": "Heated volume"
+  },
   "sign_words": {
     "more": "more",
     "less": "less",
@@ -31,6 +40,7 @@
   },
   "pick_words": {
     "belowGradeWalls": "RSI {rsi} below-grade wall",
+    "costedAs": "{pick}, costed as: {wall}",
     "windowsDoors": "U {u} windows and doors",
     "airtightness": "{ach} ACH at 50 Pa",
     "airtightnessUntested": "Not tested",

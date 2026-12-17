@@ -133,7 +133,7 @@ describe('edge cases', () => {
   it('heated volume is listed as not costed, with no figure, in no share, count or sum', async () => {
     const r = await runWorked({ aboveGroundWalls: { kind: 'built', wall: wood() } })
     const h = r.display.categories.find((c) => c.id === 'heatedVolume')
-    expect(h).toEqual({ id: 'heatedVolume', status: 'notCosted', reason: 'earns points; not costed', picked: false, bar: false, hollow: false })
+    expect(h).toMatchObject({ id: 'heatedVolume', status: 'notCosted', reason: 'earns points; not costed', picked: false, bar: false, hollow: false })
     expect(r.display.pickedCount.value).toBe(1)
     expect(r.display.categories.filter((c) => c.figure).reduce((s, c) => s + c.figure.value, 0)).toBe(r.display.headline.figure.value)
   })

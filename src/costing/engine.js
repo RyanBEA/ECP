@@ -280,7 +280,7 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
     settings: Object.fromEntries(SETTINGS.map(([name, key, unit]) =>
       [name, builtInValue(builtIn.settings[key], unit, builtIn.source('settings', key))])),
   }
-  return { ...record, display: buildDisplay(record, builtIn.displayWords) }
+  return { ...record, display: buildDisplay(record, builtIn.displayWords, { walls: builtIn.assumedWalls }) }
 }
 
 // ---- Every category, per house (cost tab design 5.3 to 5.7) -------------------------------------------
