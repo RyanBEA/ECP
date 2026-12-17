@@ -24,6 +24,7 @@ const worked = {
 }
 const runWorked = (designPicks, extra = {}) => costResolvedHouse(worked, { baselineId: 'typicalTier2', designPicks, ...extra })
 const UNIT = builtIn.settings.rounding_unit_dollars
+const DETAIL = builtIn.settings.detail_rounding_unit_dollars
 
 describe('the display of the worked house, one wall picked', () => {
   let r, d
@@ -52,10 +53,12 @@ describe('the display of the worked house, one wall picked', () => {
 
   it('the wall shows its two house totals, the baseline rounded and the design as baseline plus the shown difference', () => {
     const t = d.detail.aboveGroundWalls.totals
-    expect(t.baseline.value).toBe(roundForDisplay(28281.33, UNIT))
-    expect(t.difference.value).toBe(5000)
-    expect(t.design.value).toBe(t.baseline.value + 5000)
-    expect(Math.abs(t.design.value - 33083.82)).toBeLessThanOrEqual(1.5 * UNIT)
+    // Inside an opened category figures are shown to $50 (Ryan, 2026-12-17); the list keeps $500.
+    expect(t.baseline.value).toBe(roundForDisplay(28281.33, DETAIL))
+    expect(t.difference.value).toBe(4800)
+    expect(t.design.value).toBe(t.baseline.value + 4800)
+    expect(Math.abs(t.design.value - 33083.82)).toBeLessThanOrEqual(1.5 * DETAIL)
+    expect(d.categories.find((c) => c.id === 'aboveGroundWalls').figure.value).toBe(5000)
   })
 
   it('its quantity line is in words from the built-in file', () => {
@@ -67,8 +70,8 @@ describe('the display of the worked house, one wall picked', () => {
   it('made-of rows: changed ones only, largest first, rounded by M9 to the category figure, the rest listed as unchanged', () => {
     const m = d.detail.aboveGroundWalls.madeOf
     expect(m.rows.map((x) => x.slot)).toEqual(['continuousInsulation', 'strapping'])
-    expect(m.rows.map((x) => x.difference.value)).toEqual([3000, 2000])
-    expect(m.rows.reduce((s, x) => s + x.difference.value, 0)).toBe(5000)
+    expect(m.rows.map((x) => x.difference.value)).toEqual([2750, 2050])
+    expect(m.rows.reduce((s, x) => s + x.difference.value, 0)).toBe(4800)
     expect(m.rows[0].unitDifference.value).toBe(1.3)
     expect(m.rows[1]).toMatchObject({ onlyIn: 'design' })
     expect(m.unchanged.map((x) => x.slot)).toContain('framing')
@@ -78,7 +81,7 @@ describe('the display of the worked house, one wall picked', () => {
   it('the worked wall shows a material and labour pair that adds up to its figure', () => {
     const s = d.detail.aboveGroundWalls.split
     expect(s.available).toBe(true)
-    expect(s.material.value + s.labour.value).toBe(5000)
+    expect(s.material.value + s.labour.value).toBe(4800)
   })
 
   it('a category with an item lacking a split shows totals only, and says why', async () => {
@@ -264,24 +267,26 @@ describe('200 seeded pick sets on the worked house, own prices among them', () =
       for (const [category, detail] of Object.entries(d.detail)) {
         const shown = detail.totals.difference.value
         const exact = r.differences[category].exact.value
-        // The made-of rows add up to the category figure, each within one unit of its exact figure.
+        // Inside an opened category every figure is to $50: within one unit of its exact figure.
+        expect(Math.abs(shown - exact), `${label} ${category} difference`).toBeLessThanOrEqual(DETAIL / 2 + 1e-6)
+        expect(Math.abs(shown % DETAIL)).toBe(0)
+        // The made-of rows add up to the category's shown difference, each within one unit of its exact figure.
         expect(detail.madeOf.rows.reduce((s, x) => s + x.difference.value, 0), `${label} ${category} rows`).toBeCloseTo(shown, 6)
         for (const row of detail.madeOf.rows) {
           const source = r.differences[category].madeOf.find((m) => m.slot === row.slot && m.instance === row.instance)
-          expect(Math.abs(row.difference.value - source.difference.value), `${label} ${category} ${row.slot}`).toBeLessThanOrEqual(UNIT + 1e-6)
+          expect(Math.abs(row.difference.value - source.difference.value), `${label} ${category} ${row.slot}`).toBeLessThanOrEqual(DETAIL + 1e-6)
         }
-        // The two house totals: baseline within half a unit, design within a unit and a half, and they subtract to the figure.
+        // The two house totals: baseline within half a unit, design within one and a half ($75), and they subtract to the figure.
         const b = r.houses.baseline[category].cost.value
         const ds = r.houses.design[category].cost.value
-        expect(Math.abs(detail.totals.baseline.value - b)).toBeLessThanOrEqual(UNIT / 2 + 1e-6)
-        expect(Math.abs(detail.totals.design.value - ds), `${label} ${category} design`).toBeLessThanOrEqual(1.5 * UNIT + 1e-6)
+        expect(Math.abs(detail.totals.baseline.value - b)).toBeLessThanOrEqual(DETAIL / 2 + 1e-6)
+        expect(Math.abs(detail.totals.design.value - ds), `${label} ${category} design`).toBeLessThanOrEqual(1.5 * DETAIL + 1e-6)
         expect(detail.totals.design.value - detail.totals.baseline.value).toBeCloseTo(shown, 6)
-        expect(Math.abs(shown - exact)).toBeLessThanOrEqual(UNIT + 1e-6)
-        // The material and labour pair adds up to the category figure.
+        // The material and labour pair adds up to the shown difference.
         if (detail.split.available) {
           pairs++
           expect(detail.split.material.value + detail.split.labour.value, `${label} ${category} pair`).toBeCloseTo(shown, 6)
-          expect(Math.abs(detail.split.material.value - r.differences[category].split.material.value)).toBeLessThanOrEqual(UNIT + 1e-6)
+          expect(Math.abs(detail.split.material.value - r.differences[category].split.material.value)).toBeLessThanOrEqual(DETAIL + 1e-6)
         }
       }
       ownSeen += d.ownPricesInUse.value

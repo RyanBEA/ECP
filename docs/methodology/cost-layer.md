@@ -243,10 +243,20 @@ For a list of figures that must add up to a figure already shown:
    (ties: the larger exact figure in absolute terms first, then list order)
 ```
 
-Every figure ends within one unit of its exact value. Used for: the categories against the headline; an
-opened category's "made of" rows against the category; its material and labour pair against the category.
-An opened category's two house totals: the baseline's total is rounded to the unit, and this design's is that
-plus the shown difference, so this design's total can be up to one and a half units from exact.
+Every figure ends within one unit of its exact value. Used for: the categories against the headline (the
+rounding unit, $500 today); and, inside an opened category, the "made of" rows and the material and labour pair
+against the category's difference as that opened view shows it.
+
+**Inside an opened category the unit is $50** (Ryan, 2026-12-17; `detail_rounding_unit_dollars` in
+`data/cost/settings.yaml`), so a row's total sits near its own per-unit figure. In an opened category:
+
+- the difference is the exact difference rounded to the nearest $50 by M4 (a half rounds away from zero);
+- the baseline's total is rounded to the nearest $50, and this design's total is that plus the shown difference,
+  so this design's total can be up to $75 (one and a half units) from exact;
+- the made-of rows add up, by M9 at $50, to that $50 difference, and the material and labour pair likewise.
+
+The category's line in the list stays at the $500 unit and still adds up to the headline, so an opened
+category's difference may differ from its line in the list.
 
 Worked, unit $500, three categories of +$4,802.49, +$1,210.00 and +$620.00 (exact headline $6,632.49, shown
 by M4 as +$6,500): rounded down, $4,500, $1,000 and $500 (remainders $302.49, $210.00, $120.00) make $6,000.

@@ -43,6 +43,7 @@ const SETTINGS_SCHEMA = {
   construction_context: 'string',
   wall_takeoff_unit: 'string',
   rounding_unit_dollars: 'number',
+  detail_rounding_unit_dollars: 'number',
   hrv_max_airflow_ls_by_bedrooms: 'mapping',
   hrv_size_classes_ls: 'list',
 }
@@ -55,6 +56,7 @@ const checkRange = (file, key, value, ok, rule) => {
 function validateSettings(file, data) {
   checkObject(file, '', data, SETTINGS_SCHEMA)
   checkRange(file, 'rounding_unit_dollars', data.rounding_unit_dollars, (v) => v > 0, 'above 0')
+  checkRange(file, 'detail_rounding_unit_dollars', data.detail_rounding_unit_dollars, (v) => v > 0 && v <= data.rounding_unit_dollars, 'above 0 and no more than rounding_unit_dollars')
   const table = data.hrv_max_airflow_ls_by_bedrooms
   for (const [k, v] of Object.entries(table)) {
     checkRange(file, `hrv_max_airflow_ls_by_bedrooms.${k}`, Number(k), (n) => Number.isInteger(n) && n > 0, 'a whole number above 0')
@@ -466,11 +468,12 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'foundation_words.', data.foundation_words, { basement: 'string', crawlSpace: 'string', slab: 'string' })
   const p = data.pick_words
   checkObject(file, 'pick_words.', p, {
-    belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string', costedAs: 'string',
+    belowGradeWalls: 'string', windowsDoors: 'string', airtightness: 'string', airtightnessUntested: 'string', costedAs: 'string', costedWall: 'mapping',
     ventilation: 'string', ventilationByFoundation: 'string', ventilationVariant: 'string', ventilationVariantJoin: 'string',
     foundationJoin: 'string', belowGradeByFoundation: 'string', noBelowGrade: 'mapping', waterHeating: 'mapping', wall: 'mapping',
   })
   checkObject(file, 'pick_words.noBelowGrade.', p.noBelowGrade, { slab: 'string', crawlSpace: 'string' })
+  checkObject(file, 'pick_words.costedWall.', p.costedWall, { wood_single: 'string', wood_doubleStud: 'string', steel: 'string', icf: 'string' })
   checkObject(file, 'pick_words.waterHeating.', p.waterHeating, { electricTank: 'string', dhwElectric: 'string', dhwGas: 'string' })
   checkObject(file, 'pick_words.wall.', p.wall, {
     rsiLevel: 'string', wood_single: 'string', wood_doubleStud: 'string', steel: 'string', icf: 'string', cavity: 'string',

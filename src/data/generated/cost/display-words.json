@@ -54,6 +54,12 @@
       "slab": "No below-grade wall on a slab",
       "crawlSpace": "No below-grade wall on a vented crawl space"
     },
+    "costedWall": {
+      "wood_single": "single-stud wood wall",
+      "wood_doubleStud": "double-stud wood wall",
+      "steel": "steel-frame wall",
+      "icf": "ICF wall"
+    },
     "waterHeating": {
       "electricTank": "Electric storage tank",
       "dhwElectric": "Heat pump water heater, EF {value}",

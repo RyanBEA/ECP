@@ -6,7 +6,7 @@ import roundToAddUp from './roundToAddUp.js'
 import roundForDisplay from './roundForDisplay.js'
 import { ownPriceKey } from './ownPrices.js'
 import baselineVentilationSre from '../baselineVentilation.js'
-import { describePick, fill } from './pickWords.js'
+import { describePick, describeWallInSentence, fill } from './pickWords.js'
 import { calculated, builtInValue, sent } from '../values.js'
 
 const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
@@ -34,7 +34,6 @@ function quantityLine(lines, words) {
   return { text: [...byUnit.keys()].map((u) => words.quantity_words[u].text).join(' and '), of: [] }
 }
 
-const lowerFirst = (text) => (/^[A-Z][a-z-]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text)
 const signOf = (value) => (value > 0 ? 'more' : value < 0 ? 'less' : 'same')
 
 // record: the record without its display; words: data/cost/display-words.yaml; assumed: { walls: the assumed
@@ -45,6 +44,9 @@ export default function buildDisplay(record, words, assumed) {
   const signed = (value) => { const sign = signOf(value); return { sign, signWord: signWordOf(sign) } }
   const unit = record.settings.roundingUnitDollars.value
   const unitPath = 'settings.roundingUnitDollars'
+  // Inside an opened category figures are shown to this finer unit (Ryan, 2026-12-17).
+  const detailUnit = record.settings.detailRoundingUnitDollars.value
+  const detailUnitPath = 'settings.detailRoundingUnitDollars'
   const picks = record.inputs.designPicks.value
   const exactPath = (category) => `differences.${category}.exact`
 
@@ -73,8 +75,8 @@ export default function buildDisplay(record, words, assumed) {
       const pick = house === 'design' ? picks[category] ?? baselinePick(category) : baselinePick(category)
       let wall
       if (category === 'aboveGroundWalls' && pick.kind === 'rsiLevel') {
-        wall = lowerFirst(describePick(category, { kind: 'built', wall: assumed.walls.find((w) => w.rsiLevel === pick.rsi).wall }, words))
-      } else if (category === 'belowGradeWalls') {
+        wall = describeWallInSentence(assumed.walls.find((w) => w.rsiLevel === pick.rsi).wall, words)
+      } else if (category === 'belowGradeWalls' && record.houses[house][category].items) {
         wall = record.houses[house][category].items.map((l) => l.description).join(words.pick_words.wall.join)
       }
       if (wall !== undefined) out[house] = fill(words.pick_words.costedAs, { pick: describePick(category, pick, words), wall })
@@ -123,14 +125,15 @@ export default function buildDisplay(record, words, assumed) {
   for (const category of costedIds) {
     const diff = record.differences[category]
     const lines = Object.fromEntries(HOUSES.map((h) => [h, record.houses[h][category][collection(category)]]))
-    const figure = figureOf(category)
+    // The category's difference as its opened view shows it: nearest $50, as M4 does for the headline.
+    const figure = calculated(roundForDisplay(diff.exact.value, detailUnit), '$', 'M4', [exactPath(category), detailUnitPath])
 
-    const baselineTotal = calculated(roundForDisplay(record.houses.baseline[category].cost.value, unit), '$', 'M4', [`houses.baseline.${category}.cost`, unitPath])
-    const designTotal = calculated(cents(baselineTotal.value + figure.value), '$', 'M9', [`houses.baseline.${category}.cost`, unitPath, 'differences.house.display'])
+    const baselineTotal = calculated(roundForDisplay(record.houses.baseline[category].cost.value, detailUnit), '$', 'M4', [`houses.baseline.${category}.cost`, detailUnitPath])
+    const designTotal = calculated(cents(baselineTotal.value + figure.value), '$', 'M9', [`houses.baseline.${category}.cost`, detailUnitPath, exactPath(category)])
 
     const changed = diff.madeOf.map((row, at) => ({ row, at })).filter(({ row }) => !row.same)
       .sort((a, b) => Math.abs(b.row.difference.value) - Math.abs(a.row.difference.value) || a.at - b.at)
-    const rounded = roundToAddUp(changed.map(({ row }) => row.difference.value), figure.value, unit)
+    const rounded = roundToAddUp(changed.map(({ row }) => row.difference.value), figure.value, detailUnit)
     const lineOf = (house, row) => lines[house].find((l) => l.slot === row.slot && (l.instance ?? '') === (row.instance ?? ''))
     const keyOfLine = (l) => (l ? ownPriceKey({ from: l.from.value, item: { context: l.item.value.context } }) : null)
     const madeOf = {
@@ -146,15 +149,15 @@ export default function buildDisplay(record, words, assumed) {
         ownPrice: Object.fromEntries(HOUSES.map((h) => [h, lineOf(h, row)?.unitCost.own !== undefined])),
         keys: Object.fromEntries(HOUSES.map((h) => [h, keyOfLine(lineOf(h, row))])),
         unitDifference: calculated(cents(row.unitDifference.value), row.unitDifference.unit, 'M9', [`differences.${category}.madeOf[${at}].unitDifference`]),
-        difference: calculated(rounded[i], '$', 'M9', [...changed.map(({ at: k }) => `differences.${category}.madeOf[${k}].difference`), `differences.${category}.exact`, unitPath]),
+        difference: calculated(rounded[i], '$', 'M9', [...changed.map(({ at: k }) => `differences.${category}.madeOf[${k}].difference`), `differences.${category}.exact`, detailUnitPath]),
       })),
       unchanged: diff.madeOf.filter((row) => row.same).map((row) => compact({ slot: row.slot, instance: row.instance, description: row.description })),
     }
 
     let split
     if (diff.split.available) {
-      const [material, labour] = roundToAddUp([diff.split.material.value, diff.split.labour.value], figure.value, unit)
-      const of = [`differences.${category}.split.material`, `differences.${category}.split.labour`, ...[figure].flatMap((f) => f.of)]
+      const [material, labour] = roundToAddUp([diff.split.material.value, diff.split.labour.value], figure.value, detailUnit)
+      const of = [`differences.${category}.split.material`, `differences.${category}.split.labour`, ...figure.of]
       split = { available: true, material: calculated(material, '$', 'M9', of), labour: calculated(labour, '$', 'M9', of) }
     } else {
       split = { available: false, reason: diff.split.reason }
@@ -172,7 +175,7 @@ export default function buildDisplay(record, words, assumed) {
       const usedCents = cents(used.value)
       // A pair of per-unit prices to the cent must add to the total shown: M9 at a cent, from the unrounded parts.
       const pair = (split, total) => (split ? roundToAddUp([split.material.value, split.labour.value], total, 0.01, { grain: 1e-6 }) : null)
-      const at2 = (name, value, unitLabel, of) => calculated(value, unitLabel, 'M9', of)
+      const at2 = (value, unitLabel, of) => calculated(value, unitLabel, 'M9', of)
       const [material, labour] = pair(line.unitCost.split, usedCents) ?? []
       const perInchPair = depth !== undefined && line.unitCost.split
         ? roundToAddUp([line.unitCost.split.material.value / depth, line.unitCost.split.labour.value / depth], cents(used.value / depth), 0.01, { grain: 1e-6 })
@@ -185,19 +188,19 @@ export default function buildDisplay(record, words, assumed) {
         instance: line.instance,
         description: line.description,
         houses: [house],
-        used: at2('used', usedCents, used.unit, [`${at}.used`]),
-        total: at2('total', usedCents, used.unit, [`${at}.used`]),
-        returned: line.unitCost.returned === null ? null : at2('returned', cents(line.unitCost.returned.value), line.unitCost.returned.unit, [`${at}.returned`]),
-        material: material === undefined ? undefined : at2('material', material, used.unit, [`${at}.split.material`, `${at}.used`]),
-        labour: labour === undefined ? undefined : at2('labour', labour, used.unit, [`${at}.split.labour`, `${at}.used`]),
+        used: at2(usedCents, used.unit, [`${at}.used`]),
+        total: at2(usedCents, used.unit, [`${at}.used`]),
+        returned: line.unitCost.returned === null ? null : at2(cents(line.unitCost.returned.value), line.unitCost.returned.unit, [`${at}.returned`]),
+        material: material === undefined ? undefined : at2(material, used.unit, [`${at}.split.material`, `${at}.used`]),
+        labour: labour === undefined ? undefined : at2(labour, used.unit, [`${at}.split.labour`, `${at}.used`]),
         own: line.unitCost.own,
         ownIgnored: line.unitCost.ownIgnored,
         noEstimate: line.unitCost.noEstimate,
         perInch: depth === undefined ? undefined : {
           depthIn: sent(depth, 'in'),
-          used: at2('used', cents(used.value / depth), `${used.unit}/in`, [`${at}.used`]),
-          material: perInchPair && at2('material', perInchPair[0], `${used.unit}/in`, [`${at}.split.material`, `${at}.used`]),
-          labour: perInchPair && at2('labour', perInchPair[1], `${used.unit}/in`, [`${at}.split.labour`, `${at}.used`]),
+          used: at2(cents(used.value / depth), `${used.unit}/in`, [`${at}.used`]),
+          material: perInchPair && at2(perInchPair[0], `${used.unit}/in`, [`${at}.split.material`, `${at}.used`]),
+          labour: perInchPair && at2(perInchPair[1], `${used.unit}/in`, [`${at}.split.labour`, `${at}.used`]),
         },
       }))
     }))

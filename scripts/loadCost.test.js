@@ -22,6 +22,7 @@ describe('loadCost', () => {
       construction_context: 'new_construction',
       wall_takeoff_unit: 'per_sqft_wall',
       rounding_unit_dollars: 500,
+      detail_rounding_unit_dollars: 50,
       hrv_max_airflow_ls_by_bedrooms: { 1: 24, 2: 28, 3: 32, 4: 38, 5: 45 },
       hrv_size_classes_ls: [30, 45, 75],
     })

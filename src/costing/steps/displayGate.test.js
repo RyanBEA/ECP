@@ -158,6 +158,17 @@ describe('finding 8: an RSI pick says which wall it was costed as', () => {
     expect(p.design).toContain(r.houses.design.belowGradeWalls.items[0].description)
   })
 
+  it('no costedAs, and no opened category at all, for a below-grade pick that does not apply', async () => {
+    const r = await costResolvedHouse({ ...worked, foundation: 'slab' }, { baselineId: 'typicalTier2', designPicks: { belowGradeWalls: { rsi: 3.09 } } })
+    expect(r.display.categories.find((c) => c.id === 'belowGradeWalls').status).toBe('notApplicable')
+    expect(r.display.detail.belowGradeWalls).toBeUndefined()
+  })
+
+  it('the words come as written in the YAML, with no case change in code', async () => {
+    const r = await run({ aboveGroundWalls: { kind: 'rsiLevel', rsi: 3.96 } })
+    expect(r.display.detail.aboveGroundWalls.costedAs.design).toContain('costed as: single-stud wood wall,')
+  })
+
   it('a built wall and the other cards are described as before', async () => {
     const r = await run(ALL)
     expect(r.display.detail.aboveGroundWalls.costedAs).toEqual({})

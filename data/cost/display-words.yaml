@@ -54,6 +54,12 @@ pick_words:
   noBelowGrade:
     slab: No below-grade wall on a slab
     crawlSpace: No below-grade wall on a vented crawl space
+  # The kind of wall as it reads after "costed as:" in the middle of a sentence.
+  costedWall:
+    wood_single: single-stud wood wall
+    wood_doubleStud: double-stud wood wall
+    steel: steel-frame wall
+    icf: ICF wall
   # Water heaters by the key's first part; {value} is the number after the bar.
   waterHeating:
     electricTank: Electric storage tank

@@ -100,7 +100,7 @@ function houseRecord(prepared, costed, house) {
 
 const SETTINGS = [
   ['region', 'region', null], ['year', 'year', null], ['constructionContext', 'construction_context', null],
-  ['wallTakeoffUnit', 'wall_takeoff_unit', null], ['roundingUnitDollars', 'rounding_unit_dollars', '$'],
+  ['wallTakeoffUnit', 'wall_takeoff_unit', null], ['roundingUnitDollars', 'rounding_unit_dollars', '$'], ['detailRoundingUnitDollars', 'detail_rounding_unit_dollars', '$'],
 ]
 
 // The wall half of the record: piece 1's layer-level above-ground record, from the wall's answers.

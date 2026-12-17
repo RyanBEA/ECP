@@ -6,6 +6,9 @@ year: 2026
 construction_context: new_construction
 wall_takeoff_unit: per_sqft_wall
 rounding_unit_dollars: 500
+# Inside an opened category its figures are shown to this unit (Ryan, 2026-12-17); the headline and the
+# category list keep rounding_unit_dollars.
+detail_rounding_unit_dollars: 50
 # NBC Table 9.32.3.3 maximum airflow (L/s) by bedrooms, and the HRV size classes (L/s) priced.
 hrv_max_airflow_ls_by_bedrooms:
   1: 24

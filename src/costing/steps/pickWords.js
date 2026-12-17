@@ -5,9 +5,9 @@
 
 export const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key]))
 
-function wallWords(wall, w) {
+function wallWords(wall, w, kinds = w) {
   const kind = wall.wallType === 'wood' ? `wood_${wall.assemblyType === 'doubleStud' ? 'doubleStud' : 'single'}` : wall.wallType
-  const parts = [w[kind]]
+  const parts = [kinds[kind]]
   if (wall.wallType === 'icf') parts.push(fill(w.icfForm, wall))
   else if (wall.assemblyType === 'doubleStud') parts.push(fill(w.doubleStudFill, wall))
   else if (wall.cavityType) parts.push(fill(w.cavity, wall))
@@ -15,6 +15,9 @@ function wallWords(wall, w) {
   if (wall.hasServiceWall) parts.push(w.service)
   return parts.join(w.join)
 }
+
+// A built wall's words as they read inside a sentence ("costed as: single-stud wood wall, ...").
+export const describeWallInSentence = (wall, words) => wallWords(wall, words.pick_words.wall, words.pick_words.costedWall)
 
 export function describePick(category, pick, words) {
   const p = words.pick_words
