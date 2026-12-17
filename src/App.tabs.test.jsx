@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import App from './App'
 
@@ -23,7 +23,14 @@ function pointsDom(container) {
 
 describe('Points tab content', () => {
   beforeEach(() => {
+    // PrintSummary prints today's date; freeze it so the snapshot holds on any day.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-17T12:00:00'))
     window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('renders the same DOM as before the tab bar', () => {
