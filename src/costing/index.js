@@ -3,6 +3,7 @@ import { getUnitCosts } from '../costSystem/index.js'
 import { prepare, calculate } from './engine.js'
 
 export { CostSystemUnreachableError } from '../costSystem/index.js'
+export { InvalidHouseDetailsError } from './errors.js'
 
 // { houseDetails, designPicks, baselineId } -> Promise<record>. Asks the cost system once per house
 // that has items to price (design first, then baseline); rejects without a partial record if it cannot.

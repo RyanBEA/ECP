@@ -25,7 +25,7 @@ const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 const isString = (v) => typeof v === 'string' && v.length > 0
 
 // A schema is { key: type } where every key is required. Types: 'string' | 'integer' | 'number'.
-const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject }
+const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject, mapping: isObject }
 
 function checkObject(file, where, value, schema) {
   if (!isObject(value)) throw new Error(`${file}: ${where} must be a mapping`)
@@ -79,12 +79,84 @@ function validateSettings(file, data) {
   checkRange(file, 'rounding_unit_dollars', data.rounding_unit_dollars, (v) => v > 0, 'above 0')
 }
 
+const STORED_HOUSE_SCHEMA = {
+  id: 'string',
+  frontageFt: 'number',
+  depthFt: 'number',
+  storeyHeightFt: 'number',
+  rimJoistHeightFt: 'number',
+  basementWallHeightFt: 'number',
+  partyWalls: 'integer',
+  exteriorDoors: 'integer',
+  bedrooms: 'integer',
+  tankSizeGal: 'number',
+  floorAreaSqFt: 'number',
+}
+const HOUSE_TYPES = ['singleDetached', 'rowEnd', 'rowMiddle']
+const WINDOWS_BANDS = ['fewer', 'typical', 'more']
+
+// A stored house's storeys come from its id: "<houseType>.<storeys>.<sizeBand>" or "miniHome".
+function storedHouseStoreys(file, id) {
+  if (id === 'miniHome') return 1
+  const m = /^(singleDetached|rowEnd|rowMiddle)\.([12])\.(under2000|atLeast2000)$/.exec(id)
+  if (!m) throw new Error(`${file}: stored house "${id}" is not <houseType>.<storeys>.<sizeBand> or miniHome`)
+  return Number(m[2])
+}
+
 function validateHouseDefaults(file, data) {
-  if (!isObject(data)) throw new Error(`${file}: must be a mapping of house type to details`)
-  for (const [houseType, details] of Object.entries(data)) {
-    checkObject(file, `${houseType}.`, details, HOUSE_SCHEMA)
+  if (!isObject(data)) throw new Error(`${file}: must be a mapping`)
+  const { legacy, ...current } = data
+  checkObject(file, '', current, {
+    sizeThresholdSqFt: 'mapping', windowsFractions: 'mapping', areaPerDoorSqFt: 'number', houses: 'mapping',
+  })
+  checkObject(file, 'sizeThresholdSqFt.', current.sizeThresholdSqFt,
+    Object.fromEntries(HOUSE_TYPES.map((t) => [t, 'number'])))
+  checkObject(file, 'windowsFractions.', current.windowsFractions,
+    Object.fromEntries(WINDOWS_BANDS.map((b) => [b, 'number'])))
+  for (const [band, fraction] of Object.entries(current.windowsFractions)) {
+    checkRange(file, `windowsFractions.${band}`, fraction, (v) => v >= 0 && v < 1, 'at least 0 and below 1')
+  }
+  checkRange(file, 'areaPerDoorSqFt', current.areaPerDoorSqFt, (v) => v > 0, 'above 0')
+  const { fewer } = current.windowsFractions
+  for (const [id, house] of Object.entries(current.houses)) {
+    const where = `houses.${id}.`
+    checkObject(file, where, house, STORED_HOUSE_SCHEMA)
+    if (house.id !== id) throw new Error(`${file}: key "${where}id" must be "${id}"`)
+    const storeys = storedHouseStoreys(file, id)
+    for (const key of ['frontageFt', 'depthFt', 'storeyHeightFt', 'basementWallHeightFt', 'tankSizeGal', 'floorAreaSqFt']) {
+      checkRange(file, `${where}${key}`, house[key], (v) => v > 0, 'above 0')
+    }
+    checkRange(file, `${where}rimJoistHeightFt`, house.rimJoistHeightFt, (v) => v >= 0, '0 or more')
+    checkRange(file, `${where}partyWalls`, house.partyWalls, (v) => v >= 0 && v <= 2, '0, 1 or 2')
+    checkRange(file, `${where}exteriorDoors`, house.exteriorDoors, (v) => v >= 0, '0 or more')
+    checkRange(file, `${where}bedrooms`, house.bedrooms, (v) => v >= 1 && v <= 5, 'from 1 to 5')
+    const product = house.frontageFt * house.depthFt * storeys
+    if (house.floorAreaSqFt !== product) {
+      throw new Error(`${file}: key "${where}floorAreaSqFt" is ${house.floorAreaSqFt} but frontageFt x depthFt x storeys is ${product}`)
+    }
+    const perimeter = 2 * (house.frontageFt + house.depthFt) - house.partyWalls * house.depthFt
+    const openings = perimeter * storeys * house.storeyHeightFt * fewer
+    const doors = house.exteriorDoors * current.areaPerDoorSqFt
+    if (!(openings > doors)) {
+      throw new Error(`${file}: "${where.slice(0, -1)}" has door area ${doors} sq ft, not below its openings ${openings} sq ft at the fewer windows band`)
+    }
+  }
+  for (const type of ['singleDetached', 'rowEnd', 'rowMiddle']) {
+    for (const storeys of [1, 2]) {
+      for (const band of ['under2000', 'atLeast2000']) {
+        if (!(`${type}.${storeys}.${band}` in current.houses)) {
+          throw new Error(`${file}: missing required key "houses.${type}.${storeys}.${band}"`)
+        }
+      }
+    }
+  }
+  if (!('miniHome' in current.houses)) throw new Error(`${file}: missing required key "houses.miniHome"`)
+  // Piece 1's worked house, read only by resolveHouseDetails (removed in Task 8).
+  if (!isObject(legacy)) throw new Error(`${file}: missing required key "legacy"`)
+  for (const [houseType, details] of Object.entries(legacy)) {
+    checkObject(file, `legacy.${houseType}.`, details, HOUSE_SCHEMA)
     for (const [key, [ok, rule]] of Object.entries(HOUSE_RANGES)) {
-      checkRange(file, `${houseType}.${key}`, details[key], ok, rule)
+      checkRange(file, `legacy.${houseType}.${key}`, details[key], ok, rule)
     }
   }
 }

@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest'
 import { mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { loadCost } from './loadCost.js'
+import { load, dump } from 'js-yaml'
+import { readFileSync } from 'fs'
+import { loadCost, defaultCostDir } from './loadCost.js'
 
 function tempDirWith(filename, text) {
   const dir = mkdtempSync(join(tmpdir(), 'loadcost-'))
@@ -18,12 +20,11 @@ const settings = (over = {}) => {
   }
   return Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('\n') + '\n'
 }
+// The real house-defaults file with the legacy worked house changed by `over`.
 const house = (over = {}) => {
-  const v = {
-    storeys: 2, footprintLengthFt: 33, footprintWidthFt: 30, storeyHeightFt: 9,
-    glazingFraction: 0.17, rimJoistCount: 2, rimJoistHeightFt: 1, ...over,
-  }
-  return 'singleDetached:\n' + Object.entries(v).map(([k, x]) => `  ${k}: ${x}`).join('\n') + '\n'
+  const data = load(readFileSync(join(defaultCostDir, 'house-defaults.yaml'), 'utf8'))
+  Object.assign(data.legacy.singleDetached, over)
+  return dump(data)
 }
 
 describe('loader ranges', () => {
@@ -44,12 +45,12 @@ describe('loader ranges', () => {
     ['storeyHeightFt', 0], ['rimJoistHeightFt', -1],
   ])('rejects house default %s = %s, naming the key', (key, value) => {
     const dir = tempDirWith('house-defaults.yaml', house({ [key]: value }))
-    expect(() => loadCost(dir)).toThrow(new RegExp(`house-defaults\\.yaml.*singleDetached\\.${key}`))
+    expect(() => loadCost(dir)).toThrow(new RegExp(`house-defaults\\.yaml.*legacy\\.singleDetached\\.${key}`))
   })
 
   it('accepts storeys of 1.5 and a rim joist count of 0', () => {
     const dir = tempDirWith('house-defaults.yaml', house({ storeys: 1.5, rimJoistCount: 0 }))
-    expect(loadCost(dir).houseDefaults.singleDetached.storeys).toBe(1.5)
+    expect(loadCost(dir).houseDefaults.legacy.singleDetached.storeys).toBe(1.5)
   })
 
   it('rejects a negative continuous insulation threshold', () => {

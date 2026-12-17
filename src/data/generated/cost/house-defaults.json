@@ -1,11 +1,195 @@
 {
-  "singleDetached": {
-    "storeys": 2,
-    "footprintLengthFt": 33,
-    "footprintWidthFt": 30,
-    "storeyHeightFt": 9,
-    "glazingFraction": 0.17,
-    "rimJoistCount": 2,
-    "rimJoistHeightFt": 1
+  "sizeThresholdSqFt": {
+    "singleDetached": 2000,
+    "rowEnd": 2000,
+    "rowMiddle": 2000
+  },
+  "windowsFractions": {
+    "fewer": 0.14,
+    "typical": 0.195,
+    "more": 0.25
+  },
+  "areaPerDoorSqFt": 20,
+  "houses": {
+    "singleDetached.1.under2000": {
+      "id": "singleDetached.1.under2000",
+      "frontageFt": 40,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 0,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1200
+    },
+    "singleDetached.2.under2000": {
+      "id": "singleDetached.2.under2000",
+      "frontageFt": 33,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 0,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1980
+    },
+    "singleDetached.1.atLeast2000": {
+      "id": "singleDetached.1.atLeast2000",
+      "frontageFt": 56,
+      "depthFt": 40,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 0,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2240
+    },
+    "singleDetached.2.atLeast2000": {
+      "id": "singleDetached.2.atLeast2000",
+      "frontageFt": 40,
+      "depthFt": 32,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 0,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2560
+    },
+    "rowEnd.1.under2000": {
+      "id": "rowEnd.1.under2000",
+      "frontageFt": 40,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 1,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1200
+    },
+    "rowEnd.2.under2000": {
+      "id": "rowEnd.2.under2000",
+      "frontageFt": 33,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 1,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1980
+    },
+    "rowEnd.1.atLeast2000": {
+      "id": "rowEnd.1.atLeast2000",
+      "frontageFt": 56,
+      "depthFt": 40,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 1,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2240
+    },
+    "rowEnd.2.atLeast2000": {
+      "id": "rowEnd.2.atLeast2000",
+      "frontageFt": 40,
+      "depthFt": 32,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 1,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2560
+    },
+    "rowMiddle.1.under2000": {
+      "id": "rowMiddle.1.under2000",
+      "frontageFt": 40,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 2,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1200
+    },
+    "rowMiddle.2.under2000": {
+      "id": "rowMiddle.2.under2000",
+      "frontageFt": 33,
+      "depthFt": 30,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 2,
+      "exteriorDoors": 2,
+      "bedrooms": 3,
+      "tankSizeGal": 50,
+      "floorAreaSqFt": 1980
+    },
+    "rowMiddle.1.atLeast2000": {
+      "id": "rowMiddle.1.atLeast2000",
+      "frontageFt": 56,
+      "depthFt": 40,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 2,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2240
+    },
+    "rowMiddle.2.atLeast2000": {
+      "id": "rowMiddle.2.atLeast2000",
+      "frontageFt": 40,
+      "depthFt": 32,
+      "storeyHeightFt": 9,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 2,
+      "exteriorDoors": 2,
+      "bedrooms": 4,
+      "tankSizeGal": 60,
+      "floorAreaSqFt": 2560
+    },
+    "miniHome": {
+      "id": "miniHome",
+      "frontageFt": 16,
+      "depthFt": 72,
+      "storeyHeightFt": 8,
+      "rimJoistHeightFt": 1,
+      "basementWallHeightFt": 8,
+      "partyWalls": 0,
+      "exteriorDoors": 2,
+      "bedrooms": 2,
+      "tankSizeGal": 40,
+      "floorAreaSqFt": 1152
+    }
+  },
+  "legacy": {
+    "singleDetached": {
+      "storeys": 2,
+      "footprintLengthFt": 33,
+      "footprintWidthFt": 30,
+      "storeyHeightFt": 9,
+      "glazingFraction": 0.17,
+      "rimJoistCount": 2,
+      "rimJoistHeightFt": 1
+    }
   }
 }

@@ -11,7 +11,9 @@ const FIELDS = {
 }
 
 export function resolveHouseDetails(houseDetails, builtIn) {
-  const validTypes = Object.keys(builtIn.houseDefaults)
+  // Piece 1's worked house lives under `legacy` (removed with this entry's move, Task 8).
+  const defaults = builtIn.houseDefaults.legacy ?? builtIn.houseDefaults
+  const validTypes = Object.keys(defaults)
   if (houseDetails === null || typeof houseDetails !== 'object' || Array.isArray(houseDetails)) {
     throw new Error(`houseDetails is required and must be an object with a houseType; valid house types: ${validTypes.join(', ')}`)
   }
@@ -25,7 +27,7 @@ export function resolveHouseDetails(houseDetails, builtIn) {
   const out = { houseType: { value: houseType, unit: null, kind: 'user' } }
   for (const [field, { unit, ok, rule }] of Object.entries(FIELDS)) {
     const supplied = houseDetails[field] !== undefined
-    const value = supplied ? houseDetails[field] : builtIn.houseDefaults[houseType][field]
+    const value = supplied ? houseDetails[field] : defaults[houseType][field]
     if (typeof value !== 'number' || !Number.isFinite(value) || !ok(value)) {
       throw new Error(`${field} must be a number ${rule}, got ${JSON.stringify(value)}`)
     }

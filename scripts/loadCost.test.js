@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest'
 import { mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { loadCost } from './loadCost.js'
+import { load, dump } from 'js-yaml'
+import { readFileSync } from 'fs'
+import { loadCost, defaultCostDir } from './loadCost.js'
 
 function tempDirWith(filename, text) {
   const dir = mkdtempSync(join(tmpdir(), 'loadcost-'))
@@ -21,17 +23,27 @@ describe('loadCost', () => {
       wall_takeoff_unit: 'per_sqft_wall',
       rounding_unit_dollars: 500,
     })
-    expect(c.houseDefaults).toEqual({
-      singleDetached: {
-        storeys: 2,
-        footprintLengthFt: 33,
-        footprintWidthFt: 30,
-        storeyHeightFt: 9,
-        glazingFraction: 0.17,
-        rimJoistCount: 2,
-        rimJoistHeightFt: 1,
-      },
+    expect(c.houseDefaults.sizeThresholdSqFt).toEqual({ singleDetached: 2000, rowEnd: 2000, rowMiddle: 2000 })
+    expect(c.houseDefaults.windowsFractions).toEqual({ fewer: 0.14, typical: 0.195, more: 0.25 })
+    expect(c.houseDefaults.areaPerDoorSqFt).toBe(20)
+    expect(Object.keys(c.houseDefaults.houses)).toHaveLength(13)
+    expect(c.houseDefaults.houses['singleDetached.2.under2000']).toEqual({
+      id: 'singleDetached.2.under2000',
+      frontageFt: 33,
+      depthFt: 30,
+      storeyHeightFt: 9,
+      rimJoistHeightFt: 1,
+      basementWallHeightFt: 8,
+      partyWalls: 0,
+      exteriorDoors: 2,
+      bedrooms: 3,
+      tankSizeGal: 50,
+      floorAreaSqFt: 1980,
     })
+    expect(c.houseDefaults.houses.miniHome).toMatchObject({
+      frontageFt: 16, depthFt: 72, storeyHeightFt: 8, bedrooms: 2, tankSizeGal: 40, floorAreaSqFt: 1152,
+    })
+    expect(c.houseDefaults.legacy.singleDetached.glazingFraction).toBe(0.17)
     expect(c.layerRules).toEqual({
       strapping: {
         adds: 'strapping',
@@ -69,5 +81,23 @@ describe('loadCost', () => {
       'strapping:\n  adds: strapping\n  description: 1x3 strapping\n  applies_to: [wood, brick]\n  when: always\n',
     )
     expect(() => loadCost(dir)).toThrow(/layer-rules\.yaml.*brick/)
+  })
+
+  describe('stored houses', () => {
+    const withHouse = (id, over) => {
+      const data = load(readFileSync(join(defaultCostDir, 'house-defaults.yaml'), 'utf8'))
+      Object.assign(data.houses[id], over)
+      return tempDirWith('house-defaults.yaml', dump(data))
+    }
+
+    it('rejects a house whose door area is not below its openings at the fewer band', () => {
+      const dir = withHouse('singleDetached.2.under2000', { exteriorDoors: 40 })
+      expect(() => loadCost(dir)).toThrow(/house-defaults\.yaml.*singleDetached\.2\.under2000.*door area/)
+    })
+
+    it('rejects a floorAreaSqFt that is not frontage x depth x storeys', () => {
+      const dir = withHouse('singleDetached.2.under2000', { floorAreaSqFt: 1000 })
+      expect(() => loadCost(dir)).toThrow(/house-defaults\.yaml.*floorAreaSqFt.*1980/)
+    })
   })
 })
