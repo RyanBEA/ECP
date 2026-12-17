@@ -1,14 +1,20 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { categories, tiers, calculateWallRsi, getWallPoints } from './data/ecpData'
 import CategoryCard from './components/CategoryCard'
 import WallBuilder from './components/WallBuilder'
 import PointsCounter from './components/PointsCounter'
 import PrintSummary from './components/PrintSummary'
+import CostTab from './components/cost/CostTab'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
 import { buildPrintEvent, sendPrintEvent } from './utils/printEvent'
 
 const APP_VERSION = '1.2.2'
 const APP_UPDATED = '2026-10-14'
+
+const TABS = [
+  { id: 'points', label: 'Points' },
+  { id: 'cost', label: 'Cost' },
+]
 
 export default function App() {
   // Track dark mode - default to system preference
@@ -101,6 +107,23 @@ export default function App() {
 
   const targetPoints = selectedTier.points
 
+  // Which tab shows. Both panels stay mounted; the other is hidden.
+  const [activeTab, setActiveTab] = useState('points')
+  const tabRefs = useRef({})
+  const handleTabKeyDown = (e) => {
+    const i = TABS.findIndex(t => t.id === activeTab)
+    let next = null
+    if (e.key === 'ArrowRight') next = TABS[(i + 1) % TABS.length]
+    else if (e.key === 'ArrowLeft') next = TABS[(i - 1 + TABS.length) % TABS.length]
+    else if (e.key === 'Home') next = TABS[0]
+    else if (e.key === 'End') next = TABS[TABS.length - 1]
+    if (next) {
+      e.preventDefault()
+      setActiveTab(next.id)
+      tabRefs.current[next.id]?.focus()
+    }
+  }
+
   return (
     <div className={`app ${darkMode ? 'dark' : ''}`}>
       <header className="app-header">
@@ -144,6 +167,33 @@ export default function App() {
         <PointsCounter total={totalPoints} target={targetPoints} />
       </header>
 
+      <div className="tab-bar" role="tablist" aria-label="Calculator view">
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            id={`${tab.id}-tab`}
+            aria-selected={activeTab === tab.id}
+            aria-controls={`${tab.id}-panel`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+            ref={el => { tabRefs.current[tab.id] = el }}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={handleTabKeyDown}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        id="points-panel"
+        className="tab-panel"
+        role="tabpanel"
+        aria-labelledby="points-tab"
+        hidden={activeTab !== 'points'}
+      >
       <section className="app-intro">
         <strong>Prescriptive Tier 2 Compliance Calculator</strong>
         <p>
@@ -244,6 +294,23 @@ export default function App() {
       </footer>
 
       <p className="app-version">v{APP_VERSION} — Updated {APP_UPDATED}</p>
+
+      <div className="cost-cta-row">
+        <button type="button" className="cost-cta" onClick={() => setActiveTab('cost')}>
+          What does this cost?
+        </button>
+      </div>
+      </div>
+
+      <div
+        id="cost-panel"
+        className="tab-panel cost-panel"
+        role="tabpanel"
+        aria-labelledby="cost-tab"
+        hidden={activeTab !== 'cost'}
+      >
+        <CostTab />
+      </div>
 
       <PrintSummary
         selections={selections}

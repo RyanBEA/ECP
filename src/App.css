@@ -76,6 +76,67 @@ h1, h2, h3, h4, h5, h6 {
   flex-direction: column;
 }
 
+/* Tabs */
+.tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.tab-btn {
+  padding: 0.6rem 1.25rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  background: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.cost-cta-row {
+  margin-top: 1rem;
+}
+
+.cost-cta {
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cost-cta:hover {
+  background: var(--primary);
+  color: white;
+}
+
 /* Header */
 .app-header {
   background: var(--card-bg);
@@ -869,7 +930,10 @@ h1, h2, h3, h4, h5, h6 {
   .recruiting-banner,
   .categories-container,
   .app-footer,
-  .app-version {
+  .app-version,
+  .tab-bar,
+  .cost-cta-row,
+  .cost-panel {
     display: none !important;
   }
 

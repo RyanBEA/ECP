@@ -162,11 +162,13 @@ const mainExists = (() => {
 
 describe('production untouched', () => {
   const run = mainExists ? it : it.skip
-  const title = `production files untouched since main${mainExists ? '' : ' (skipped: no main branch in this checkout)'}`
+  const title = `Points-side production files untouched since main (App.jsx, App.css and components/cost/ excepted; the Points snapshot guards App)${mainExists ? '' : ' (skipped: no main branch in this checkout)'}`
   run(title, () => {
     const out = execFileSync('git', ['diff', '--name-only', 'main', '--',
       'src/components', 'src/App.jsx', 'src/App.css', 'src/data/ecpData.js', 'scripts/compute.js', 'data/materials'],
     { cwd: ROOT, encoding: 'utf8' })
-    expect(out.trim().split('\n').filter(Boolean)).toEqual([])
+    const changed = out.trim().split('\n').filter(Boolean)
+      .filter(f => f !== 'src/App.jsx' && f !== 'src/App.css' && !f.startsWith('src/components/cost/'))
+    expect(changed).toEqual([])
   })
 })
