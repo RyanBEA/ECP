@@ -89,7 +89,7 @@ describe('the record names the baseline and each house\'s pick', () => {
       designPicks: { belowGradeWalls: { rsi: 3.9 }, ventilation: { sre: 75 }, windowsDoors: { u: 1.22 }, airtightness: { ach: 1.5 } },
     })
     const p = (c) => r.display.detail[c].pickDescriptions
-    expect(p('belowGradeWalls')).toEqual({ design: 'RSI 3.9 below-grade wall', baseline: 'RSI 3.46 below-grade wall' })
+    expect(p('belowGradeWalls')).toEqual({ design: 'RSI 3.90 below-grade wall', baseline: 'RSI 3.46 below-grade wall' })
     expect(p('ventilation')).toEqual({ design: 'HRV 75% SRE', baseline: 'HRV 65% SRE' })
     expect(p('windowsDoors')).toEqual({ design: 'U 1.22 windows and doors', baseline: 'U 1.61 windows and doors' })
     expect(p('airtightness')).toEqual({ design: '1.5 ACH at 50 Pa', baseline: 'Not tested' })

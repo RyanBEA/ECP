@@ -22,8 +22,8 @@ export const describeWallInSentence = (wall, words) => wallWords(wall, words.pic
 export function describePick(category, pick, words) {
   const p = words.pick_words
   switch (category) {
-    case 'aboveGroundWalls': return pick.kind === 'built' ? wallWords(pick.wall, p.wall) : fill(p.wall.rsiLevel, pick)
-    case 'belowGradeWalls': return fill(p.belowGradeWalls, pick)
+    case 'aboveGroundWalls': return pick.kind === 'built' ? wallWords(pick.wall, p.wall) : fill(p.wall.rsiLevel, { rsi: pick.rsi.toFixed(2) })
+    case 'belowGradeWalls': return fill(p.belowGradeWalls, { rsi: pick.rsi.toFixed(2) })
     case 'windowsDoors': return fill(p.windowsDoors, pick)
     case 'airtightness': return pick.ach === null ? p.airtightnessUntested : fill(p.airtightness, pick)
     case 'ventilation': return fill(p.ventilation, pick)

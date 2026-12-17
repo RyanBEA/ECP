@@ -2251,10 +2251,10 @@
               "kind": "sent"
             },
             "from": {
-              "value": "water-heater-parts.electricTank[0]",
+              "value": "water-heater-parts.circuit240v",
               "unit": null,
               "kind": "builtIn",
-              "from": "data/cost/water-heater-parts.yaml#electricTank[0]"
+              "from": "data/cost/water-heater-parts.yaml#circuit240v"
             },
             "quantity": {
               "value": 1,
@@ -4244,10 +4244,10 @@
               "kind": "sent"
             },
             "from": {
-              "value": "water-heater-parts.electricTank[0]",
+              "value": "water-heater-parts.circuit240v",
               "unit": null,
               "kind": "builtIn",
-              "from": "data/cost/water-heater-parts.yaml#electricTank[0]"
+              "from": "data/cost/water-heater-parts.yaml#circuit240v"
             },
             "quantity": {
               "value": 1,
@@ -7163,7 +7163,11 @@
         "kind": "builtIn",
         "from": "data/cost/display-words.yaml#sign_words.more"
       },
-      "sign": "more"
+      "sign": "more",
+      "ownPrice": {
+        "design": false,
+        "baseline": false
+      }
     },
     "categories": [
       {
@@ -7212,6 +7216,10 @@
             "differences.ventilation.exact",
             "differences.waterHeating.exact"
           ]
+        },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
         },
         "bar": true,
         "hollow": false,
@@ -7264,6 +7272,10 @@
             "differences.waterHeating.exact"
           ]
         },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
+        },
         "bar": false,
         "hollow": false,
         "rank": 2
@@ -7314,6 +7326,10 @@
             "differences.ventilation.exact",
             "differences.waterHeating.exact"
           ]
+        },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
         },
         "bar": false,
         "hollow": false,
@@ -7366,6 +7382,10 @@
             "differences.waterHeating.exact"
           ]
         },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
+        },
         "bar": false,
         "hollow": false,
         "rank": 4
@@ -7417,6 +7437,10 @@
             "differences.waterHeating.exact"
           ]
         },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
+        },
         "bar": false,
         "hollow": false,
         "rank": 5
@@ -7467,6 +7491,10 @@
             "differences.ventilation.exact",
             "differences.waterHeating.exact"
           ]
+        },
+        "ownPrice": {
+          "design": false,
+          "baseline": false
         },
         "bar": false,
         "hollow": false,
@@ -7703,6 +7731,16 @@
               "differences.aboveGroundWalls.exact",
               "settings.detailRoundingUnitDollars"
             ]
+          },
+          "ownPrice": {
+            "material": {
+              "design": false,
+              "baseline": false
+            },
+            "labour": {
+              "design": false,
+              "baseline": false
+            }
           }
         },
         "prices": [
@@ -8632,6 +8670,16 @@
               "differences.windowsDoors.exact",
               "settings.detailRoundingUnitDollars"
             ]
+          },
+          "ownPrice": {
+            "material": {
+              "design": false,
+              "baseline": false
+            },
+            "labour": {
+              "design": false,
+              "baseline": false
+            }
           }
         },
         "prices": [
@@ -8848,6 +8896,16 @@
               "differences.airtightness.exact",
               "settings.detailRoundingUnitDollars"
             ]
+          },
+          "ownPrice": {
+            "material": {
+              "design": false,
+              "baseline": false
+            },
+            "labour": {
+              "design": false,
+              "baseline": false
+            }
           }
         },
         "prices": []
@@ -9067,6 +9125,16 @@
               "differences.waterHeating.exact",
               "settings.detailRoundingUnitDollars"
             ]
+          },
+          "ownPrice": {
+            "material": {
+              "design": false,
+              "baseline": false
+            },
+            "labour": {
+              "design": false,
+              "baseline": false
+            }
           }
         },
         "prices": [
@@ -9131,8 +9199,8 @@
             }
           },
           {
-            "key": "water-heater-parts.electricTank[0]",
-            "option": "water-heater-parts.electricTank[0]",
+            "key": "water-heater-parts.circuit240v",
+            "option": "water-heater-parts.circuit240v",
             "slot": "circuit240v",
             "description": "240 V circuit",
             "houses": [

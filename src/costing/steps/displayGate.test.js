@@ -175,3 +175,70 @@ describe('finding 8: an RSI pick says which wall it was costed as', () => {
     expect(r.display.detail.windowsDoors.costedAs).toEqual({})
   })
 })
+
+describe('gate 2, finding 1: own-price marks on the list, the headline and the pair', () => {
+  it('a figure fed by an own price is marked per house; others are not', async () => {
+    const base = await run({ windowsDoors: { u: 1.22 }, ventilation: { sre: 75 } })
+    const win = base.houses.design.windowsDoors.items[0]
+    const r = await run({ windowsDoors: { u: 1.22 }, ventilation: { sre: 75 } }, {
+      ownPrices: [{ option: win.from.value, context: win.item.value.context, material: 30, labour: 8, unit: '$/sqft', typedOn: '2026-12-17' }],
+    })
+    const d = r.display
+    expect(d.categories.find((c) => c.id === 'windowsDoors').ownPrice).toEqual({ design: true, baseline: false })
+    expect(d.categories.find((c) => c.id === 'ventilation').ownPrice).toEqual({ design: false, baseline: false })
+    expect(d.headline.ownPrice).toEqual({ design: true, baseline: false })
+    const split = d.detail.windowsDoors.split
+    if (split.available) expect(split.ownPrice).toEqual({ material: { design: true, baseline: false }, labour: { design: true, baseline: false } })
+  })
+
+  it('the pair is marked only for the part that was typed', async () => {
+    const base = await run({ windowsDoors: { u: 1.22 } })
+    const win = base.houses.design.windowsDoors.items[0]
+    const door = base.houses.design.windowsDoors.items[1]
+    const r = await run({ windowsDoors: { u: 1.22 } }, {
+      ownPrices: [
+        { option: win.from.value, context: win.item.value.context, material: 30, unit: '$/sqft', typedOn: '2026-12-17' },
+        { option: door.from.value, context: door.item.value.context, labour: 5, unit: '$/opening', typedOn: '2026-12-17' },
+      ],
+    })
+    const s = r.display.detail.windowsDoors.split
+    if (s.available) {
+      expect(s.ownPrice.material.design).toBe(true)
+      expect(s.ownPrice.labour.design).toBe(true)
+    }
+  })
+
+  it('nothing typed, nothing marked', async () => {
+    const r = await run(ALL)
+    expect(r.display.headline.ownPrice).toEqual({ design: false, baseline: false })
+    for (const c of r.display.categories.filter((x) => x.figure)) expect(c.ownPrice).toEqual({ design: false, baseline: false })
+    for (const d of Object.values(r.display.detail)) if (d.split.available) expect(d.split.ownPrice.material).toEqual({ design: false, baseline: false })
+  })
+})
+
+describe('gate 2, finding 2: a water heater part is one option whatever heater it serves', () => {
+  it('the 240 V circuit of a heat pump and of the electric tank is listed once, for both houses, and one price serves both', async () => {
+    const r = await costResolvedHouse({ ...worked, foundation: 'slab' }, { baselineId: 'typicalTier2', designPicks: { waterHeating: { type: 'dhwElectric|2.35' } } })
+    const circuits = r.display.detail.waterHeating.prices.filter((p) => p.slot === 'circuit240v')
+    expect(circuits).toHaveLength(1)
+    expect(circuits[0].houses).toEqual(['design', 'baseline'])
+    expect(circuits[0].option).toBe('water-heater-parts.circuit240v')
+    const typed = await costResolvedHouse({ ...worked, foundation: 'slab' }, {
+      baselineId: 'typicalTier2', designPicks: { waterHeating: { type: 'dhwElectric|2.35' } },
+      ownPrices: [{ option: 'water-heater-parts.circuit240v', total: 450, unit: '$/dwelling unit', typedOn: '2026-12-17' }],
+    })
+    const [d, b] = ['design', 'baseline'].map((h) => typed.houses[h].waterHeating.items.find((i) => i.slot === 'circuit240v').unitCost.used.value)
+    expect(d).toBe(450)
+    expect(b).toBe(450)
+    expect(typed.display.detail.waterHeating.madeOf.unchanged.map((x) => x.slot)).toContain('circuit240v')
+  })
+})
+
+describe('gate 2, finding 3: RSI levels to two decimals, as on the Points tab', () => {
+  it('below-grade and above-ground picks, in descriptions and costedAs', async () => {
+    const r = await run({ belowGradeWalls: { rsi: 3.9 }, aboveGroundWalls: { kind: 'rsiLevel', rsi: 3.96 } })
+    expect(r.display.detail.belowGradeWalls.pickDescriptions.design).toBe('RSI 3.90 below-grade wall')
+    expect(r.display.detail.belowGradeWalls.costedAs.design).toMatch(/^RSI 3\.90 below-grade wall, costed as:/)
+    expect(r.display.detail.aboveGroundWalls.pickDescriptions.design).toBe('RSI 3.96 wall')
+  })
+})

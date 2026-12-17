@@ -84,6 +84,11 @@ export default function buildDisplay(record, words, assumed) {
     return out
   }
 
+  // Whether an own price feeds a house's figures in a category; `part` names which part (material or labour) when asked.
+  const ownIn = (category, house, part) => record.houses[house][category][collection(category)]
+    .some((l) => l.unitCost.own !== undefined && (part === undefined || l.unitCost.own.value[part] !== undefined))
+  const ownMarks = (categoryIds, part) => Object.fromEntries(HOUSES.map((h) => [h, categoryIds.some((c) => ownIn(c, h, part))]))
+
   const costedIds = CATEGORIES.filter((c) => record.differences[c] !== null)
   const headline = record.differences.house.display
   const shown = roundToAddUp(costedIds.map((c) => record.differences[c].exact.value), headline.value, unit)
@@ -101,6 +106,7 @@ export default function buildDisplay(record, words, assumed) {
       figure: figureOf(id),
       ...signed(shownOf[id]),
       share: calculated(share, 'fraction', 'M9', [...costedIds.map(exactPath)]),
+      ownPrice: ownMarks([id]),
       bar: share > 0,
       hollow: record.differences[id].exact.value < 0,
     }
@@ -158,7 +164,10 @@ export default function buildDisplay(record, words, assumed) {
     if (diff.split.available) {
       const [material, labour] = roundToAddUp([diff.split.material.value, diff.split.labour.value], figure.value, detailUnit)
       const of = [`differences.${category}.split.material`, `differences.${category}.split.labour`, ...figure.of]
-      split = { available: true, material: calculated(material, '$', 'M9', of), labour: calculated(labour, '$', 'M9', of) }
+      split = {
+        available: true, material: calculated(material, '$', 'M9', of), labour: calculated(labour, '$', 'M9', of),
+        ownPrice: { material: ownMarks([category], 'material'), labour: ownMarks([category], 'labour') },
+      }
     } else {
       split = { available: false, reason: diff.split.reason }
     }
@@ -228,6 +237,7 @@ export default function buildDisplay(record, words, assumed) {
       figure: headline,
       signWord: builtInValue(words.sign_words[signWord], null, wordsSource(`sign_words.${signWord}`)),
       sign: signWord,
+      ownPrice: ownMarks(costedIds),
     },
     categories,
     pickedCount: calculated(pickedCosted, 'count', 'M9', ['inputs.designPicks']),

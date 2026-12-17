@@ -102,8 +102,9 @@ export default function categoryItems(category, pick, stored, builtIn) {
     }
     case 'waterHeating': {
       const heater = lookupList(builtIn, 'waterHeating', pick.type).map((row, i) => fromRow(row, `waterHeating.${pick.type}[${i}]`))
+      // A part is filed under the part itself (its slot), so one typed price serves it whichever heater it comes with.
       const parts = builtIn.waterHeaterParts[pick.type]
-        .map((row, i) => ({ ...fromRow(row, `water-heater-parts.${pick.type}[${i}]`), part: true }))
+        .map((row) => ({ ...fromRow(row, `water-heater-parts.${row.slot}`), part: true }))
       return { status: 'ok', items: [...heater, ...parts] }
     }
     default:
