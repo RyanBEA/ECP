@@ -37,14 +37,12 @@ function CategoryRow({ category, descriptions, baselineName, open, onToggle, chi
         <span className="cost-cat-name">{wordOf(category.name)}</span>
         <Money figure={signedMoney(category.figure, category.sign)} signWord={wordOf(category.signWord)} bar={<Bar category={category} />} />
       </button>
-      {!open && (
-        <dl className="cost-cat-spec">
-          <dt><span className="cost-house-square" aria-hidden="true" />This design:</dt>
-          <dd>{descriptions.design}</dd>
-          <dt><span className="cost-house-square cost-house-square-hollow" aria-hidden="true" />{baselineName}:</dt>
-          <dd>{descriptions.baseline}</dd>
-        </dl>
-      )}
+      <dl className="cost-cat-spec">
+        <dt><span className="cost-house-square" aria-hidden="true" />This design:</dt>
+        <dd>{descriptions.design}</dd>
+        <dt><span className="cost-house-square cost-house-square-hollow" aria-hidden="true" />{baselineName}:</dt>
+        <dd>{descriptions.baseline}</dd>
+      </dl>
       <div id={detailId} className="cost-cat-detail">{open && children}</div>
     </li>
   )

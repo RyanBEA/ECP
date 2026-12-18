@@ -41,6 +41,13 @@ describe('the result card, restyled', () => {
     expect(btn.textContent).toMatch(/^Windows and doors\s*\+\$10,000\s*more$/)
   })
 
+  it('an open row keeps both houses lines in its head', () => {
+    show('worked')
+    const btn = screen.getByRole('button', { name: /Above-ground walls/ })
+    fireEvent.click(btn)
+    expect(btn.closest('li').querySelector('dl.cost-cat-spec').textContent).toContain('This design:')
+  })
+
   it('a closed row has a chevron that turns when opened', () => {
     show('worked')
     const btn = screen.getByRole('button', { name: /Above-ground walls/ })
