@@ -137,6 +137,8 @@ Cost layer (pieces 1 and 2; `dev` only):
 | `scripts/loadCost.js`, `scripts/generateCost.js` | Validate the cost YAML and write `src/data/generated/cost/*.json` (run by `npm run generate`) |
 | `docs/methodology/cost-layer.md` | The formulas M1 to M10 and the rules behind every cost figure |
 | `docs/cost-system-contract.md` | What the tool assumes of the cost system's API; the document Volta is shown |
+| `src/costTab/` | Screen-side helpers: `picksFromPoints` (Points state → design picks), `houseAnswers`, `costStorage` (versioned browser storage), `ownPriceList` |
+| `src/components/cost/` | The Cost tab: `CostTab`, `HouseQuestions`, `FoldedHouse`, `useCosting` (runs costing, drops late answers), `Result`, `CategoryDetail`, `OwnPrices`, `HouseGraphic`, `Tip`, `Unavailable`, `CostErrorBoundary`. Reads only the record's `display` and the two words functions (ADR 0009). Its look must match the board mock-ups (Design D in the R2 Reveal flow); check screenshots against them, not only tests |
 
 ## Wall Types
 
