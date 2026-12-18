@@ -1,6 +1,7 @@
 import React from 'react'
 import FieldGroup from '../FieldGroup'
 import Tip from './Tip'
+import { ChartDots } from './icons'
 import { baselineContents } from '../../costing/index.js'
 import { QUESTION_FIELDS, isFixed, unanswered, partialHouseOf } from '../../costTab/houseAnswers'
 
@@ -96,19 +97,21 @@ export function CostPlaceholder({ answers, waiting = false }) {
   }
   return (
     <div className={waiting ? 'cost-waiting' : 'cost-placeholder'}>
-      <span className="cost-placeholder-icon" aria-hidden="true" />
+      <span className="cost-placeholder-icon"><ChartDots /></span>
+      <div className="cost-placeholder-body">
       <h2>Your cost comparison</h2>
       {waiting ? null : <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>}
       {waiting ? (
         <p className="cost-placeholder-left" role="status" aria-live="polite">Working out the comparison.</p>
       ) : (
         <p className="cost-placeholder-left">
-          {left.length} to go:{' '}
+          <span>{left.length} to go:</span>
           {left.map((f) => (
-            <a key={f} href={`#cost-q-${f}`} onClick={go(f)}>{LINK_NAMES[f]}</a>
+            <a key={f} className="cost-left-chip" href={`#cost-q-${f}`} onClick={go(f)}>{LINK_NAMES[f]}</a>
           ))}
         </p>
       )}
+      </div>
     </div>
   )
 }

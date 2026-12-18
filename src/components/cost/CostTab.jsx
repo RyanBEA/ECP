@@ -47,7 +47,7 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
               <h2>First, tell us about the house</h2>
               <p>Costs change a lot with the house, so we need these before showing any price. Your answers apply to both houses.</p>
             </div>
-            <figure className="cost-house-graphic">
+            <figure className="cost-house-graphic cost-graphic-panel">
               <HouseGraphic answers={answers} />
               <figcaption>Builds up as you answer</figcaption>
             </figure>
