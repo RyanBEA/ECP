@@ -249,6 +249,14 @@ describe('short pick words of the result rows', () => {
     expect(await picks(wall({ cavityType: '2x6 R22', sheathingId: 'plywood_sw_12_5' })))
       .toEqual({ design: '2x6 R22 batt + 2 in XPS, plywood, vinyl', baseline: '2x6 R24 batt + 1 in XPS, OSB, vinyl' })
   })
+  it('a double-stud wall, or a single stud with a service wall, keeps its long words; a plain built single stud reads short', async () => {
+    const double = (await picks(wall({ assemblyType: 'doubleStud', outerStud: '2x4', innerStud: '2x4', plate: '2x10', doubleStudMaterial: 'Loose Fill Cellulose', cavityType: undefined, cavityMaterial: undefined }))).design
+    expect(double).toMatch(/^Double-stud wood wall, /)
+    const service = (await picks(wall({ hasServiceWall: true, serviceSpacing: '16"', serviceCavityMaterial: 'Fiberglass Batt', serviceCavityType: '2x4 R12', interiorLayerMaterial: 'osb_11' }))).design
+    expect(service).toMatch(/^Single-stud wood wall, .*interior service wall$/)
+    const plain = (await picks(wall())).design
+    expect(plain).toBe('2x6 R24 batt + 2 in XPS, OSB, vinyl')
+  })
   it('a wall picked by RSI level keeps its words', async () => {
     expect(await picks({ kind: 'rsiLevel', rsi: 3.96 })).toEqual({ design: 'RSI 3.96 wall', baseline: '2x6 R24 batt + 1 in XPS, OSB, vinyl' })
   })

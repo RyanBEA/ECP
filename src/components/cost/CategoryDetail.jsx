@@ -27,8 +27,8 @@ function Totals({ detail, baselineName }) {
     <section className="cost-totals cost-panel" aria-label="Totals for this category">
       <h4 className="cost-panel-title">Totals for this category</h4>
       <p className="cost-totals-written">
-        <span className="cost-written-line"><span>This design</span> <span className="cost-written-fig"><Written figure={money(totals.design)} /><Mark on={totals.ownPrice.design} group="written" /></span></span>{' '}
-        <span className="cost-written-line cost-written-minus"><span>{'\u2212'} {baselineName}</span> <span className="cost-written-fig"><Written figure={money(totals.baseline)} /><Mark on={totals.ownPrice.baseline} group="written" /></span></span>{' '}
+        <span className="cost-written-line"><span><HouseKey />This design</span> <span className="cost-written-fig"><Written figure={money(totals.design)} /><Mark on={totals.ownPrice.design} group="written" /></span></span>{' '}
+        <span className="cost-written-line cost-written-minus"><span>{'\u2212'} <HouseKey hollow />{baselineName}</span> <span className="cost-written-fig"><Written figure={money(totals.baseline)} /><Mark on={totals.ownPrice.baseline} group="written" /></span></span>{' '}
         <span className="cost-written-line cost-written-diff"><span className="cost-written-equals">=</span> <Written figure={difference} /> <span className="cost-sr-only">{wordOf(totals.signWord)}</span></span>
       </p>
       <div className="cost-sum">

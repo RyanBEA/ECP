@@ -145,7 +145,11 @@ describe('the phone layout (below 900 px)', () => {
     render(<FoldedHouse summary="x" answers={answers} onChange={() => {}} />)
     expect(document.querySelector('.cost-folded .cost-change')).toBeTruthy()
     expect(phoneBlock()).toMatch(/\.cost-folded\s*\{[^}]*flex-wrap:\s*wrap/)
-    expect(phoneBlock()).toMatch(/\.cost-change\s*\{[^}]*(width:\s*100%|flex-basis:\s*100%)/)
+    // the mock-up's phone line: Change sits top right beside "Your house", so it follows the head in the DOM and is not full width
+    const head = document.querySelector('.cost-folded-head')
+    const change = document.querySelector('.cost-folded .cost-change')
+    expect(head.compareDocumentPosition(change) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(phoneBlock()).not.toMatch(/\.cost-change\s*\{[^}]*(width:\s*100%|flex-basis:\s*100%)/)
   })
   describe('the result', () => {
     let record
@@ -199,12 +203,13 @@ describe('tooltips', () => {
     }
     expect(document.querySelectorAll('[data-tip]').length).toBe(4)
   })
-  it('the trigger is a real button, outside the answer row so the row holds only its answers', () => {
+  it('the trigger is a real button right after the label, outside the group of answers', () => {
     render(<HouseQuestions answers={{}} onAnswer={() => {}} />)
     const trigger = document.querySelector('[data-tip="windows"]')
     expect(trigger.tagName).toBe('BUTTON')
-    expect(screen.getByTestId('question-windowsBand').contains(trigger)).toBe(false)
-    expect(within(screen.getByTestId('question-windowsBand')).getAllByRole('button').length).toBe(3)
+    expect(trigger.closest('.cost-q-label')).toBeTruthy()
+    expect(trigger.closest('[role="group"]')).toBeNull()
+    expect(within(screen.getByRole('group', { name: 'Windows' })).getAllByRole('button').length).toBe(3)
   })
   it('keyboard focus shows the words; Enter keeps them; blur and Escape hide them', () => {
     render(<HouseQuestions answers={{}} onAnswer={() => {}} />)

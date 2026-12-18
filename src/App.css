@@ -38,7 +38,7 @@
   --cost-quiet: var(--gray-600);
   --cost-ground: var(--gray-100);
   --cost-rule: var(--gray-200);
-/* Cost tab links and marks: text colour for links and own-price marks, the answered check's glyph, the Next pill. */
+  /* Cost tab links and marks: text colour for links and own-price marks, the answered check's glyph, the Next pill. */
   --link: var(--primary);
   --check-text: #ffffff;
   --next-bg: var(--primary);
@@ -228,9 +228,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-q-label { grid-row: 1; grid-column: 2; }
 .cost-q-buttons { grid-row: 1; grid-column: 3; }
 .cost-q-note { grid-row: 2; }
-.cost-q-row.cost-q-is-next { background: var(--primary-light); }
-.cost-q-tip { grid-row: 1; grid-column: 2; justify-self: end; margin-left: 0; }
-.cost-q-tip .cost-tip-text { left: auto; right: 0; }
+.cost-q-row.cost-q-is-next { background: var(--primary-light); box-shadow: inset 4px 0 0 var(--primary); }
 .cost-q-mark { width: 1.2rem; height: 1.2rem; border: 2px solid var(--gray-300); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
 .cost-q-check { background: var(--success); border-color: var(--success); color: var(--check-text); }
 .cost-q-is-next .cost-q-mark { border-color: var(--primary); background: var(--card-bg); }
@@ -272,10 +270,8 @@ h1, h2, h3, h4, h5, h6 {
 .cost-change svg { width: 12px; height: 12px; }
 .cost-done { align-self: flex-start; }
 @media (min-width: 900px) {
-  .cost-q-row { grid-template-columns: 1.5rem minmax(10rem, 16rem) 1.5rem 1fr; }
-  .cost-q-tip { grid-column: 3; justify-self: start; }
-  .cost-q-buttons { grid-column: 4; }
-  .cost-q-note { grid-column: 4; }
+  .cost-q-buttons { grid-column: 3; }
+  .cost-q-note { grid-column: 3; }
 }
 
 /* Cost tab: the result, an opened category and own prices. Colours come from the theme variables. */
@@ -418,11 +414,12 @@ h1, h2, h3, h4, h5, h6 {
   .cost-intro p { font-size: 0.86rem; }
   .cost-graphic-panel { width: 150px; padding: 0.35rem 0.4rem 0.3rem; }
   .cost-graphic-panel figcaption { font-size: 0.66rem; }
-  .cost-folded { flex-wrap: wrap; }
-  .cost-folded .cost-graphic-panel { width: 96px; }
-  .cost-folded-text { flex-basis: 0; min-width: 8rem; }
-  .cost-folded-values { font-size: 0.8rem; }
-  .cost-change { width: 100%; }
+  .cost-folded { flex-wrap: wrap; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; column-gap: 0.7rem; row-gap: 0.5rem; padding: 0.7rem 0.75rem; }
+  .cost-folded-text { display: contents; }
+  .cost-folded-head { grid-column: 1 / 3; grid-row: 1; }
+  .cost-folded .cost-change { grid-column: 3; grid-row: 1; }
+  .cost-folded .cost-graphic-panel { grid-column: 1; grid-row: 2; width: 96px; align-self: start; }
+  .cost-folded-values { grid-column: 2 / 4; grid-row: 2; font-size: 0.8rem; }
   .cost-answer-figure { padding: 1rem 1.1rem 0; }
   .cost-answer-amount { font-size: 2.6rem; }
   .cost-answer-words { font-size: 1.05rem; }
@@ -443,6 +440,8 @@ h1, h2, h3, h4, h5, h6 {
   .cost-totals dl.cost-split { display: flex; }
   .cost-sum { display: none; }
   .cost-totals-written { display: block; }
+  .cost-written-line > span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .cost-written-line .cost-house-square { width: 9px; height: 9px; margin: 0; border-radius: 2px; }
   .cost-written-line { display: flex; justify-content: space-between; align-items: baseline; padding: 0.4rem 0.1rem; font-size: 0.82rem; font-weight: 600; color: var(--gray-700); }
   .cost-written-line + .cost-written-line { border-top: 1px solid var(--cost-rule); }
   .cost-written-val { font-size: 1.15rem; font-weight: 600; color: var(--text-primary); }

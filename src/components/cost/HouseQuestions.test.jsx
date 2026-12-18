@@ -83,7 +83,7 @@ describe('the house questions', () => {
     for (const q of ['storeys', 'sizeBand', 'foundation']) {
       expect(row(q).getAttribute('data-answered')).toBe('true')
       expect(row(q).getAttribute('data-fixed')).toBe('true')
-      for (const b of within(row(q)).getAllByRole('button')) expect(b.disabled).toBe(true)
+      for (const b of within(within(row(q)).getByRole('group')).getAllByRole('button')) expect(b.disabled).toBe(true)
     }
     choose('windowsBand', 'More')
     choose('heatPump', 'Yes')

@@ -11,13 +11,16 @@ const parts = (svg) => [...svg.querySelectorAll('[data-part]')].map((e) => e.get
 const count = (svg, part) => svg.querySelectorAll(`[data-part="${part}"]`).length
 
 describe('the house graphic draws only what is answered', () => {
-  it('nothing answered: the ground and a plain house, no windows, foundation, heat pump or neighbours', () => {
+  it('nothing answered: only the ground line, no house, windows, foundation, heat pump or neighbours', () => {
     const svg = draw({})
+    expect(svg.querySelector('.hg-ground')).toBeTruthy()
+    expect(count(svg, 'walls')).toBe(0)
+    expect(count(svg, 'roof')).toBe(0)
+    expect(count(svg, 'door')).toBe(0)
     expect(count(svg, 'windows')).toBe(0)
     expect(count(svg, 'foundation')).toBe(0)
     expect(count(svg, 'heat-pump')).toBe(0)
     expect(count(svg, 'neighbour')).toBe(0)
-    expect(count(svg, 'walls')).toBeGreaterThan(0)
   })
 
   it('a foundation appears once answered, for each of the three', () => {

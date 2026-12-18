@@ -38,7 +38,7 @@ describe('the answer block', () => {
 describe('where the difference comes from', () => {
   it('lists the picked, costed categories as display orders them, with their figures', () => {
     show('worked')
-    const names = within(group('Where the difference comes from')).getAllByRole('button').map((b) => b.querySelector('.cost-cat-name').textContent)
+    const names = [...group('Where the difference comes from').querySelectorAll('.cost-cat-row')].map((b) => b.querySelector('.cost-cat-name').textContent)
     expect(names).toEqual(['Windows and doors', 'Above-ground walls', 'Water heating', 'Airtightness', 'Below-grade walls', 'Ventilation'])
     expect(within(row('Windows and doors')).getByText('+$10,000')).toBeTruthy()
   })
@@ -63,7 +63,7 @@ describe('where the difference comes from', () => {
     const notCosted = group('Not costed')
     expect(within(notCosted).getByText('Below-grade walls')).toBeTruthy()
     expect(within(notCosted).getByText('No below-grade wall on a slab')).toBeTruthy()
-    const picked = within(group('Where the difference comes from')).getAllByRole('button').map((b) => b.textContent)
+    const picked = [...group('Where the difference comes from').querySelectorAll('.cost-cat-row')].map((b) => b.textContent)
     expect(picked.join(' ')).not.toMatch(/Below-grade/)
     expect(screen.getByText(/Based on the 2 things you've picked/)).toBeTruthy()
     expect(screen.getByText('+$5,500 more than Code minimum')).toBeTruthy()

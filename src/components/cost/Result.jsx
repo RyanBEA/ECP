@@ -29,7 +29,7 @@ function Money({ figure, signWord, bar }) {
   )
 }
 
-// costedAs: what a level-only pick was costed as. It and the (?) for SRE or strapping show only while the row is open (they used to sit in the detail).
+// costedAs: what a level-only pick was costed as. It shows only while the row is open; the (?) for SRE or strapping shows open or closed, as in the mock-up.
 function CategoryRow({ category, descriptions, costedAs, baselineName, open, onToggle, children }) {
   const detailId = `cost-detail-${category.id}`
   return (
@@ -41,9 +41,9 @@ function CategoryRow({ category, descriptions, costedAs, baselineName, open, onT
       </button>
       <dl className="cost-cat-spec">
         <dt><span className="cost-house-square" aria-hidden="true" />This design:</dt>
-        <dd>{descriptions.design}{open && <Described text={descriptions.design} />}{open && costedAs?.design && <small className="cost-costed-as">{costedAs.design}</small>}</dd>
+        <dd>{descriptions.design}<Described text={descriptions.design} />{open && costedAs?.design && <small className="cost-costed-as">{costedAs.design}</small>}</dd>
         <dt><span className="cost-house-square cost-house-square-hollow" aria-hidden="true" />{baselineName}:</dt>
-        <dd>{descriptions.baseline}{open && <Described text={descriptions.baseline} />}{open && costedAs?.baseline && <small className="cost-costed-as">{costedAs.baseline}</small>}</dd>
+        <dd>{descriptions.baseline}<Described text={descriptions.baseline} />{open && costedAs?.baseline && <small className="cost-costed-as">{costedAs.baseline}</small>}</dd>
       </dl>
       <div id={detailId} className="cost-cat-detail">{open && children}</div>
     </li>

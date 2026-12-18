@@ -3,8 +3,8 @@ import { houseDescription } from '../../costing/index.js'
 import { HOUSE_FIELDS } from '../../costTab/houseAnswers'
 
 // The house drawn from the answers: plain filled shapes, no outlines, every colour a theme token (App.css, --house-*).
-// Only answered parts are drawn: with nothing answered it is the ground and a plain house; windows, foundation,
-// neighbours and heat pump appear when they are answered. answers: the Cost tab's answers.
+// Only answered parts are drawn: before Type is answered only the ground line shows (the mock-up's design notes);
+// windows, foundation, neighbours and heat pump appear when they are answered. answers: the Cost tab's answers.
 // Every house shares one viewBox so houses compare in size.
 const W = 200, H = 112, G = 82   // G: the ground line, the same for every house
 const STOREY = 26
@@ -101,9 +101,11 @@ export default function HouseGraphic({ answers = {}, small = false }) {
   const pumpW = 19, pumpH = 14, pumpY = G - pumpH, fanR = 4.4
   const fanX = pumpX + pumpW / 2, fanY = pumpY + pumpH / 2
 
+  const drawn = houseType !== undefined
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={houseWords(answers)} className={`house-graphic${small ? ' house-graphic-small' : ''}`}>
       <rect x="0" y={G} width={W} height="1" className="hg-ground" />
+      {drawn && <>
       {(houseType === 'rowEnd' || houseType === 'rowMiddle') && neighbour(-1)}
       {houseType === 'rowMiddle' && neighbour(1)}
       {foundation === 'basement' || foundation === 'crawlSpace'
@@ -121,6 +123,7 @@ export default function HouseGraphic({ answers = {}, small = false }) {
           <circle cx={r(fanX)} cy={r(fanY)} r={fanR} className="hg-fan" />
         </g>
       )}
+      </>}
     </svg>
   )
 }
