@@ -47,7 +47,11 @@ export default function App() {
   const [costAnswers, setCostAnswers] = useState(kept.answers)
   // The builder's own prices, in the shape costHouse takes; Reset all empties it.
   const [ownPrices, setOwnPrices] = useState(kept.ownPrices)
-  useEffect(() => { saveCost({ answers: costAnswers, ownPrices }) }, [costAnswers, ownPrices])
+  // Written on a change only, never on opening: a newer build's data that this one cannot read is left as it is.
+  useEffect(() => {
+    if (costAnswers === kept.answers && ownPrices === kept.ownPrices) return
+    saveCost({ answers: costAnswers, ownPrices })
+  }, [costAnswers, ownPrices])
   const handleCostAnswer = (field, value) => setCostAnswers(prev => answerHouse(prev, field, value))
 
   const designPicks = useMemo(() => picksFromPoints({ selections, wallSelection }), [selections, wallSelection])

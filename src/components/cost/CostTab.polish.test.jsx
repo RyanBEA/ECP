@@ -60,10 +60,11 @@ describe('kept in the browser (App)', () => {
     expect(localStorage.length).toBe(1)
   })
 
-  it('an older version is a first visit: questions asked, nothing thrown, then overwritten by the next answer', () => {
+  it('an older version is a first visit: questions asked, nothing thrown, left alone on opening, replaced by the next answer', () => {
     stored({ version: 0, answers, ownPrices: [] })
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
+    expect(JSON.parse(localStorage.getItem(COST_STORAGE_KEY)).version).toBe(0)
     expect(screen.getByText('First, tell us about the house')).toBeTruthy()
     expect(document.querySelectorAll('[aria-pressed="true"]').length).toBe(0)
     fireEvent.click(within(screen.getByTestId('question-houseType')).getByRole('button', { name: 'Row end or semi' }))
@@ -88,6 +89,18 @@ describe('kept in the browser (App)', () => {
   })
 })
 
+describe('a stored own price for an option no longer offered', () => {
+  it('is ignored without error and the result still shows', async () => {
+    vi.useFakeTimers()
+    stored({ version: 1, answers, ownPrices: [{ option: 'no.longer.offered[0]', unit: '$/sqft', total: 5, typedOn: '2026-12-18' }] })
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
+    await act(async () => { await vi.advanceTimersByTimeAsync(600) })
+    expect(screen.queryByText(/something went wrong/i)).toBeNull()
+    expect(screen.getByTestId('cost-result')).toBeTruthy()
+  })
+})
+
 describe('the house graphic in the tab', () => {
   it('sits in the top card, captioned, and grows as answers come in', () => {
     render(<CostTab answers={{}} />)
@@ -101,8 +114,9 @@ describe('the house graphic in the tab', () => {
     expect(document.querySelectorAll('.cost-intro [data-part="neighbour"]').length).toBe(1)
     expect(document.querySelectorAll('.cost-intro [data-part="windows"]').length).toBe(2)
   })
-  it('is small in the folded line', () => {
+  it('is small in the folded line and hidden from a screen reader there (the words say the house)', () => {
     render(<FoldedHouse summary="x" answers={answers} onChange={() => {}} />)
+    expect(document.querySelector('.cost-house-graphic-small').getAttribute('aria-hidden')).toBe('true')
     expect(document.querySelector('.cost-folded .cost-house-graphic-small svg[role="img"]')).toBeTruthy()
   })
 })
@@ -116,7 +130,7 @@ describe('the phone layout (below 900 px)', () => {
     const row = container.querySelector('.cost-q')
     expect(row.querySelector('.cost-q-label')).toBeTruthy()
     expect(row.querySelector('.cost-q-buttons')).toBeTruthy()
-    expect(phoneBlock()).toMatch(/\.cost-q\s*\{[^}]*grid-template-columns:\s*1\.5rem 1fr/)
+    expect(phoneBlock()).toMatch(/\.cost-q-row\s*\{[^}]*grid-template-columns:\s*1\.5rem 1fr/)
     expect(phoneBlock()).toMatch(/\.cost-q-buttons[^{]*\{[^}]*grid-column:\s*1 \/ -1/)
   })
   it('the top card puts the graphic beside the sentence', () => {
@@ -144,10 +158,18 @@ describe('the phone layout (below 900 px)', () => {
       open()
       const totals = document.querySelector('.cost-totals')
       const written = totals.querySelector('.cost-totals-written')
-      expect(written.textContent).toMatch(/^\$[\d,]+ \u2212 \$[\d,]+ = [+\u2212]?\$[\d,]+/)
+      expect(written.textContent).toMatch(/^This design \$[\d,]+ \u2212 Typical Tier 2 \$[\d,]+ = [+\u2212]?\$[\d,]+/)
       expect(phoneBlock()).toMatch(/\.cost-totals-written\s*\{[^}]*display:\s*block/)
       expect(phoneBlock()).toMatch(/\.cost-totals dl[^{]*\{[^}]*display:\s*none/)
       expect(css).toMatch(/\.cost-totals-written\s*\{[^}]*display:\s*none/)
+    })
+    it('the written subtraction keeps the your-price marks and the baseline name', async () => {
+      const mini = await recordOf('mini')
+      render(<Result record={mini} />)
+      fireEvent.click(screen.getByRole('button', { name: /Windows and doors/i }))
+      const written = document.querySelector('.cost-totals-written')
+      expect(written.querySelector('.cost-your-price')).toBeTruthy()
+      expect(written.textContent).toMatch(/Typical Tier 2/)
     })
     it('"What changed" is one block per row', () => {
       open()
@@ -176,6 +198,35 @@ describe('tooltips', () => {
       expect(document.getElementById(trigger.getAttribute('aria-describedby')).textContent).toBe(TIP_TEXTS[term])
     }
     expect(document.querySelectorAll('[data-tip]').length).toBe(4)
+  })
+  it('the trigger is a real button, outside the answer row so the row holds only its answers', () => {
+    render(<HouseQuestions answers={{}} onAnswer={() => {}} />)
+    const trigger = document.querySelector('[data-tip="windows"]')
+    expect(trigger.tagName).toBe('BUTTON')
+    expect(screen.getByTestId('question-windowsBand').contains(trigger)).toBe(false)
+    expect(within(screen.getByTestId('question-windowsBand')).getAllByRole('button').length).toBe(3)
+  })
+  it('keyboard focus shows the words; Enter keeps them; blur and Escape hide them', () => {
+    render(<HouseQuestions answers={{}} onAnswer={() => {}} />)
+    const trigger = document.querySelector('[data-tip="storeys"]')
+    const tip = trigger.closest('.cost-tip')
+    expect(tip.getAttribute('data-open')).toBe('false')
+    fireEvent.focus(trigger)
+    expect(tip.getAttribute('data-open')).toBe('true')
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(trigger) // the click that came with the focus
+    expect(tip.getAttribute('data-open')).toBe('true')
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+    expect(tip.getAttribute('data-open')).toBe('false')
+    fireEvent.focus(trigger)
+    fireEvent.blur(trigger)
+    expect(tip.getAttribute('data-open')).toBe('false')
+    expect(css).toMatch(/\.cost-tip-button\s*\{[^}]*cursor:\s*pointer/)
+  })
+  it('the floor area and windows words say only what the method says', () => {
+    expect(TIP_TEXTS.floorArea).not.toMatch(/finished|garage/i)
+    expect(TIP_TEXTS.windows).toMatch(/walls/)
+    expect(TIP_TEXTS.windows).not.toMatch(/house this size/)
   })
   it('a trigger opens and closes its text; Escape closes', () => {
     render(<HouseQuestions answers={{}} onAnswer={() => {}} />)

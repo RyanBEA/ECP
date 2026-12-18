@@ -5,7 +5,7 @@ import HouseGraphic from './HouseGraphic'
 export default function FoldedHouse({ summary, answers = {}, onChange }) {
   return (
     <div className="cost-folded">
-      <span className="cost-house-graphic cost-house-graphic-small"><HouseGraphic answers={answers} small /></span>
+      <span className="cost-house-graphic cost-house-graphic-small" aria-hidden="true"><HouseGraphic answers={answers} small /></span>
       <span className="cost-q-check" aria-hidden="true">✓</span>
       <div className="cost-folded-text">
         <strong>Your house</strong>

@@ -26,12 +26,12 @@ function Question({ field, answers, onAnswer, isNext }) {
   const options = fixed && field === 'sizeBand' ? [MINI_HOME_SIZE] : q.options
   const answered = answers[field] !== undefined
   return (
+    <div className={`cost-q-row${isNext ? ' cost-q-is-next' : ''}`}>
     <div className={`cost-q${isNext ? ' cost-q-is-next' : ''}`} id={`cost-q-${field}`} data-testid={`question-${field}`}
       data-answered={String(answered)} data-fixed={String(fixed)}>
       <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
       <span className="cost-q-label">
         {q.label}
-        {q.tip && <Tip term={q.tip} />}
         {isNext && <span className="cost-q-next">Next</span>}
       </span>
       <div className="cost-q-buttons" role="group" aria-label={q.label}>
@@ -46,6 +46,9 @@ function Question({ field, answers, onAnswer, isNext }) {
         ))}
       </div>
       {field === 'heatPump' && <p className="cost-q-note">Doesn't change the costs on this tab</p>}
+    </div>
+    {/* Outside the row's own element: the row holds the answer buttons and nothing else a builder can press. */}
+    {q.tip && <Tip term={q.tip} className="cost-q-tip" />}
     </div>
   )
 }

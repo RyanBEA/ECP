@@ -29,7 +29,9 @@ function Totals({ detail, baselineName }) {
   return (
     <section className="cost-totals" aria-label="Totals for this category">
       <h4>Totals for this category</h4>
-      <p className="cost-totals-written">{money(totals.design)} {'\u2212'} {money(totals.baseline)} = {signedMoney(totals.difference, totals.sign)} {wordOf(totals.signWord)}</p>
+      <p className="cost-totals-written">
+        This design {money(totals.design)}<Mark on={totals.ownPrice.design} /> {'\u2212'} {baselineName} {money(totals.baseline)}<Mark on={totals.ownPrice.baseline} /> = {signedMoney(totals.difference, totals.sign)} {wordOf(totals.signWord)}
+      </p>
       <dl>
         <div><dt>This design</dt><dd>{money(totals.design)}<Mark on={totals.ownPrice.design} /></dd></div>
         <div><dt>{baselineName}</dt><dd>{money(totals.baseline)}<Mark on={totals.ownPrice.baseline} /></dd></div>
