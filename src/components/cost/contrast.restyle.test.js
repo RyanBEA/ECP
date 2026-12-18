@@ -48,3 +48,15 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {
     expect(contrast(fg, bg), `${what}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(minimum)
   })
 })
+
+describe.each([['light', light], ['dark', dark]])('%s theme: opened category', (_, theme) => {
+  it('"Use my own prices" reads on its lavender fill', () => {
+    const fg = colourOf(theme, ruleValue('.cost-own-toggle', 'color'))
+    const bg = colourOf(theme, ruleValue('.cost-own-toggle', 'background'))
+    expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+  })
+  it('the sign word of a quiet figure and the layer table head read on their grey', () => {
+    const fg = colourOf(theme, 'var(--cost-quiet)')
+    expect(contrast(fg, colourOf(theme, 'var(--gray-50)')), 'quiet on gray-50').toBeGreaterThanOrEqual(4.5)
+  })
+})

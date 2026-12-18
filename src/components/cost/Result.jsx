@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import CategoryDetail from './CategoryDetail'
+import Described from './Described'
 import { Chevron } from './icons'
 import { signedMoney, wordOf } from './format'
 
@@ -28,10 +29,11 @@ function Money({ figure, signWord, bar }) {
   )
 }
 
-function CategoryRow({ category, descriptions, baselineName, open, onToggle, children }) {
+// costedAs: what a level-only pick was costed as. It and the (?) for SRE or strapping show only while the row is open (they used to sit in the detail).
+function CategoryRow({ category, descriptions, costedAs, baselineName, open, onToggle, children }) {
   const detailId = `cost-detail-${category.id}`
   return (
-    <li className={`cost-cat${open ? ' cost-cat-open' : ''}`}>
+    <li className={`cost-cat${open ? ' cost-cat-open cost-cat-open-wrap' : ''}`}>
       <button type="button" className="cost-cat-row" aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
         <Chevron open={open} className="cost-chev" data-open={String(open)} />
         <span className="cost-cat-name">{wordOf(category.name)}</span>
@@ -39,9 +41,9 @@ function CategoryRow({ category, descriptions, baselineName, open, onToggle, chi
       </button>
       <dl className="cost-cat-spec">
         <dt><span className="cost-house-square" aria-hidden="true" />This design:</dt>
-        <dd>{descriptions.design}</dd>
+        <dd>{descriptions.design}{open && <Described text={descriptions.design} />}{open && costedAs?.design && <small className="cost-costed-as">{costedAs.design}</small>}</dd>
         <dt><span className="cost-house-square cost-house-square-hollow" aria-hidden="true" />{baselineName}:</dt>
-        <dd>{descriptions.baseline}</dd>
+        <dd>{descriptions.baseline}{open && <Described text={descriptions.baseline} />}{open && costedAs?.baseline && <small className="cost-costed-as">{costedAs.baseline}</small>}</dd>
       </dl>
       <div id={detailId} className="cost-cat-detail">{open && children}</div>
     </li>
@@ -87,7 +89,7 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
             <h3 className="cost-breakdown-title">Where the difference comes from</h3>
             <ul className="cost-cats">
               {picked.map((c) => (
-                <CategoryRow key={c.id} category={c} descriptions={display.detail[c.id].pickDescriptions} baselineName={baseline} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)}>
+                <CategoryRow key={c.id} category={c} descriptions={display.detail[c.id].pickDescriptions} costedAs={display.detail[c.id].costedAs} baselineName={baseline} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)}>
                   <CategoryDetail detail={display.detail[c.id]} baselineName={baseline} ownPrices={ownPrices} onOwnPricesChange={onOwnPricesChange} />
                 </CategoryRow>
               ))}
