@@ -42,6 +42,8 @@ export default function App() {
 
   // The Cost tab's answers: the house, the heat pump and the baseline compared with (nothing answered at first)
   const [costAnswers, setCostAnswers] = useState({})
+  // The builder's own prices, in the shape costHouse takes (storage is added later); Reset all empties it.
+  const [ownPrices, setOwnPrices] = useState([])
   const handleCostAnswer = (field, value) => setCostAnswers(prev => answerHouse(prev, field, value))
 
   const designPicks = useMemo(() => picksFromPoints({ selections, wallSelection }), [selections, wallSelection])
@@ -319,7 +321,8 @@ export default function App() {
         hidden={activeTab !== 'cost'}
       >
         <CostErrorBoundary>
-        <CostTab answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} designPicks={designPicks} />
+        <CostTab answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} designPicks={designPicks}
+          ownPrices={ownPrices} onOwnPricesChange={setOwnPrices} onResetOwnPrices={() => setOwnPrices([])} />
         </CostErrorBoundary>
       </div>
 

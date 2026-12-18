@@ -1,5 +1,5 @@
 import React from 'react'
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest'
 import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import CostTab from './CostTab'
 import * as costing from '../../costing/index.js'
@@ -10,7 +10,12 @@ vi.mock('../../costing/index.js', async (importOriginal) => {
 })
 
 const answers = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement', heatPump: 'no', baselineId: 'b1' }
-const record = { display: { headline: { sign: 'more', figure: { value: 5000 } } } }
+let record
+beforeAll(async () => {
+  const real = await vi.importActual('../../costing/index.js')
+  const { INPUTS } = await import('./costFixtures')
+  record = await real.costHouse(INPUTS.worked)
+})
 const settle = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(300) }) }
 
 beforeEach(() => { vi.useFakeTimers(); costing.costHouse.mockReset() })
@@ -28,7 +33,7 @@ describe('the Cost tab flow', () => {
     costing.costHouse.mockResolvedValue(record)
     render(<CostTab answers={answers} />)
     await settle()
-    expect(screen.getByTestId('cost-result').textContent).toBe('more 5000')
+    expect(screen.getByText('+$22,500 more than Typical Tier 2')).toBeTruthy()
     expect(JSON.stringify(costing.costHouse.mock.calls[0][0])).not.toMatch(/heatPump|"no"/)
   })
 

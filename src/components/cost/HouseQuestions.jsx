@@ -93,9 +93,9 @@ export function CostPlaceholder({ answers, waiting = false }) {
     <div className={waiting ? 'cost-waiting' : 'cost-placeholder'}>
       <span className="cost-placeholder-icon" aria-hidden="true" />
       <h2>Your cost comparison</h2>
-      <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>
+      {waiting ? null : <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>}
       {waiting ? (
-        <p className="cost-placeholder-left">Working out the comparison.</p>
+        <p className="cost-placeholder-left" role="status" aria-live="polite">Working out the comparison.</p>
       ) : (
         <p className="cost-placeholder-left">
           {left.length} to go:{' '}

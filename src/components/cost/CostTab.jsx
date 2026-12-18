@@ -5,11 +5,13 @@ import { houseSummary } from '../../costing/index.js'
 import { unanswered, houseDetailsOf } from '../../costTab/houseAnswers'
 import { useCosting } from './useCosting'
 import Unavailable from './Unavailable'
+import Result from './Result'
 
 // The Cost tab's content: the house questions, folded into one line once all are answered. answers and onAnswer
 // are App's (all cost state lives there); this holds only whether the builder has reopened the questions.
-// active: the Cost tab is showing; designPicks: from picksFromPoints; ownPrices: the builder's own prices.
-export default function CostTab({ answers = {}, onAnswer = () => {}, active = true, designPicks = {}, ownPrices = [] }) {
+// active: the Cost tab is showing; designPicks: from picksFromPoints; ownPrices: the builder's own prices, in the
+// costHouse input shape, changed through onOwnPricesChange(nextList) and cleared by onResetOwnPrices.
+export default function CostTab({ answers = {}, onAnswer = () => {}, active = true, designPicks = {}, ownPrices = [], onOwnPricesChange = () => {}, onResetOwnPrices = () => {} }) {
   const { status, record, stale, retry } = useCosting({
     active, houseDetails: houseDetailsOf(answers), designPicks, baselineId: answers.baselineId ?? null, ownPrices,
   })
@@ -37,15 +39,15 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
           {!complete && <CostPlaceholder answers={answers} />}
         </>
       )}
-      {complete && <CostResult status={status} record={record} stale={stale} retry={retry} />}
+      {complete && <CostResult status={status} record={record} stale={stale} retry={retry} ownPrices={ownPrices}
+        onOwnPricesChange={onOwnPricesChange} onResetOwnPrices={onResetOwnPrices} />}
     </div>
   )
 }
 
-// The result area. Task 16 replaces the stub below with the real result; it shows only the headline figure.
-function CostResult({ status, record, stale, retry }) {
+// The result area: the unavailable words, the placeholder while a first costing waits, or the result.
+function CostResult({ status, record, stale, retry, ownPrices, onOwnPricesChange, onResetOwnPrices }) {
   if (status === 'unavailable') return <Unavailable onRetry={retry} />
   if (!record) return status === 'waiting' ? <CostPlaceholder answers={{}} waiting /> : null
-  const { figure, sign } = record.display.headline
-  return <div className={`cost-result${stale ? ' cost-result-stale' : ''}`} data-testid="cost-result">{sign} {figure.value}</div>
+  return <Result record={record} stale={stale} ownPrices={ownPrices} onOwnPricesChange={onOwnPricesChange} onResetOwnPrices={onResetOwnPrices} />
 }
