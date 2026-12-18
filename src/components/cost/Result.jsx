@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import CategoryDetail from './CategoryDetail'
 import Described from './Described'
-import { Chevron } from './icons'
+import { Chevron, Pencil } from './icons'
 import { signedMoney, wordOf } from './format'
 
 const HEADLINE_NOTE = 'Before HST. An estimate for comparing options, not a quote.'
@@ -132,7 +132,12 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
 
         {inUse > 0 && (
           <p className="cost-own-line">
-            <span>{inUse} of your own prices in use</span> · <span>Kept in this browser</span> ·{' '}
+            <Pencil />
+            <span className="cost-own-count">
+              <span className="cost-sr-only">{inUse} of your own prices in use</span>
+              <span aria-hidden="true"><b>{inUse}</b> of your own prices in use</span>
+            </span>
+            <span className="cost-own-kept">Kept in this browser</span>
             <button type="button" onClick={onResetOwnPrices}>Reset all</button>
           </p>
         )}

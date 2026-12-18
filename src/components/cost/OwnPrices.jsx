@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useId } from 'react'
 import { typedFor, setTyped } from '../../costTab/ownPriceList'
 import { money2, perUnit, wordOf } from './format'
-import Tip from './Tip'
+import YourPriceTag from './YourPriceTag'
+import { Pencil } from './icons'
 import Described from './Described'
 
 // What a typed text means: undefined for an empty field (clears it), a number of 0 or more, or null for text that is not one.
@@ -41,6 +42,9 @@ function PriceField({ itemId, name, unit, value, onCommit }) {
   )
 }
 
+// Items with a typed price come first; the rest keep the record's order. Display order only.
+const rank = (price) => (price.own !== undefined ? 0 : 1)
+
 const housesWords = (houses, baselineName) => {
   if (houses.length > 1) return 'both houses'
   return houses[0] === 'design' ? 'this design' : baselineName
@@ -51,8 +55,9 @@ const housesWords = (houses, baselineName) => {
 export default function OwnPrices({ prices, baselineName, ownPrices, onChange }) {
   const base = useId()
   return (
-    <div className="cost-own-prices" data-testid="own-prices">
-      {prices.map((price, n) => {
+    <div className="cost-own-prices cost-own-panel" data-testid="own-prices">
+      <h4 className="cost-own-title"><Pencil />Your prices</h4>
+      {prices.map((price, n) => ({ price, n })).sort((a, b) => rank(a.price) - rank(b.price) || a.n - b.n).map(({ price, n }) => {
         const itemId = `${base}-${n}`
         const perInch = price.perInch
         const split = perInch ? Boolean(perInch.material) : price.material !== undefined
@@ -69,7 +74,7 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
             <div className="cost-own-head">
               <span className="cost-own-desc" id={itemId}>{price.description}</span><Described text={price.description} />
               <small>{housesWords(price.houses, wordOf(baselineName))}</small>
-              {price.own !== undefined && <><span className="cost-your-price">your price</span><Tip term="yourPrice" /></>}
+              <YourPriceTag on={price.own !== undefined} />
             </div>
             <div className="cost-own-fields">
               {fields.map((field) => (
@@ -77,10 +82,11 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
                   unit={unit} value={typed?.[field]} onCommit={commit(field)} />
               ))}
             </div>
+            <div className="cost-own-found">
             {found && <small className="cost-own-returned">Price we found: {money2(found)}{perUnit(found.unit)}</small>}
             {inUse && (
               <small className="cost-own-in-use">
-                {' '}In use: {['material', 'labour'].map((field, i) => (
+                In use: {['material', 'labour'].map((field, i) => (
                   <React.Fragment key={field}>
                     {i > 0 && ' · '}
                     {field === 'material' ? 'Material' : 'Labour'} {money2(inUse[field])}{perUnit(inUse[field].unit)}
@@ -90,6 +96,7 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
               </small>
             )}
             {price.noEstimate && <small className="cost-own-returned">No price found</small>}
+            </div>
             {price.ownIgnored && <small className="cost-own-warning" role="status">{wordOf(price.ownIgnored)}</small>}
           </div>
         )

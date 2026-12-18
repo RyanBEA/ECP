@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
 import OwnPrices from './OwnPrices'
 import Tip from './Tip'
+import YourPriceTag, { TipOnce } from './YourPriceTag'
 import Described from './Described'
 import { Chevron, Pencil } from './icons'
 import { money, money2, signedMoney, signedMoney2, perUnit, wordOf } from './format'
 
-const Mark = ({ on }) => (on ? <><span className="cost-your-price">your price</span><Tip term="yourPrice" /></> : null)
+const Mark = YourPriceTag
 
 // A figure and, hidden from the eye and heard by a screen reader, its sign word (the signed figure says it already).
 const Signed = ({ figure, word }) => <>{figure}<span className="cost-sr-only"> {wordOf(word)}</span></>
@@ -26,8 +27,8 @@ function Totals({ detail, baselineName }) {
     <section className="cost-totals cost-panel" aria-label="Totals for this category">
       <h4 className="cost-panel-title">Totals for this category</h4>
       <p className="cost-totals-written">
-        <span className="cost-written-line"><span>This design</span> <span className="cost-written-fig"><Written figure={money(totals.design)} /><Mark on={totals.ownPrice.design} /></span></span>{' '}
-        <span className="cost-written-line cost-written-minus"><span>{'\u2212'} {baselineName}</span> <span className="cost-written-fig"><Written figure={money(totals.baseline)} /><Mark on={totals.ownPrice.baseline} /></span></span>{' '}
+        <span className="cost-written-line"><span>This design</span> <span className="cost-written-fig"><Written figure={money(totals.design)} /><Mark on={totals.ownPrice.design} group="written" /></span></span>{' '}
+        <span className="cost-written-line cost-written-minus"><span>{'\u2212'} {baselineName}</span> <span className="cost-written-fig"><Written figure={money(totals.baseline)} /><Mark on={totals.ownPrice.baseline} group="written" /></span></span>{' '}
         <span className="cost-written-line cost-written-diff"><span className="cost-written-equals">=</span> <Written figure={difference} /> <span className="cost-sr-only">{wordOf(totals.signWord)}</span></span>
       </p>
       <div className="cost-sum">
@@ -118,10 +119,12 @@ export default function CategoryDetail({ detail, baselineName, ownPrices, onOwnP
   }
   return (
     <div className="cost-detail" data-testid="category-detail">
+      <TipOnce.Provider value={{}}>
       <Totals detail={detail} baselineName={baselineName} />
       <WhatChanged madeOf={detail.madeOf} baselineName={baselineName} />
       <button type="button" className="cost-own-toggle" aria-expanded={editing} onClick={() => setEditing((e) => !e)}><Pencil />Use my own prices</button>
       {editing && <OwnPrices prices={detail.prices} baselineName={baselineName} ownPrices={ownPrices} onChange={onOwnPricesChange} />}
+      </TipOnce.Provider>
     </div>
   )
 }

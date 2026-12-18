@@ -32,6 +32,7 @@
   --answer-text: #ffffff;
   --answer-band: #3f304f;
   --own-line-bg: #ede7f5;
+  --own-edge: #cdbfe3;
   /* Cost tab restyle: quiet secondary text, the opened-category ground, hairline rules */
   --cost-quiet: var(--gray-600);
   --cost-ground: var(--gray-100);
@@ -79,6 +80,7 @@
   --answer-text: #ffffff;
   --answer-band: #4a3a5e;
   --own-line-bg: #3d2f4d;
+  --own-edge: #5d4a75;
   --cost-quiet: var(--gray-500);
   --cost-ground: #18212f;
   --cost-rule: var(--gray-200);
@@ -327,8 +329,12 @@ h1, h2, h3, h4, h5, h6 {
 .cost-total .cost-money { width: 150px; }
 .cost-total .cost-cat-figure { font-size: 1.5rem; color: var(--primary); }
 .cost-result-foot { margin: -0.35rem 0 0; padding: 0 0.25rem; font-size: 0.76rem; color: var(--cost-quiet); }
-.cost-own-line { margin: 0; padding: 0.6rem 1rem 0.65rem; background: var(--own-line-bg); border-top: 1px solid var(--cost-rule); font-size: 0.9rem; }
-.cost-own-line button { background: none; border: none; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+.cost-own-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; margin: 0; padding: 0.6rem 1rem 0.65rem; background: var(--own-line-bg); border-top: 1px solid var(--own-edge); font-size: 0.82rem; color: var(--gray-700); }
+.cost-own-line > svg { width: 14px; height: 14px; color: var(--primary); }
+.cost-own-count { font-weight: 600; color: var(--gray-900); }
+.cost-own-count b { margin-right: 0.1rem; font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+.cost-own-kept { color: var(--cost-quiet); }
+.cost-own-line button { margin-left: auto; background: none; border: none; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
 .cost-own-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border: 2px solid var(--primary); border-radius: var(--radius); background: var(--own-line-bg); color: var(--link); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 .cost-own-toggle svg { width: 13px; height: 13px; }
 .cost-detail { display: flex; flex-direction: column; gap: 0.85rem; padding: 0.85rem; }
@@ -368,16 +374,22 @@ h1, h2, h3, h4, h5, h6 {
 .cost-unchanged summary svg { width: 13px; height: 13px; color: var(--cost-quiet); }
 .cost-unchanged[open] summary svg { transform: rotate(90deg); }
 .cost-unchanged ul { list-style: none; margin: 0.4rem 0 0; padding: 0 0 0 1.4rem; }
-.cost-your-price { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--own-line-bg); color: var(--link); font-size: 0.7rem; font-weight: 600; }
-.cost-own-prices { display: flex; flex-direction: column; gap: 0.75rem; }
-.cost-own-row { display: flex; flex-direction: column; gap: 0.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border-color); }
-.cost-own-head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.cost-your-price { display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.4rem; padding: 0.08rem 0.45rem 0.08rem 0.35rem; border: 1px solid var(--own-edge); border-radius: 999px; background: var(--own-line-bg); color: var(--link); font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+.cost-your-price svg { width: 10px; height: 10px; }
+.cost-own-panel { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.85rem 1rem; border: 1px solid var(--own-edge); border-radius: var(--radius); background: var(--own-line-bg); }
+.cost-own-title { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--gray-900); }
+.cost-own-title svg { width: 14px; height: 14px; color: var(--primary); }
+.cost-own-row { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.45rem 0 0.5rem; border-top: 1px solid var(--own-edge); }
+.cost-own-head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; font-size: 0.85rem; }
+.cost-own-head small { color: var(--cost-quiet); }
 .cost-own-fields { display: flex; gap: 1rem; flex-wrap: wrap; }
-.cost-price-field { display: inline-flex; align-items: center; gap: 0.4rem; }
-.cost-price-field input { width: 6rem; padding: 0.3rem 0.4rem; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--card-bg); color: var(--text-primary); font: inherit; }
+.cost-price-field { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.cost-price-field-name { font-size: 0.85rem; color: var(--gray-700); }
+.cost-price-field input { width: 6rem; padding: 0.25rem 0.4rem; border: 1px solid var(--own-edge); border-radius: var(--radius); background: var(--card-bg); color: var(--text-primary); font: inherit; font-size: 0.9rem; }
 .cost-price-field input[aria-invalid="true"] { border-color: var(--danger); }
-.cost-price-unit, .cost-own-returned { color: var(--cost-quiet); font-size: 0.85rem; }
-.cost-own-in-use { color: var(--cost-quiet); font-size: 0.85rem; }
+.cost-price-unit, .cost-own-returned { color: var(--cost-quiet); font-size: 0.8rem; }
+.cost-own-found { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.cost-own-in-use { color: var(--cost-quiet); font-size: 0.8rem; }
 .cost-own-warning { color: var(--danger); font-size: 0.85rem; }
 /* Cost tab on a phone (below 900 px): questions stack over their buttons, the graphic sits beside the sentence,
    the folded line wraps under Change, the totals read as a subtraction, each changed row is its own block. */

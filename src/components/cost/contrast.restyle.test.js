@@ -39,6 +39,9 @@ const PAIRS = [
   ['quiet text on the opened-category ground', 'var(--cost-quiet)', 'var(--cost-ground)', 4.5],
   ['primary text on the opened-category ground', 'var(--text-primary)', 'var(--cost-ground)', 4.5],
   ['answer text on the basis band', 'var(--answer-text)', 'var(--answer-band)', 4.5],
+  ['quiet text on the lavender own-prices fill', 'var(--cost-quiet)', 'var(--own-line-bg)', 4.5],
+  ['body grey on the lavender own-prices fill', 'var(--gray-700)', 'var(--own-line-bg)', 4.5],
+  ['primary figures on the lavender own-prices fill', 'var(--primary)', 'var(--own-line-bg)', 3],
 ]
 
 describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {
