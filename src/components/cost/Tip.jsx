@@ -17,21 +17,18 @@ export const TIP_TEXTS = {
 export default function Tip({ term, className = '' }) {
   const id = useId()
   const [open, setOpen] = useState(false)
-  const justFocused = useRef(false)
+  const byPointer = useRef(false)
   const name = term === 'yourPrice' ? 'your price' : term.replace(/([A-Z])/g, ' $1').toLowerCase()
-  // Focus opens it, so the click that gave the focus must not close it again.
-  const click = () => {
-    if (justFocused.current) { justFocused.current = false; return }
-    setOpen((o) => !o)
-  }
+  // Tabbing to it opens it; a press or tap toggles it (a press also focuses, which must not open it first).
   return (
     <span className={`cost-tip ${className}`.trim()} data-open={open}>
       <button type="button" className="cost-tip-button" data-tip={term} aria-label={`What is this? (${name})`}
         aria-describedby={id} aria-expanded={open}
-        onFocus={() => { justFocused.current = true; setOpen(true) }}
-        onBlur={() => { justFocused.current = false; setOpen(false) }}
-        onClick={click}
-        onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); justFocused.current = false } }}>
+        onMouseDown={() => { byPointer.current = true }}
+        onFocus={() => { if (!byPointer.current) setOpen(true) }}
+        onBlur={() => { byPointer.current = false; setOpen(false) }}
+        onClick={() => { byPointer.current = false; setOpen((o) => !o) }}
+        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
         ?
       </button>
       <span id={id} role="tooltip" className="cost-tip-text">{text(term)}</span>

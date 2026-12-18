@@ -27,7 +27,7 @@ function Question({ field, answers, onAnswer, isNext }) {
   const answered = answers[field] !== undefined
   return (
     <div className={`cost-q-row${isNext ? ' cost-q-is-next' : ''}`}>
-    <div className={`cost-q${isNext ? ' cost-q-is-next' : ''}`} id={`cost-q-${field}`} data-testid={`question-${field}`}
+    <div className="cost-q" id={`cost-q-${field}`} data-testid={`question-${field}`}
       data-answered={String(answered)} data-fixed={String(fixed)}>
       <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
       <span className="cost-q-label">

@@ -214,7 +214,9 @@ describe('tooltips', () => {
     fireEvent.focus(trigger)
     expect(tip.getAttribute('data-open')).toBe('true')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    fireEvent.click(trigger) // the click that came with the focus
+    fireEvent.click(trigger) // Enter after tabbing in toggles: closes
+    expect(tip.getAttribute('data-open')).toBe('false')
+    fireEvent.click(trigger)
     expect(tip.getAttribute('data-open')).toBe('true')
     fireEvent.keyDown(trigger, { key: 'Escape' })
     expect(tip.getAttribute('data-open')).toBe('false')
@@ -222,6 +224,25 @@ describe('tooltips', () => {
     fireEvent.blur(trigger)
     expect(tip.getAttribute('data-open')).toBe('false')
     expect(css).toMatch(/\.cost-tip-button\s*\{[^}]*cursor:\s*pointer/)
+  })
+  it('a press opens it once (the focus that comes with it does not), and the next press closes it', () => {
+    render(<HouseQuestions answers={{}} onAnswer={() => {}} />)
+    const trigger = document.querySelector('[data-tip="storeys"]')
+    const tip = trigger.closest('.cost-tip')
+    fireEvent.mouseDown(trigger)
+    fireEvent.focus(trigger)
+    fireEvent.click(trigger)
+    expect(tip.getAttribute('data-open')).toBe('true')
+    fireEvent.mouseDown(trigger)
+    fireEvent.click(trigger)
+    expect(tip.getAttribute('data-open')).toBe('false')
+  })
+  it('every question row places its mark, label and buttons explicitly, so a tip cannot shift them', () => {
+    for (const sel of ['.cost-q-mark', '.cost-q-label', '.cost-q-buttons']) {
+      expect(css).toMatch(new RegExp(`\\${sel}\\s*\\{[^}]*grid-column:`))
+      expect(css).toMatch(new RegExp(`\\${sel}\\s*\\{[^}]*grid-row:`))
+    }
+    expect(phoneBlock()).toMatch(/\.cost-q-buttons\s*\{[^}]*grid-row:\s*2/)
   })
   it('the floor area and windows words say only what the method says', () => {
     expect(TIP_TEXTS.floorArea).not.toMatch(/finished|garage/i)
