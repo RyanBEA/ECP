@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import CategoryDetail from './CategoryDetail'
+import { Chevron } from './icons'
 import { signedMoney, wordOf } from './format'
 
 const HEADLINE_NOTE = 'Before HST. An estimate for comparing options, not a quote.'
@@ -14,27 +15,40 @@ function Bar({ category }) {
   )
 }
 
-function CategoryRow({ category, open, onToggle, children }) {
+// The right-hand column: the figure, its sign word (heard by screen readers, not shown; the signed figure says it), and (for a picked row) the share bar under them.
+function Money({ figure, signWord, bar }) {
+  return (
+    <span className="cost-money">
+      <span className="cost-money-line">
+        <span className="cost-cat-figure">{figure}</span>
+        {signWord && <span className="cost-sr-only">{signWord}</span>}
+      </span>
+      {bar}
+    </span>
+  )
+}
+
+function CategoryRow({ category, descriptions, baselineName, open, onToggle, children }) {
   const detailId = `cost-detail-${category.id}`
   return (
     <li className={`cost-cat${open ? ' cost-cat-open' : ''}`}>
       <button type="button" className="cost-cat-row" aria-expanded={open} aria-controls={detailId} onClick={onToggle}>
+        <Chevron open={open} className="cost-chev" data-open={String(open)} />
         <span className="cost-cat-name">{wordOf(category.name)}</span>
-        <Bar category={category} />
-        <span className="cost-cat-figure">{signedMoney(category.figure, category.sign)}</span>
-        <span className="cost-cat-sign">{wordOf(category.signWord)}</span>
+        <Money figure={signedMoney(category.figure, category.sign)} signWord={wordOf(category.signWord)} bar={<Bar category={category} />} />
       </button>
-      <div id={detailId}>{open && children}</div>
+      {!open && (
+        <dl className="cost-cat-spec">
+          <dt><span className="cost-house-square" aria-hidden="true" />This design:</dt>
+          <dd>{descriptions.design}</dd>
+          <dt><span className="cost-house-square cost-house-square-hollow" aria-hidden="true" />{baselineName}:</dt>
+          <dd>{descriptions.baseline}</dd>
+        </dl>
+      )}
+      <div id={detailId} className="cost-cat-detail">{open && children}</div>
     </li>
   )
 }
-
-const plain = (category, text) => (
-  <li className="cost-cat-plain" key={category.id}>
-    <span className="cost-cat-name">{wordOf(category.name)}</span>
-    {text && <small>{text}</small>}
-  </li>
-)
 
 // The result: the answer block, where the difference comes from, what is not picked or not costed, and the total.
 // record: a costed house's record (only its display section is read). ownPrices: the builder's list; the two
@@ -53,6 +67,7 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
   const notPicked = categories.filter((c) => c.status === 'costed' && !c.picked)
   const notCosted = categories.filter((c) => c.status !== 'costed')
   const inUse = wordOf(display.ownPricesInUse)
+  const onlyHeatedVolume = notCosted.every((c) => c.id === 'heatedVolume')
 
   return (
     <div className={`cost-result${stale ? ' cost-result-stale' : ''}`} data-testid="cost-result">
@@ -68,45 +83,62 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
         )}
       </section>
 
-      {picked.length > 0 && (
-        <section className="cost-group" aria-label="Where the difference comes from">
-          <h3>Where the difference comes from</h3>
-          <ul className="cost-cats">
-            {picked.map((c) => (
-              <CategoryRow key={c.id} category={c} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)}>
-                <CategoryDetail detail={display.detail[c.id]} baselineName={baseline} ownPrices={ownPrices} onOwnPricesChange={onOwnPricesChange} />
-              </CategoryRow>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="cost-breakdown">
+        {picked.length > 0 && (
+          <section className="cost-group" aria-label="Where the difference comes from">
+            <h3 className="cost-breakdown-title">Where the difference comes from</h3>
+            <ul className="cost-cats">
+              {picked.map((c) => (
+                <CategoryRow key={c.id} category={c} descriptions={display.detail[c.id].pickDescriptions} baselineName={baseline} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)}>
+                  <CategoryDetail detail={display.detail[c.id]} baselineName={baseline} ownPrices={ownPrices} onOwnPricesChange={onOwnPricesChange} />
+                </CategoryRow>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {notPicked.length > 0 && (
-        <section className="cost-group" aria-label={`Not picked: the same as ${baseline}`}>
-          <h3>Not picked: the same as {baseline}</h3>
-          <ul className="cost-cats">{notPicked.map((c) => plain(c, c.note && wordOf(c.note)))}</ul>
-        </section>
-      )}
+        {notPicked.length > 0 && (
+          <section className="cost-unpicked" aria-label={`Not picked: the same as ${baseline}`}>
+            <h3><b>Not picked:</b> the same as {baseline}</h3>
+            <ul className="cost-cats">
+              {notPicked.map((c) => (
+                <li className="cost-cat-plain" key={c.id}>
+                  <span className="cost-cat-name">{wordOf(c.name)}{c.note && <small>{wordOf(c.note)}</small>}</span>
+                  <Money figure={signedMoney(c.figure, c.sign)} signWord={wordOf(c.signWord)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {notCosted.length > 0 && (
-        <section className="cost-group" aria-label="Not costed">
-          <h3>Not costed</h3>
-          <ul className="cost-cats">{notCosted.map((c) => plain(c, wordOf(c.reason)))}</ul>
-        </section>
-      )}
+        {notCosted.length > 0 && (
+          <section className="cost-uncosted" aria-label="Not costed">
+            {!onlyHeatedVolume && <h3>Not costed</h3>}
+            <ul className="cost-cats">
+              {notCosted.map((c) => (
+                <li className="cost-cat-plain" key={c.id}>
+                  <span className="cost-cat-name">{wordOf(c.name)}</span>
+                  <span className="cost-uncosted-tag">{wordOf(c.reason)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      <div className="cost-total" data-testid="cost-total">
-        <span>Total</span>
-        <strong>{signedMoney(headline.figure, headline.sign)}</strong>
-        <span className="cost-cat-sign">{wordOf(headline.signWord)}</span>
+        <div className="cost-total" data-testid="cost-total">
+          <span className="cost-total-label">Total compared with {baseline}</span>
+          <Money figure={signedMoney(headline.figure, headline.sign)} signWord={wordOf(headline.signWord)} />
+        </div>
+
+        {inUse > 0 && (
+          <p className="cost-own-line">
+            <span>{inUse} of your own prices in use</span> · <span>Kept in this browser</span> ·{' '}
+            <button type="button" onClick={onResetOwnPrices}>Reset all</button>
+          </p>
+        )}
       </div>
 
-      {inUse > 0 && (
-        <p className="cost-own-line">
-          <span>{inUse} of your own prices in use</span> · <span>Kept in this browser</span> ·{' '}
-          <button type="button" onClick={onResetOwnPrices}>Reset all</button>
-        </p>
-      )}
+      <p className="cost-result-foot">Costs are not printed.</p>
     </div>
   )
 }
