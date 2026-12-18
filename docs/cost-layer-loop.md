@@ -16,12 +16,12 @@ Costing sits in the middle and works twice: once to turn the builder's choices i
 
 ```mermaid
 sequenceDiagram
-    box rgb(240,237,244) BEA: the ECP tool
+    box transparent BEA: the ECP tool
         participant Tab as 1 · A tab<br/>(the Cost tab)
         participant Costing as 2 · Costing<br/>src/costing/
         participant Client as 3 · The client<br/>src/costSystem/
     end
-    box rgb(247,238,230) Volta
+    box transparent Volta
         participant API as 4 · Volta's cost system API<br/>(today: a stand-in)
     end
     Note over Tab,Costing: Seam A
