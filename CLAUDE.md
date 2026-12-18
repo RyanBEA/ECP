@@ -24,7 +24,7 @@ The framing memo is the starting point for any cost-layer work: `docs/superpower
 
 | Branch | Where it runs | Rule |
 |---|---|---|
-| `dev` | this machine only | Never pushed. All cost-layer work happens here. |
+| `dev` | this machine, and `origin/dev` on GitHub (backup and sharing; deploys nothing) | All cost-layer work happens here. Pushed to `origin/dev` (Ryan, 2026-12-18). |
 | `staging` | Railway test site | Pushed when there is something to test in a browser. |
 | `main` | Railway production, ecp.baselineenergy.ca | Auto-deploys on push. Gets no cost-layer code until the cost system's API exists. |
 
