@@ -38,6 +38,7 @@ const PAIRS = [
   ['quiet text on a card', 'var(--cost-quiet)', 'var(--card-bg)', 4.5],
   ['quiet text on the opened-category ground', 'var(--cost-quiet)', 'var(--cost-ground)', 4.5],
   ['primary text on the opened-category ground', 'var(--text-primary)', 'var(--cost-ground)', 4.5],
+  ['answer text on the basis band', 'var(--answer-text)', 'var(--answer-band)', 4.5],
 ]
 
 describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {

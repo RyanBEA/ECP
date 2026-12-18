@@ -45,6 +45,9 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
   const baseline = wordOf(display.baselineName)
   const { headline, categories, pickedCount } = display
   const same = headline.sign === 'same'
+  const amountText = same ? '$0:' : signedMoney(headline.figure, headline.sign)
+  const wordsLead = same ? 'the same as ' : `${wordOf(headline.signWord)} than `
+  const wordsText = `${wordsLead}${baseline}`
   const count = wordOf(pickedCount)
   const picked = categories.filter((c) => c.status === 'costed' && c.picked)
   const notPicked = categories.filter((c) => c.status === 'costed' && !c.picked)
@@ -55,11 +58,13 @@ export default function Result({ record, stale = false, ownPrices = [], onOwnPri
     <div className={`cost-result${stale ? ' cost-result-stale' : ''}`} data-testid="cost-result">
       <section className="cost-answer" aria-label="The difference">
         <h2 className="cost-answer-figure">
-          {same ? `$0: the same as ${baseline}` : `${signedMoney(headline.figure, headline.sign)} ${wordOf(headline.signWord)} than ${baseline}`}
+          <span className="cost-answer-amount" aria-hidden="true">{amountText}</span>{' '}
+          <span className="cost-answer-words" aria-hidden="true">{wordsLead}<span>{baseline}</span></span>
+          <span className="cost-answer-read">{`${amountText} ${wordsText}`}</span>
         </h2>
-        <p>{HEADLINE_NOTE}</p>
-        {count === 0 ? <p>{NONE_PICKED}</p> : (
-          <p>Based on the {count} {count === 1 ? 'thing' : 'things'} you've picked on the Points tab; anything not picked is taken as the same as {baseline}.</p>
+        <p className="cost-answer-note">{HEADLINE_NOTE}</p>
+        {count === 0 ? <p className="cost-answer-basis">{NONE_PICKED}</p> : (
+          <p className="cost-answer-basis">Based on the {count} {count === 1 ? 'thing' : 'things'} you've picked on the Points tab; anything not picked is taken as the same as {baseline}.</p>
         )}
       </section>
 

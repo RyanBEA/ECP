@@ -30,6 +30,7 @@
   --border-color: var(--gray-200);
   --answer-bg: #4F3D63;
   --answer-text: #ffffff;
+  --answer-band: #3f304f;
   --own-line-bg: #ede7f5;
   /* Cost tab restyle: quiet secondary text, the opened-category ground, hairline rules */
   --cost-quiet: var(--gray-600);
@@ -76,6 +77,7 @@
   --border-color: #374151;
   --answer-bg: #5b4872;
   --answer-text: #ffffff;
+  --answer-band: #4a3a5e;
   --own-line-bg: #3d2f4d;
   --cost-quiet: var(--gray-500);
   --cost-ground: #18212f;
@@ -254,10 +256,17 @@ h1, h2, h3, h4, h5, h6 {
 .cost-placeholder .cost-placeholder-left, .cost-waiting .cost-placeholder-left { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.7rem; }
 .cost-placeholder-left > span { margin-right: 0.15rem; font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
 .cost-placeholder-left a { padding: 0.12rem 0.6rem; border: 1px solid var(--gray-300); border-radius: 999px; background: var(--card-bg); font-size: 0.78rem; font-weight: 600; color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
-.cost-folded { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 0.75rem 1rem; }
-.cost-folded-text { display: flex; flex-direction: column; flex: 1; }
-.cost-folded-text span { color: var(--cost-quiet); }
+.cost-folded { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; background: var(--card-bg); border: 2px solid var(--primary-light); border-radius: 10px; padding: 0.6rem 0.8rem 0.6rem 0.6rem; }
+.cost-folded .cost-graphic-panel { width: 128px; padding: 0.2rem 0.3rem; }
+.cost-folded-text { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
+.cost-folded-head { display: flex; align-items: center; gap: 0.5rem; }
+.cost-folded-head strong { font-size: 0.92rem; font-weight: 800; white-space: nowrap; }
+.cost-folded-check { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--success); color: var(--check-text); display: flex; align-items: center; justify-content: center; }
+.cost-folded-check svg { width: 12px; height: 12px; }
+.cost-folded-values { min-width: 0; font-size: 0.84rem; line-height: 1.45; color: var(--cost-quiet); overflow-wrap: anywhere; }
 .cost-change, .cost-done { padding: 0.4rem 0.9rem; border: 2px solid var(--primary); border-radius: var(--radius); background: none; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.cost-change { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; flex: none; font-size: 0.85rem; }
+.cost-change svg { width: 12px; height: 12px; }
 .cost-done { align-self: flex-start; }
 @media (min-width: 900px) {
   .cost-q-row { grid-template-columns: 1.5rem minmax(10rem, 16rem) 1.5rem 1fr; }
@@ -269,9 +278,14 @@ h1, h2, h3, h4, h5, h6 {
 /* Cost tab: the result, an opened category and own prices. Colours come from the theme variables. */
 .cost-result { display: flex; flex-direction: column; gap: 1rem; transition: opacity 0.15s; }
 .cost-result-stale { opacity: 0.55; }
-.cost-answer { background: var(--answer-bg); color: var(--answer-text); border-radius: var(--radius); padding: 1.25rem; }
-.cost-answer-figure { margin: 0 0 0.5rem; font-size: 1.6rem; }
-.cost-answer p { margin: 0.25rem 0; }
+.cost-answer { background: var(--answer-bg); color: var(--answer-text); border-radius: var(--radius); overflow: hidden; }
+.cost-answer-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; margin: 0; padding: 1.1rem 1.5rem 0; line-height: 1.1; }
+.cost-answer-amount { font-size: 3.1rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cost-answer-words { font-size: 1.2rem; font-weight: 600; }
+.cost-answer-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cost-answer p { margin: 0; }
+.cost-answer-note { padding: 0.55rem 1.5rem 1.15rem; font-size: 0.86rem; }
+.cost-answer-basis { background: var(--answer-band); padding: 0.65rem 1.5rem; font-size: 0.8rem; line-height: 1.45; }
 .cost-group { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1rem; }
 .cost-group h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 .cost-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
@@ -333,8 +347,15 @@ h1, h2, h3, h4, h5, h6 {
   .cost-graphic-panel { width: 150px; padding: 0.35rem 0.4rem 0.3rem; }
   .cost-graphic-panel figcaption { font-size: 0.66rem; }
   .cost-folded { flex-wrap: wrap; }
+  .cost-folded .cost-graphic-panel { width: 96px; }
   .cost-folded-text { flex-basis: 0; min-width: 8rem; }
+  .cost-folded-values { font-size: 0.8rem; }
   .cost-change { width: 100%; }
+  .cost-answer-figure { padding: 1rem 1.1rem 0; }
+  .cost-answer-amount { font-size: 2.6rem; }
+  .cost-answer-words { font-size: 1.05rem; }
+  .cost-answer-note { padding: 0.55rem 1.1rem 1.05rem; }
+  .cost-answer-basis { padding: 0.6rem 1.1rem; }
   .cost-cat-row { grid-template-columns: 1fr auto; }
   .cost-bar-track { grid-column: 1 / -1; }
   .cost-totals dl { display: none; }
