@@ -298,7 +298,7 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
   return { ...record, display: buildDisplay(record, builtIn.displayWords, { walls: builtIn.assumedWalls }) }
 }
 
-// ---- Every category, per house (cost tab design 5.3 to 5.7) -------------------------------------------
+// ---- Every category, per house ------------------------------------------------------------------
 // Ask and calculate are separate: prepareCategories and categoryRequests decide what to ask the cost
 // system for; calculateCategories is pure, from the answers and the builder's own prices, so a change of
 // own prices never asks again.

@@ -1,4 +1,4 @@
-// A builder's own prices (cost tab design 5.6). An own price is filed under an option of the tool plus the
+// A builder's own prices (ADR 0013). An own price is filed under an option of the tool plus the
 // context that changes its unit cost, and replaces the returned unit cost of that option wherever it
 // appears, in either house. Typed per unit as { material?, labour?, total? }; a per-inch fill is typed
 // per inch per sq ft and multiplied by the layer's depth. A price filed with a unit is used only on an item priced

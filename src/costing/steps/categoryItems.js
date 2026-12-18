@@ -1,4 +1,4 @@
-// Items per category (cost tab design 5.3): a card's pick on a stored house -> the items the cost
+// Items per category: a card's pick on a stored house -> the items the cost
 // system is asked to price for it, each with its quantity (M1, M5, M6, M7). The items come from
 // data/cost/taxonomy-lookup.yaml, the below-grade walls from assumed-foundations.yaml and the water
 // heater parts from water-heater-parts.yaml; the only rules here are which quantity a takeoff unit
