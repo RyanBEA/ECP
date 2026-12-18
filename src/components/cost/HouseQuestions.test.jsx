@@ -41,7 +41,7 @@ describe('the house questions', () => {
     expect(titles).toEqual(['House', 'Heating', 'Compared with'])
     expect(panel.querySelectorAll('[aria-pressed="true"]').length).toBe(0)
     expect(panel.querySelectorAll('[data-answered="true"]').length).toBe(0)
-    expect(within(row('heatPump')).getByText("Doesn't change the costs on this tab")).toBeTruthy()
+    expect(within(row('heatPump')).getByText("Doesn't change the costs on this tab.")).toBeTruthy()
   })
 
   it('marks the first unanswered question Next, and moves it on as answers come in any order', () => {
@@ -101,7 +101,7 @@ describe('the house questions', () => {
     open()
     answerAll()
     const folded = document.querySelector('.cost-folded')
-    expect(folded.textContent).toContain('Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement')
+    expect(folded.textContent).toContain('Single detached · Two storeys · Under 2,000 sq ft · Typical windows · Basement · No heat pump · Compared with Typical Tier 2')
     expect(document.querySelector('.cost-questions')).toBeNull()
     fireEvent.click(within(folded).getByRole('button', { name: 'Change' }))
     expect(document.querySelector('.cost-folded')).toBeNull()

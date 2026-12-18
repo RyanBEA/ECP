@@ -69,8 +69,9 @@ export function baselineContents(baselineId, partialHouseDetails = {}) {
   })
 }
 
-// houseSummary(houseDetails) -> "Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement"
-export function houseSummary({ houseType, storeys, sizeBand, windowsBand, foundation }) {
+// houseDescription(houseDetails) -> "Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement":
+// the five choices in plain words, for the house graphic's screen-reader label.
+export function houseDescription({ houseType, storeys, sizeBand, windowsBand, foundation }) {
   const w = builtIn.displayWords.house_words
   const storeysWords = storeys === 1 ? w.storeys.one : fill(w.storeys.other, { n: storeys })
   const word = (map, key, field) => {
@@ -85,5 +86,32 @@ export function houseSummary({ houseType, storeys, sizeBand, windowsBand, founda
     ...size,
     word(w.windows_band, windowsBand, 'windowsBand'),
     word(builtIn.displayWords.foundation_words, foundation, 'foundation'),
+  ].join(w.separator)
+}
+
+const word = (map, key, field) => {
+  if (!Object.hasOwn(map, key)) throw new Error(`houseSummary: no words for ${field} ${JSON.stringify(key)}; valid: ${Object.keys(map).join(', ')}`)
+  return map[key]
+}
+
+// baselineName(baselineId) -> "Typical Tier 2": how the Cost tab names a baseline before there is a record.
+export function baselineName(baselineId) {
+  return word(builtIn.displayWords.baseline_names, baselineId, 'baselineId')
+}
+
+// houseSummary(houseDetails, { heatPump, baselineName }) -> "Single detached · Two storeys · Under 2,000 sq ft ·
+// Typical windows · Basement · No heat pump · Compared with Typical Tier 2": the folded line of the answers.
+// heatPump is the answer 'yes' or 'no'; a mini-home leaves out its size.
+export function houseSummary({ houseType, storeys, sizeBand, windowsBand, foundation }, { heatPump, baselineName: baseline }) {
+  const w = builtIn.displayWords.summary_words
+  const size = sizeBand === 'miniHome' ? [] : [word(w.size_band, sizeBand, 'sizeBand')]
+  return [
+    word(w.house_type, houseType, 'houseType'),
+    storeys === 1 ? w.storeys.one : w.storeys.two,
+    ...size,
+    word(w.windows_band, windowsBand, 'windowsBand'),
+    word(w.foundation, foundation, 'foundation'),
+    word(w.heat_pump, heatPump === 'yes' ? 'withHeatPump' : 'noHeatPump', 'heatPump'),
+    fill(w.compared_with, { baseline }),
   ].join(w.separator)
 }

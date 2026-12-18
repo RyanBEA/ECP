@@ -46,7 +46,7 @@ function Question({ field, answers, onAnswer, isNext }) {
           </button>
         ))}
       </div>
-      {field === 'heatPump' && <p className="cost-q-note"><Info />Doesn't change the costs on this tab</p>}
+      {field === 'heatPump' && <p className="cost-q-note"><Info />Doesn't change the costs on this tab.</p>}
     </div>
     {/* Outside the row's own element: the row holds the answer buttons and nothing else a builder can press. */}
     {q.tip && <Tip term={q.tip} className="cost-q-tip" />}
@@ -102,7 +102,7 @@ export function CostPlaceholder({ answers, waiting = false }) {
       <span className="cost-placeholder-icon"><ChartDots /></span>
       <div className="cost-placeholder-body">
       <h2>Your cost comparison</h2>
-      {waiting ? null : <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick.</p>}
+      {waiting ? null : <p>Shows here once all {QUESTION_FIELDS.length} questions are answered: what this design costs compared with the house you pick in 3, and where the difference comes from.</p>}
       {waiting ? (
         <p className="cost-placeholder-left" role="status" aria-live="polite">Working out the comparison.</p>
       ) : (

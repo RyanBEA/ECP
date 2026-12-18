@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react'
 import HouseQuestions, { CostPlaceholder } from './HouseQuestions'
 import FoldedHouse from './FoldedHouse'
-import { houseSummary } from '../../costing/index.js'
+import { houseSummary, baselineName } from '../../costing/index.js'
 import { unanswered, houseDetailsOf } from '../../costTab/houseAnswers'
 import { useCosting } from './useCosting'
 import { picksFromPoints } from '../../costTab/picksFromPoints'
@@ -39,7 +39,7 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
   return (
     <div className="cost-tab" ref={root}>
       {folded ? (
-        <FoldedHouse summary={houseSummary(houseDetailsOf(answers))} answers={answers} onChange={() => setReopened(true)} changeRef={change} />
+        <FoldedHouse summary={houseSummary(houseDetailsOf(answers), { heatPump: answers.heatPump, baselineName: baselineName(answers.baselineId) })} answers={answers} onChange={() => setReopened(true)} changeRef={change} />
       ) : (
         <>
           <section className="cost-intro">

@@ -82,6 +82,50 @@
       "join": ", "
     }
   },
+  "short_words": {
+    "windowsDoors": "U {u}",
+    "ventilation": "HRV {sre}% SRE",
+    "ventilationBaseline": "{sre}% SRE",
+    "wall": {
+      "inch": " in",
+      "cavityJoin": " + ",
+      "join": ", ",
+      "sameWith": "same with {part}",
+      "sameWithout": "same without {part}",
+      "cavity": "{cavityType} {cavityMaterial}",
+      "cavity_materials": {
+        "Fiberglass Batt": "batt",
+        "Mineral Wool Batt": "batt",
+        "Loose Fill Cellulose": "loose-fill cellulose",
+        "Dense Pack Cellulose": "dense-pack cellulose",
+        "Loose Fill Fiberglass": "loose-fill fiberglass"
+      },
+      "continuous_materials": {
+        "EPS": "EPS",
+        "XPS": "XPS",
+        "Polyiso": "polyiso",
+        "Mineral Wool (Rock Wool)": "mineral wool",
+        "Mineral Wool (Glass Fibre)": "mineral wool"
+      },
+      "sheathing": {
+        "osb_11": "OSB",
+        "osb_9_5": "OSB",
+        "plywood_sw_9_5": "plywood",
+        "plywood_sw_12_5": "plywood",
+        "gypsum_12_7": "gypsum sheathing"
+      },
+      "cladding": {
+        "vinyl_siding": "vinyl",
+        "vinyl_insulated": "insulated vinyl",
+        "wood_bevel_200": "wood siding",
+        "wood_bevel_250": "wood siding",
+        "fiber_cement": "fibre cement",
+        "metal_siding": "metal",
+        "brick_veneer": "brick",
+        "stucco_19": "stucco"
+      }
+    }
+  },
   "foundation_words": {
     "basement": "basement",
     "crawlSpace": "crawl space",
@@ -108,6 +152,44 @@
       "typical": "typical windows",
       "more": "more windows"
     }
+  },
+  "summary_words": {
+    "separator": " · ",
+    "house_type": {
+      "singleDetached": "Single detached",
+      "rowEnd": "Row end",
+      "rowMiddle": "Row middle",
+      "miniHome": "Mini-home"
+    },
+    "storeys": {
+      "one": "One storey",
+      "two": "Two storeys"
+    },
+    "size_band": {
+      "under2000": "Under 2,000 sq ft",
+      "atLeast2000": "2,000 sq ft and over"
+    },
+    "windows_band": {
+      "fewer": "Fewer windows",
+      "typical": "Typical windows",
+      "more": "More windows"
+    },
+    "foundation": {
+      "basement": "Basement",
+      "crawlSpace": "Crawl space",
+      "slab": "Slab"
+    },
+    "heat_pump": {
+      "withHeatPump": "Heat pump",
+      "noHeatPump": "No heat pump"
+    },
+    "compared_with": "Compared with {baseline}"
+  },
+  "same_words": {
+    "layers": "{n} layers are the same in both houses",
+    "layersOne": "{n} layer is the same in both houses",
+    "parts": "{n} parts are the same in both houses",
+    "partsOne": "{n} part is the same in both houses"
   },
   "split_words": {
     "noPair": "Material and labour aren't shown because a price in this category comes as a total only."

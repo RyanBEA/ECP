@@ -83,7 +83,7 @@ function Row({ row, baselineName }) {
   )
 }
 
-function WhatChanged({ madeOf, baselineName }) {
+function WhatChanged({ madeOf, unchangedWords, baselineName }) {
   // "Per sq ft" when every row is priced per square foot; otherwise each row's own unit follows its figure.
   const perSqft = madeOf.rows.every((row) => row.unitDifference.unit === '$/sqft')
   return (
@@ -103,7 +103,7 @@ function WhatChanged({ madeOf, baselineName }) {
       )}
       {madeOf.unchanged.length > 0 && (
         <details className="cost-unchanged">
-          <summary><Chevron />{madeOf.unchanged.length} the same in both houses</summary>
+          <summary><Chevron />{wordOf(unchangedWords)}</summary>
           <ul>{madeOf.unchanged.map((u) => <li key={`${u.slot}-${u.instance ?? 0}`}>{u.description}</li>)}</ul>
         </details>
       )}
@@ -121,7 +121,7 @@ export default function CategoryDetail({ detail, baselineName, ownPrices, onOwnP
     <div className="cost-detail" data-testid="category-detail">
       <TipOnce.Provider value={{}}>
       <Totals detail={detail} baselineName={baselineName} />
-      <WhatChanged madeOf={detail.madeOf} baselineName={baselineName} />
+      <WhatChanged madeOf={detail.madeOf} unchangedWords={detail.unchangedWords} baselineName={baselineName} />
       <button type="button" className="cost-own-toggle" aria-expanded={editing} onClick={() => setEditing((e) => !e)}><Pencil />Use my own prices</button>
       {editing && <OwnPrices prices={detail.prices} baselineName={baselineName} ownPrices={ownPrices} onChange={onOwnPricesChange} />}
       </TipOnce.Provider>

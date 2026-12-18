@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import HouseQuestions from './HouseQuestions'
+import HouseQuestions, { CostPlaceholder } from './HouseQuestions'
 import CostTab from './CostTab'
 
 const house3 = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000' }
@@ -9,6 +9,12 @@ const full = { ...house3, windowsBand: 'typical', foundation: 'basement', heatPu
 const groups = (c) => [...c.querySelectorAll('.field-group')]
 
 describe('question boxes, restyled', () => {
+  it('the placeholder says what shows once all 7 questions are answered', () => {
+    const { container } = render(<CostPlaceholder answers={house3} />)
+    expect(container.querySelector('.cost-placeholder-body p').textContent)
+      .toBe('Shows here once all 7 questions are answered: what this design costs compared with the house you pick in 3, and where the difference comes from.')
+  })
+
   it('each box counts its answered questions', () => {
     const { container } = render(<HouseQuestions answers={house3} onAnswer={() => {}} />)
     expect(groups(container).map((g) => g.querySelector('.field-group-aside').textContent)).toEqual(['3 of 5', '0 of 1', '0 of 1'])
@@ -31,7 +37,7 @@ describe('question boxes, restyled', () => {
   it('the heating note has its info icon', () => {
     const { container } = render(<HouseQuestions answers={{}} onAnswer={() => {}} />)
     const note = container.querySelector('.cost-q-note')
-    expect(note.textContent).toBe("Doesn't change the costs on this tab")
+    expect(note.textContent).toBe("Doesn't change the costs on this tab.")
     expect(note.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   })
 

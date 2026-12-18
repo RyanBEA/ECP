@@ -9,7 +9,7 @@ vi.mock('../../costing/index.js', async (importOriginal) => {
   return { ...real, costHouse: vi.fn() }
 })
 
-const answers = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement', heatPump: 'no', baselineId: 'b1' }
+const answers = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement', heatPump: 'no', baselineId: 'typicalTier2' }
 let record
 beforeAll(async () => {
   const real = await vi.importActual('../../costing/index.js')

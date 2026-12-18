@@ -85,7 +85,7 @@ describe('an opened category, restyled', () => {
     open('worked', 'Above-ground walls')
     const folded = detail().querySelector('details.cost-unchanged')
     expect(folded.querySelector('summary svg')).not.toBeNull()
-    expect(folded.querySelector('summary').textContent).toMatch(/5 the same in both houses/)
+    expect(folded.querySelector('summary').textContent).toMatch(/^5 layers are the same in both houses$/)
   })
 
   it('"Use my own prices" is a button with a pencil', () => {

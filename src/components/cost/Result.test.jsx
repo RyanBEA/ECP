@@ -81,9 +81,9 @@ describe('an opened category', () => {
     const open = screen.getByTestId('category-detail')
     // Ryan 2026-12-18: follow the mock-up. The two houses sit once, in the open row's head, not again in the detail.
     const head = row('Above-ground walls').closest('li')
-    expect(within(head).getByText('Single-stud wood wall, 2x6 R24 Fiberglass Batt, 2" XPS outside')).toBeTruthy()
-    expect(within(head).getByText('Single-stud wood wall, 2x6 R24 Fiberglass Batt, 1" XPS outside')).toBeTruthy()
-    expect(within(open).queryByText('Single-stud wood wall, 2x6 R24 Fiberglass Batt, 2" XPS outside')).toBeNull()
+    expect(within(head).getByText('2x6 R24 batt + 2 in XPS, OSB, vinyl')).toBeTruthy()
+    expect(within(head).getByText('same with 1 in XPS')).toBeTruthy()
+    expect(within(open).queryByText('2x6 R24 batt + 2 in XPS, OSB, vinyl')).toBeNull()
     expect(within(open).getByText('Totals for this category')).toBeTruthy()
     expect(within(open).getByText('$32,200')).toBeTruthy()
     expect(within(open).getByText('$27,550')).toBeTruthy()
@@ -101,7 +101,7 @@ describe('an opened category', () => {
     expect(within(open).getByText('What changed')).toBeTruthy()
     expect(within(open).getByText('+$1.30/sqft')).toBeTruthy()
     expect(within(open).getByText('+$2,700').querySelector('.cost-sr-only').textContent.trim()).toBe('more')
-    expect(within(open).getByText(/5 the same in both houses/)).toBeTruthy()
+    expect(within(open).getByText(/5 layers are the same in both houses/)).toBeTruthy()
   })
   it('shows no material and labour pair when the category has only a total', () => {
     show('worked')

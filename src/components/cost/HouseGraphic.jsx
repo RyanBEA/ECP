@@ -1,5 +1,5 @@
 import React from 'react'
-import { houseSummary } from '../../costing/index.js'
+import { houseDescription } from '../../costing/index.js'
 import { HOUSE_FIELDS } from '../../costTab/houseAnswers'
 
 // The house drawn from the answers: plain filled shapes, no outlines, every colour a theme token (App.css, --house-*).
@@ -16,7 +16,7 @@ const Rect = ({ x, y, width, height, cls, part, rx }) => (
   <rect x={r(x)} y={r(y)} width={r(width)} height={r(height)} className={cls} data-part={part} rx={rx} />
 )
 
-// What the house is, in words, for a screen reader. The five answers together are houseSummary's; part answers are
+// What the house is, in words, for a screen reader. The five answers together are houseDescription's; part answers are
 // said one by one. No costing figure is ever in it.
 const PART_WORDS = {
   houseType: { singleDetached: 'single detached', rowEnd: 'row end', rowMiddle: 'row middle', miniHome: 'mini-home' },
@@ -28,7 +28,7 @@ const PART_WORDS = {
 export function houseWords(answers) {
   const full = HOUSE_FIELDS.every((f) => answers[f] !== undefined)
   let said
-  if (full) said = houseSummary(Object.fromEntries(HOUSE_FIELDS.map((f) => [f, answers[f]])))
+  if (full) said = houseDescription(Object.fromEntries(HOUSE_FIELDS.map((f) => [f, answers[f]])))
   else {
     const parts = HOUSE_FIELDS.filter((f) => answers[f] !== undefined && PART_WORDS[f][answers[f]]).map((f) => PART_WORDS[f][answers[f]])
     said = parts.join(' · ')

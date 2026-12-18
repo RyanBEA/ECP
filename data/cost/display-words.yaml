@@ -82,12 +82,57 @@ pick_words:
     icfForm: "{icfFormThickness} forms"
     service: interior service wall
     join: ", "
+# short_words: the same picks as the Cost tab's result rows say them, shorter (the mock-up's words). A built
+# single-stud wood wall reads "<cavity> + <continuous insulation>, <sheathing>, <cladding>"; the baseline's
+# line says what differs ("same with 1 in XPS") when one part does. Every sheathing and cladding option in
+# data/materials has an entry; a wall with a material that has none is described in the long words.
+short_words:
+  windowsDoors: "U {u}"
+  ventilation: "HRV {sre}% SRE"
+  ventilationBaseline: "{sre}% SRE"
+  wall:
+    inch: " in"
+    cavityJoin: " + "
+    join: ", "
+    sameWith: same with {part}
+    sameWithout: same without {part}
+    cavity: "{cavityType} {cavityMaterial}"
+    # By the cavity material's label in data/materials/cavity-insulation.yaml.
+    cavity_materials:
+      Fiberglass Batt: batt
+      Mineral Wool Batt: batt
+      Loose Fill Cellulose: loose-fill cellulose
+      Dense Pack Cellulose: dense-pack cellulose
+      Loose Fill Fiberglass: loose-fill fiberglass
+    # By the continuous insulation's label in data/materials/continuous-insulation.yaml.
+    continuous_materials:
+      EPS: EPS
+      XPS: XPS
+      Polyiso: polyiso
+      Mineral Wool (Rock Wool): mineral wool
+      Mineral Wool (Glass Fibre): mineral wool
+    sheathing:
+      osb_11: OSB
+      osb_9_5: OSB
+      plywood_sw_9_5: plywood
+      plywood_sw_12_5: plywood
+      gypsum_12_7: gypsum sheathing
+    cladding:
+      vinyl_siding: vinyl
+      vinyl_insulated: insulated vinyl
+      wood_bevel_200: wood siding
+      wood_bevel_250: wood siding
+      fiber_cement: fibre cement
+      metal_siding: metal
+      brick_veneer: brick
+      stucco_19: stucco
 # foundation_words: the foundation choices in words, wherever one is named.
 foundation_words:
   basement: basement
   crawlSpace: crawl space
   slab: slab
-# house_words: the five house choices in words, for the one-line summary of the answers.
+# house_words: the five house choices in words, for the one-line summary of the answers (the screen-reader
+# label of the house graphic).
 house_words:
   separator: " · "
   house_type:
@@ -106,6 +151,40 @@ house_words:
     fewer: fewer windows
     typical: typical windows
     more: more windows
+# summary_words: the folded line on the Cost tab, as the mock-up writes it: every part in sentence case, then
+# the heat pump answer and what the house is compared with.
+summary_words:
+  separator: " · "
+  house_type:
+    singleDetached: Single detached
+    rowEnd: Row end
+    rowMiddle: Row middle
+    miniHome: Mini-home
+  storeys:
+    one: One storey
+    two: Two storeys
+  size_band:
+    under2000: Under 2,000 sq ft
+    atLeast2000: 2,000 sq ft and over
+  windows_band:
+    fewer: Fewer windows
+    typical: Typical windows
+    more: More windows
+  foundation:
+    basement: Basement
+    crawlSpace: Crawl space
+    slab: Slab
+  heat_pump:
+    withHeatPump: Heat pump
+    noHeatPump: No heat pump
+  compared_with: "Compared with {baseline}"
+# same_words: the opened category's folded line of what did not change; {n} is the count, the noun depends on
+# the category (a wall is made of layers, anything else of parts).
+same_words:
+  layers: "{n} layers are the same in both houses"
+  layersOne: "{n} layer is the same in both houses"
+  parts: "{n} parts are the same in both houses"
+  partsOne: "{n} part is the same in both houses"
 # split_words: why a category shows no material and labour pair.
 split_words:
   noPair: Material and labour aren't shown because a price in this category comes as a total only.

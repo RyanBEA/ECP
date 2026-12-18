@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest'
 import { mkdtempSync, writeFileSync, copyFileSync, readdirSync, readFileSync, rmSync, cpSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { baselineContents, houseSummary, costHouse } from './index.js'
+import { baselineContents, houseSummary, houseDescription, baselineName, costHouse } from './index.js'
 import { loadCost } from '../../scripts/loadCost.js'
 
 const full = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
@@ -110,16 +110,27 @@ describe('baselineContents: names and every partial answer', () => {
 })
 
 describe('houseSummary', () => {
-  it('writes the answers in words', () => {
-    expect(houseSummary(full)).toBe('Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement')
+  const T2 = { heatPump: 'no', baselineName: 'Typical Tier 2' }
+  it('writes the answers in the mock-up\'s words', () => {
+    expect(houseSummary(full, T2))
+      .toBe('Single detached · Two storeys · Under 2,000 sq ft · Typical windows · Basement · No heat pump · Compared with Typical Tier 2')
   })
-  it('one storey, a larger house, fewer windows, a slab', () => {
-    expect(houseSummary({ houseType: 'rowEnd', storeys: 1, sizeBand: 'atLeast2000', windowsBand: 'fewer', foundation: 'slab' }))
-      .toBe('Row end · 1 storey · 2,000 sq ft or more · fewer windows · slab')
+  it('one storey, a larger house, fewer windows, a slab, a heat pump, the other baseline', () => {
+    expect(houseSummary({ houseType: 'rowEnd', storeys: 1, sizeBand: 'atLeast2000', windowsBand: 'fewer', foundation: 'slab' }, { heatPump: 'yes', baselineName: 'Code minimum' }))
+      .toBe('Row end · One storey · 2,000 sq ft and over · Fewer windows · Slab · Heat pump · Compared with Code minimum')
   })
   it('a mini-home leaves out its fixed size', () => {
-    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'more', foundation: 'crawlSpace' }))
-      .toBe('Mini-home · 1 storey · more windows · crawl space')
+    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'more', foundation: 'crawlSpace' }, T2))
+      .toBe('Mini-home · One storey · More windows · Crawl space · No heat pump · Compared with Typical Tier 2')
+  })
+  it('row middle with a heat pump, and the baseline names come from the words file', () => {
+    expect(houseSummary({ ...full, houseType: 'rowMiddle' }, { heatPump: 'yes', baselineName: baselineName('codeMinimum') }))
+      .toMatch(/^Row middle · .* · Heat pump · Compared with Code minimum$/)
+    expect(baselineName('typicalTier2')).toBe('Typical Tier 2')
+    expect(() => baselineName('nope')).toThrow(/no words for baselineId/)
+  })
+  it('houseDescription keeps the plain words the graphic\'s label uses', () => {
+    expect(houseDescription(full)).toBe('Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement')
   })
 })
 
@@ -138,8 +149,8 @@ describe('the record names the baseline and each house\'s pick', () => {
     })
     const p = (c) => r.display.detail[c].pickDescriptions
     expect(p('belowGradeWalls')).toEqual({ design: 'RSI 3.90 below-grade wall', baseline: 'RSI 3.46 below-grade wall' })
-    expect(p('ventilation')).toEqual({ design: 'HRV 75% SRE', baseline: 'HRV 65% SRE' })
-    expect(p('windowsDoors')).toEqual({ design: 'U 1.22 windows and doors', baseline: 'U 1.61 windows and doors' })
+    expect(p('ventilation')).toEqual({ design: 'HRV 75% SRE', baseline: '65% SRE' })
+    expect(p('windowsDoors')).toEqual({ design: 'U 1.22', baseline: 'U 1.61' })
     expect(p('airtightness')).toEqual({ design: '1.5 ACH at 50 Pa', baseline: 'Not tested' })
     expect(p('waterHeating')).toEqual({ design: 'Electric storage tank', baseline: 'Electric storage tank' })
   })
@@ -166,12 +177,12 @@ describe('words fail loudly', () => {
     ['windowsBand', { windowsBand: undefined }],
     ['foundation', { foundation: 'stilts' }],
   ])('houseSummary throws on an unknown %s', (field, bad) => {
-    expect(() => houseSummary({ ...full, ...bad })).toThrow(new RegExp(`houseSummary: no words for ${field}`))
+    expect(() => houseSummary({ ...full, ...bad }, { heatPump: 'no', baselineName: 'Typical Tier 2' })).toThrow(new RegExp(`houseSummary: no words for ${field}`))
   })
 
   it('houseSummary still omits a mini-home\'s size band', () => {
-    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'typical', foundation: 'crawlSpace' }))
-      .toBe('Mini-home · 1 storey · typical windows · crawl space')
+    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'typical', foundation: 'crawlSpace' }, { heatPump: 'no', baselineName: 'Typical Tier 2' }))
+      .toBe('Mini-home · One storey · Typical windows · Crawl space · No heat pump · Compared with Typical Tier 2')
   })
 
   const withWords = (edit, fn) => {
@@ -213,5 +224,52 @@ describe('the material and labour reason, in builder words', () => {
     })
     const c = r.display.categories.find((x) => x.id === 'aboveGroundWalls')
     expect(c).toMatchObject({ status: 'notCosted', reason: 'Wall not finished on the Points tab' })
+  })
+})
+
+describe('short pick words of the result rows', () => {
+  const wall = (over) => ({ kind: 'built', wall: {
+    wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt', cavityType: '2x6 R24',
+    contInsType: 'XPS', contInsThickness: '2"', sheathingId: 'osb_11', claddingId: 'vinyl_siding', ...over } })
+  const picks = (design) => costHouse({ houseDetails: full, baselineId: 'typicalTier2', designPicks: { aboveGroundWalls: design } })
+    .then((r) => r.display.detail.aboveGroundWalls.pickDescriptions)
+
+  it('a built wall reads short, and the baseline says what differs in one part', async () => {
+    expect(await picks(wall())).toEqual({ design: '2x6 R24 batt + 2 in XPS, OSB, vinyl', baseline: 'same with 1 in XPS' })
+  })
+  it('no exterior insulation: the part is left out; the baseline says it lacks it', async () => {
+    expect(await picks(wall({ contInsType: undefined, contInsThickness: undefined })))
+      .toEqual({ design: '2x6 R24 batt, OSB, vinyl', baseline: 'same with 1 in XPS' })
+  })
+  it('a part that differs only in the cladding', async () => {
+    expect(await picks(wall({ contInsThickness: '1"', claddingId: 'fiber_cement' })))
+      .toEqual({ design: '2x6 R24 batt + 1 in XPS, OSB, fibre cement', baseline: 'same with vinyl' })
+  })
+  it('more than one part differs: the baseline gets its own short description', async () => {
+    expect(await picks(wall({ cavityType: '2x6 R22', sheathingId: 'plywood_sw_12_5' })))
+      .toEqual({ design: '2x6 R22 batt + 2 in XPS, plywood, vinyl', baseline: '2x6 R24 batt + 1 in XPS, OSB, vinyl' })
+  })
+  it('a wall picked by RSI level keeps its words', async () => {
+    expect(await picks({ kind: 'rsiLevel', rsi: 3.96 })).toEqual({ design: 'RSI 3.96 wall', baseline: '2x6 R24 batt + 1 in XPS, OSB, vinyl' })
+  })
+  it('every sheathing, cladding, cavity and continuous insulation material has short words', async () => {
+    const { load: parse } = await import('js-yaml')
+    const words = JSON.parse(readFileSync('src/data/generated/cost/display-words.json', 'utf8')).short_words.wall
+    const m = (f) => parse(readFileSync(`data/materials/${f}.yaml`, 'utf8'))
+    const sc = m('sheathing-cladding')
+    expect(Object.keys(words.sheathing).sort()).toEqual(sc.sheathing.options.map((o) => o.id).sort())
+    expect(Object.keys(words.cladding).sort()).toEqual(sc.cladding.options.map((o) => o.id).sort())
+    expect(Object.keys(words.cavity_materials).sort()).toEqual(Object.values(m('cavity-insulation')).map((o) => o.label).sort())
+    expect(Object.keys(words.continuous_materials).sort()).toEqual(Object.values(m('continuous-insulation')).map((o) => o.label).sort())
+  })
+})
+
+describe('the opened category\'s line of what did not change', () => {
+  it('a wall counts layers, another category counts parts, one is singular', async () => {
+    const r = await costHouse({ houseDetails: full, baselineId: 'typicalTier2', designPicks: { aboveGroundWalls: { kind: 'built', wall: {
+      wallType: 'wood', assemblyType: 'single', studSpacing: '16"', cavityMaterial: 'Fiberglass Batt', cavityType: '2x6 R24',
+      contInsType: 'XPS', contInsThickness: '2"', sheathingId: 'osb_11', claddingId: 'vinyl_siding' } }, waterHeating: { type: 'dhwElectric|2.35' } } })
+    expect(r.display.detail.aboveGroundWalls.unchangedWords.value).toBe('5 layers are the same in both houses')
+    expect(r.display.detail.waterHeating.unchangedWords.value).toMatch(/^\d+ parts? (are|is) the same in both houses$/)
   })
 })

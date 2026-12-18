@@ -6,7 +6,7 @@ import roundToAddUp from './roundToAddUp.js'
 import roundForDisplay from './roundForDisplay.js'
 import { ownPriceKey } from './ownPrices.js'
 import baselineVentilationSre from '../baselineVentilation.js'
-import { describePick, describeWallInSentence, fill } from './pickWords.js'
+import { describePick, describePicks, describeWallInSentence, fill } from './pickWords.js'
 import { calculated, builtInValue, sent } from '../values.js'
 
 const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
@@ -71,10 +71,7 @@ export default function buildDisplay(record, words, assumed) {
   const baselinePick = (category) => category === 'ventilation'
     ? { sre: baselineVentilationSre(baselinePicks.ventilation, houseType.value, foundation.value) }
     : baselinePicks[category]
-  const pickDescriptions = (category) => ({
-    design: describePick(category, picks[category] ?? baselinePick(category), words),
-    baseline: describePick(category, baselinePick(category), words),
-  })
+  const pickDescriptions = (category) => describePicks(category, picks[category] ?? baselinePick(category), baselinePick(category), words)
   // A pick by RSI level only is costed as an assumed wall: for each house where that is so, the pick in words and
   // the wall it was costed as. Houses costed as the pick says (a built wall, any other card) are left out.
   const costedAs = (category) => {
@@ -97,6 +94,10 @@ export default function buildDisplay(record, words, assumed) {
     .some((l) => l.unitCost.own !== undefined && (part === undefined || l.unitCost.own.value[part] !== undefined))
   const ownMarks = (categoryIds, part) => Object.fromEntries(HOUSES.map((h) => [h, categoryIds.some((c) => ownIn(c, h, part))]))
 
+  const sameWords = (category, n) => {
+    const key = (category === 'aboveGroundWalls' || category === 'belowGradeWalls' ? 'layers' : 'parts') + (n === 1 ? 'One' : '')
+    return builtInValue(fill(words.same_words[key], { n }), null, wordsSource(`same_words.${key}`))
+  }
   const costedIds = CATEGORIES.filter((c) => record.differences[c] !== null)
   const headline = record.differences.house.display
   const shown = roundToAddUp(costedIds.map((c) => record.differences[c].exact.value), headline.value, unit)
@@ -241,6 +242,8 @@ export default function buildDisplay(record, words, assumed) {
         ? { nothingPriced: true, nothingPricedWords: builtInValue(words.nothing_priced_words, null, wordsSource('nothing_priced_words')) }
         : { quantityLine: quantityLine(lines.design, words) }),
       madeOf,
+      // What did not change, as one line: a wall is made of layers, any other category of parts.
+      ...(madeOf.unchanged.length > 0 && !nothingPriced ? { unchangedWords: sameWords(category, madeOf.unchanged.length) } : {}),
       split,
       prices: [...prices.values()],
     }
