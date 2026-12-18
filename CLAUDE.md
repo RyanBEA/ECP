@@ -180,7 +180,7 @@ Eight scoring categories, each with point thresholds from NBC 2020 Tables 9.36.8
 **Before every push to `staging` or `main`, always:**
 
 1. Bump the patch version in `package.json` (e.g. `1.0.1` → `1.0.2`)
-2. Update the constants at the top of `src/App.jsx` to match — both the version number and today's date:
+2. Update the footer constants near the top of `src/App.jsx` to match — both the version number and today's date:
    ```jsx
    const APP_VERSION = '1.0.2'
    const APP_UPDATED = 'YYYY-MM-DD'
