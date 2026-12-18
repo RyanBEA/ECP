@@ -58,7 +58,8 @@ describe('the own-price editor, restyled', () => {
     // the phone's written subtraction draws the totals a second time and keeps its own first (?)
     const written = detail.querySelector('.cost-totals-written')
     expect([...detail.querySelectorAll('[data-tip="yourPrice"]')].filter((t) => !written.contains(t))).toHaveLength(1)
-    expect(tags[0].nextElementSibling?.querySelector('[data-tip="yourPrice"]') ?? tags[0].parentElement.querySelector('[data-tip="yourPrice"]')).not.toBeNull()
+    expect(tags[0].nextElementSibling?.classList.contains('cost-tip')).toBe(true)
+    expect(tags[0].nextElementSibling.querySelector('[data-tip="yourPrice"]')).not.toBeNull()
   })
 
   it('the own-prices line sits inside the result card under the total, with a pencil, the count in bold, and Reset all at the right', () => {

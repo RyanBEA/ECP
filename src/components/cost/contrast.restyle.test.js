@@ -41,7 +41,8 @@ const PAIRS = [
   ['answer text on the basis band', 'var(--answer-text)', 'var(--answer-band)', 4.5],
   ['quiet text on the lavender own-prices fill', 'var(--cost-quiet)', 'var(--own-line-bg)', 4.5],
   ['body grey on the lavender own-prices fill', 'var(--gray-700)', 'var(--own-line-bg)', 4.5],
-  ['primary figures on the lavender own-prices fill', 'var(--primary)', 'var(--own-line-bg)', 3],
+  ['own-prices count on the lavender fill (1.05rem bold, not large text)', 'var(--link)', 'var(--own-line-bg)', 4.5],
+  ['own-price input border on a card (WCAG 1.4.11)', 'var(--own-field-edge)', 'var(--card-bg)', 3],
 ]
 
 describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {
@@ -61,5 +62,11 @@ describe.each([['light', light], ['dark', dark]])('%s theme: opened category', (
   it('the sign word of a quiet figure and the layer table head read on their grey', () => {
     const fg = colourOf(theme, 'var(--cost-quiet)')
     expect(contrast(fg, colourOf(theme, 'var(--gray-50)')), 'quiet on gray-50').toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe('own-price input border', () => {
+  it('uses the field-edge token, not the lavender hairline', () => {
+    expect(ruleValue('.cost-price-field input', 'border')).toContain('var(--own-field-edge)')
   })
 })
