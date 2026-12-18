@@ -222,6 +222,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-tab .field-group-num { width: 22px; height: 22px; font-size: 0.72rem; font-weight: 800; }
 .cost-tab .field-group-title { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
 .cost-tab .field-group-aside { margin-left: auto; font-size: 0.75rem; font-weight: 600; color: var(--cost-quiet); white-space: nowrap; }
+.cost-tab .field-group-head .cost-tip { margin-left: 0; }
 .cost-q-row { display: grid; grid-template-columns: 1.5rem minmax(10rem, 16rem) 1fr; align-items: center; gap: 0.5rem 0.75rem; padding: 0.7rem 1rem; border-top: 1px solid var(--cost-rule); }
 .cost-q { display: contents; }
 .cost-q-mark { grid-row: 1; grid-column: 1; }

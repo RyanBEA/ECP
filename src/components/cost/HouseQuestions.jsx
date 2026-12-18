@@ -14,7 +14,7 @@ const QUESTIONS = {
   windowsBand: { label: 'Windows', tip: 'windows', box: 1, options: [['fewer', 'Fewer'], ['typical', 'Typical'], ['more', 'More']] },
   foundation: { label: 'Foundation', box: 1, options: [['basement', 'Basement'], ['crawlSpace', 'Crawl space'], ['slab', 'Slab']] },
   heatPump: { label: 'Will you install a heat pump for space heating?', box: 2, options: [['no', 'No'], ['yes', 'Yes']] },
-  baselineId: { label: 'Compared with', tip: 'comparedWith', box: 3, options: [['codeMinimum', 'Code minimum'], ['typicalTier2', 'Typical Tier 2']] },
+  baselineId: { label: 'Compared with', box: 3, options: [['codeMinimum', 'Code minimum'], ['typicalTier2', 'Typical Tier 2']] },
 }
 const MINI_HOME_SIZE = ['miniHome', 'Mini-home']
 
@@ -66,7 +66,7 @@ export default function HouseQuestions({ answers, onAnswer, onDone }) {
   return (
     <div className="cost-questions">
       {boxes.map(({ number, title }) => (
-        <FieldGroup key={number} number={number} title={title} aside={`${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number && answers[f] !== undefined).length} of ${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).length}`}>
+        <FieldGroup key={number} number={number} title={title} titleTip={number === 3 ? <Tip term="comparedWith" className="cost-title-tip" /> : undefined} aside={`${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number && answers[f] !== undefined).length} of ${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).length}`}>
           {QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).map((field) => (
             <Question key={field} field={field} answers={answers} onAnswer={onAnswer} isNext={field === next} />
           ))}
