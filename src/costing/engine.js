@@ -4,12 +4,12 @@
 // into a resolved house and calls it; nothing else outside src/costing/ may.
 import builtIn from './builtIn.js'
 import { getUnitCosts } from '../costSystem/index.js'
-import { houseQuantities } from './steps/quantities.js'
+import { houseQuantities, hrvSizeClass } from './steps/quantities.js'
 import costWall from './steps/costWall.js'
 import difference from './steps/difference.js'
 import roundForDisplay from './steps/roundForDisplay.js'
 import { storedHouse } from './steps/storedHouse.js'
-import categoryItems from './steps/categoryItems.js'
+import categoryItems, { HOUSE_CONTEXT_FROM } from './steps/categoryItems.js'
 import { applyOwnPrices, ownPricesByKey } from './steps/ownPrices.js'
 import costCategory from './steps/costCategory.js'
 import baselineVentilationSre from './baselineVentilation.js'
@@ -34,11 +34,13 @@ const QUANTITY_PATH = {
   per_dwelling_unit: [],
 }
 
-// The built-in file an option (an item's `from`) is read from.
-function optionSource(from) {
-  const parts = 'water-heater-parts.'
-  return from.startsWith(parts) ? builtIn.source('water-heater-parts', from.slice(parts.length)) : builtIn.source('taxonomy-lookup', from)
+// The formula each takeoff unit's quantity comes from (docs/methodology/cost-layer.md).
+const QUANTITY_FORMULA = {
+  per_sqft_wall: 'M1', per_sqft_basement_wall: 'M6', per_sqft_window: 'M5', per_opening: 'M5', per_dwelling_unit: 'M7',
 }
+
+// The YAML row a line was read from: the item's own source, or, for a wall layer, its key in the lookup.
+const sourceOf = (line) => line.source ?? builtIn.source('taxonomy-lookup', line.from)
 
 // One wall layer or one item of another category, in one shape: what it is, how much, its unit cost, its cost.
 // line: { slot, instance?, description, addedBy?, item, from, match?, quantity, quantityUnit, entry, cost } with its
@@ -52,9 +54,10 @@ function lineRecord(line, house, category, n) {
     description: line.description,
     addedBy: line.addedBy,
     item: sent(compact({ itemId, takeoffUnit, context })),
-    from: builtInValue(line.from, null, optionSource(line.from)),
-    match: line.match === undefined ? undefined : builtInValue(line.match, null, optionSource(line.from)),
-    quantity: calculated(line.quantity, line.quantityUnit, 'M1', QUANTITY_PATH[takeoffUnit] ?? []),
+    contextFrom: line.houseContext && Object.fromEntries(line.houseContext.map((name) => [name, HOUSE_CONTEXT_FROM[name]])),
+    from: builtInValue(line.from, null, sourceOf(line)),
+    match: line.match === undefined ? undefined : builtInValue(line.match, null, sourceOf(line)),
+    quantity: calculated(line.quantity, line.quantityUnit, QUANTITY_FORMULA[takeoffUnit], QUANTITY_PATH[takeoffUnit] ?? []),
     unitCost: unitCostRecord(line.priced, `${at}.unitCost`),
     entry: returned(line.entry, null),
     drawnFrom: returned(line.entry.resolution_applied, null),
@@ -81,7 +84,10 @@ function houseRecord(prepared, costed, house) {
     pickFrom,
     wallType: wallType ?? null,
     hasServiceWall: hasServiceWall ?? null,
-    assumedWall: assumedWall && { rsiLevel: assumedWall.rsiLevel, from: builtIn.source('assumed-walls', String(assumedWall.rsiLevel)) },
+    assumedWall: assumedWall && {
+      rsiLevel: assumedWall.rsiLevel,
+      from: builtIn.source('assumed-walls', `[${builtIn.assumedWalls.findIndex((w) => w.rsiLevel === assumedWall.rsiLevel)}]`),
+    },
   }
   if (costed.status !== 'costed') return base
   const count = costed.layers.length
@@ -101,6 +107,7 @@ function houseRecord(prepared, costed, house) {
 const SETTINGS = [
   ['region', 'region', null], ['year', 'year', null], ['constructionContext', 'construction_context', null],
   ['wallTakeoffUnit', 'wall_takeoff_unit', null], ['roundingUnitDollars', 'rounding_unit_dollars', '$'], ['detailRoundingUnitDollars', 'detail_rounding_unit_dollars', '$'],
+  ['hrvMaxAirflowLsByBedrooms', 'hrv_max_airflow_ls_by_bedrooms', 'L/s'], ['hrvSizeClassesLs', 'hrv_size_classes_ls', 'L/s'],
 ]
 
 // The wall half of the record: piece 1's layer-level above-ground record, from the wall's answers.
@@ -115,12 +122,16 @@ function wallRecord(prepared, answers, ownPriceMap) {
       costed[house] = { status: 'notCosted' }
     } else {
       const { entries } = answers[house]
-      // Own prices first (they replace the returned unit cost of their option, in either house), then M2 on
-      // the unit cost used.
+      // Own prices first (they replace the returned unit cost of their option, in either house, an option the
+      // cost system has no estimate for included), then M2 on the unit cost used.
       const priced = applyOwnPrices(layers.map((l, n) => ({
         ...l, from: `aboveGroundWalls.${l.lookup.section}.${l.lookup.key}`, quantity: area.opaqueWallSqFt, entry: entries[n],
       })), ownPriceMap)
-      const used = entries.map((entry, n) => (priced[n].unitCost.noEstimate ? entry : { ...entry, amount_overall: priced[n].unitCost.used }))
+      const used = entries.map((entry, n) => {
+        if (priced[n].unitCost.noEstimate) return entry
+        const { noEstimate, ...estimated } = entry
+        return { ...estimated, amount_overall: priced[n].unitCost.used }
+      })
       const wall = costWall(layers, used, area.opaqueWallSqFt)
       costed[house] = wall.status !== 'costed' ? wall : {
         ...wall,
@@ -148,6 +159,7 @@ function houseDetailsRecord(resolved) {
   return {
     ...(choices && { choices: Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, user(v)])) }),
     storedHouse: Object.fromEntries(Object.entries(house).map(([k, v]) => [k, stored(k === 'id' ? '' : k, v, STORED_UNITS[k])])),
+    areaPerDoorSqFt: builtInValue(builtIn.houseDefaults.areaPerDoorSqFt, 'sqft', at('areaPerDoorSqFt')),
     houseType: choices ? user(resolved.houseType) : stored('houseType', resolved.houseType),
     foundation: choices ? user(resolved.foundation) : stored('foundation', resolved.foundation),
     windowsFraction: builtInValue(resolved.windowsFraction, 'fraction', at(choices ? `windowsFractions.${choices.windowsBand}` : 'windowsFractions')),
@@ -210,11 +222,12 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
   const m1 = (value, unit, of) => calculated(value, unit, 'M1', of)
 
   const ownPriceMap = ownPricesByKey(ownPrices)
+  // Above-ground walls are costed layer by layer (wallRecord); every other category item by item (calculateCategories).
   const wall = wallRecord(prepared, { design: answers.aboveGroundWalls?.design, baseline: answers.aboveGroundWalls?.baseline }, ownPriceMap)
   const others = calculateCategories(prepared, answers, ownPriceMap)
 
   const houses = { design: { aboveGroundWalls: wall.aboveGroundWalls.design }, baseline: { aboveGroundWalls: wall.aboveGroundWalls.baseline } }
-  for (const category of CATEGORIES.filter((c) => c !== 'aboveGroundWalls')) {
+  for (const category of ITEM_CATEGORIES) {
     houses.design[category] = others[category].houses.design
     houses.baseline[category] = others[category].houses.baseline
   }
@@ -267,11 +280,13 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
         storeyWallSqFt: m1(area.storeyWallSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.storedHouse.floorAreaSqFt', 'inputs.houseDetails.storedHouse.frontageFt', 'inputs.houseDetails.storedHouse.depthFt', 'inputs.houseDetails.storedHouse.storeyHeightFt']),
         rimJoistSqFt: m1(area.rimJoistSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.rimJoistCount', 'inputs.houseDetails.storedHouse.rimJoistHeightFt']),
         openingsSqFt: m1(area.openingsSqFt, 'sqft', ['quantities.working.storeyWallSqFt', 'inputs.houseDetails.windowsFraction']),
-        windowAreaSqFt: m1(area.windowAreaSqFt, 'sqft', ['quantities.working.openingsSqFt', 'quantities.working.doorAreaSqFt']),
-        doorAreaSqFt: m1(area.doorAreaSqFt, 'sqft', ['inputs.houseDetails.storedHouse.exteriorDoors']),
+        windowAreaSqFt: calculated(area.windowAreaSqFt, 'sqft', 'M5', ['quantities.working.openingsSqFt', 'quantities.working.doorAreaSqFt']),
+        doorAreaSqFt: calculated(area.doorAreaSqFt, 'sqft', 'M5', ['inputs.houseDetails.storedHouse.exteriorDoors', 'inputs.houseDetails.areaPerDoorSqFt']),
         ...(area.belowGradeWallSqFt !== null && {
-          belowGradeWallSqFt: m1(area.belowGradeWallSqFt, 'sqft', ['quantities.working.perimeterFt', 'inputs.houseDetails.storedHouse.basementWallHeightFt']),
+          belowGradeWallSqFt: calculated(area.belowGradeWallSqFt, 'sqft', 'M6', ['quantities.working.perimeterFt', 'inputs.houseDetails.storedHouse.basementWallHeightFt']),
         }),
+        hrvSizeClassLs: calculated(hrvSizeClass(prepared.resolved.house.bedrooms, builtIn.settings), 'L/s', 'M7', [
+          'inputs.houseDetails.storedHouse.bedrooms', 'settings.hrvMaxAirflowLsByBedrooms', 'settings.hrvSizeClassesLs']),
       },
     },
     houses,
@@ -289,6 +304,8 @@ function buildRecord(prepared, answers, ownPrices, designPicks) {
 // own prices never asks again.
 
 const CATEGORIES = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
+// The categories costed item by item; above-ground walls are costed by wallRecord.
+const ITEM_CATEGORIES = CATEGORIES.filter((c) => c !== 'aboveGroundWalls')
 
 // A pick as the items step takes it: a baseline's ventilation is resolved for this house.
 function resolvedPick(category, pick, { houseType, foundation }) {
@@ -393,11 +410,12 @@ function splitStatus(both) {
 }
 
 // prepared (prepareCategories), answers { [category]: { design?, baseline? } } each what getUnitCosts
-// resolved to ({ entries }), ownPrices { [ownPriceKey]: { material?, labour?, total? } } ->
-// { [category]: { status, reason?, houses: { design, baseline }, split: { available, reason? } } }. Pure.
+// resolved to ({ entries }), ownPrices { [ownPriceKey]: { material?, labour?, total?, unit? } } ->
+// { [category]: { status, reason?, houses: { design, baseline }, split: { available, reason? } } } for every
+// category but above-ground walls, which wallRecord costs. Pure.
 export function calculateCategories(prepared, answers, ownPrices = {}) {
   const out = {}
-  for (const category of CATEGORIES) {
+  for (const category of ITEM_CATEGORIES) {
     const results = HOUSES.map((house) => categoryHouseRecord(category, house, prepared.categories[category][house], answers?.[category]?.[house], ownPrices))
     const bad = results.find((r) => r.houseStatus === 'notApplicable') ?? results.find((r) => r.houseStatus === 'notCosted')
     out[category] = {

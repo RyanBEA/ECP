@@ -182,7 +182,7 @@ describe('own prices', () => {
   })
   it('clears a field when its text is emptied', () => {
     const change = vi.fn()
-    const own = [{ option: 'ventilation.75[0]', context: { sensible_recovery_pct: 75, airflow_ls: 30 }, total: 4200, unit: '$/dwelling unit', typedOn: 'd' }]
+    const own = [{ option: 'ventilation.75.hrv', context: { sensible_recovery_pct: 75, airflow_ls: 30 }, total: 4200, unit: '$/dwelling unit', typedOn: 'd' }]
     show('mini', { ownPrices: own, onOwnPricesChange: change })
     fireEvent.click(row('Ventilation'))
     fireEvent.click(screen.getByRole('button', { name: 'Use my own prices' }))

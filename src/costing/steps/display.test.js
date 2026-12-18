@@ -246,7 +246,8 @@ describe('200 seeded pick sets on the worked house, own prices among them', () =
           .flatMap(([category, h]) => (h.layers ?? h.items ?? []).map((l) => l))
           .filter(() => random() < 0.3)
         ownPrices = lines.map((l) => ({
-          option: l.from.value, context: l.item.value.context, unit: '$/unit', typedOn: '2026-12-17',
+          // Filed in the item's own unit: an own price in another unit is ignored.
+          option: l.from.value, context: l.item.value.context, unit: `${l.unitCost.used.unit}${l.item.value.context?.installed_depth_in === undefined ? '' : '/in'}`, typedOn: '2026-12-17',
           ...(random() < 0.5 ? { total: Math.round(random() * 4000) / 100 } : { material: Math.round(random() * 2000) / 100, labour: Math.round(random() * 2000) / 100 }),
         }))
       }

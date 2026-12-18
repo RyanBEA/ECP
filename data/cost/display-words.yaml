@@ -115,3 +115,7 @@ not_costed_reasons:
   noPrice: Prices for this are not available yet.
 # not_finished_note: the note on a wall the wall builder has not finished; {baseline} is the baseline's name.
 not_finished_note: Not finished on the Points tab, taken as the same as {baseline}
+# own_price_words: why an own price kept in the browser is not used for an item.
+own_price_words:
+  needsBoth: "Type both material and labour, or a total: no split into material and labour was found for this item."
+  wrongUnit: This price was kept for another unit, so it isn't used. Type it again.

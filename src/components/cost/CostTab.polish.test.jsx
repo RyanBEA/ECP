@@ -27,7 +27,7 @@ const stored = (value) => localStorage.setItem(COST_STORAGE_KEY, JSON.stringify(
 
 describe('kept in the browser (App)', () => {
   it('a returning builder with complete answers lands on the folded line', () => {
-    stored({ version: 1, answers, ownPrices: [] })
+    stored({ version: 2, answers, ownPrices: [] })
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
     expect(document.querySelector('.cost-folded')).toBeTruthy()
@@ -36,7 +36,7 @@ describe('kept in the browser (App)', () => {
 
   it('stored own prices come back', () => {
     const own = [{ option: 'opt-a', unit: '$/sqft', total: 4, typedOn: '2026-12-18' }]
-    stored({ version: 1, answers, ownPrices: own })
+    stored({ version: 2, answers, ownPrices: own })
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
     // the own prices are costed in (a record resolves later); what matters here is that they were loaded
@@ -44,7 +44,7 @@ describe('kept in the browser (App)', () => {
   })
 
   it('a partly answered house comes back partly answered, still asking the rest', () => {
-    stored({ version: 1, answers: { houseType: 'rowEnd' }, ownPrices: [] })
+    stored({ version: 2, answers: { houseType: 'rowEnd' }, ownPrices: [] })
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
     expect(screen.getByText('First, tell us about the house')).toBeTruthy()
@@ -56,7 +56,7 @@ describe('kept in the browser (App)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
     fireEvent.click(within(screen.getByTestId('question-houseType')).getByRole('button', { name: 'Row middle' }))
     const raw = JSON.parse(localStorage.getItem(COST_STORAGE_KEY))
-    expect(raw).toEqual({ version: 1, answers: { houseType: 'rowMiddle' }, ownPrices: [] })
+    expect(raw).toEqual({ version: 2, answers: { houseType: 'rowMiddle' }, ownPrices: [] })
     expect(localStorage.length).toBe(1)
   })
 
@@ -68,7 +68,7 @@ describe('kept in the browser (App)', () => {
     expect(screen.getByText('First, tell us about the house')).toBeTruthy()
     expect(document.querySelectorAll('[aria-pressed="true"]').length).toBe(0)
     fireEvent.click(within(screen.getByTestId('question-houseType')).getByRole('button', { name: 'Row end or semi' }))
-    expect(JSON.parse(localStorage.getItem(COST_STORAGE_KEY)).version).toBe(1)
+    expect(JSON.parse(localStorage.getItem(COST_STORAGE_KEY)).version).toBe(2)
   })
 
   it('malformed stored text is a first visit', () => {
@@ -92,7 +92,7 @@ describe('kept in the browser (App)', () => {
 describe('a stored own price for an option no longer offered', () => {
   it('is ignored without error and the result still shows', async () => {
     vi.useFakeTimers()
-    stored({ version: 1, answers, ownPrices: [{ option: 'no.longer.offered[0]', unit: '$/sqft', total: 5, typedOn: '2026-12-18' }] })
+    stored({ version: 2, answers, ownPrices: [{ option: 'no.longer.offered[0]', unit: '$/sqft', total: 5, typedOn: '2026-12-18' }] })
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: 'Cost' }))
     await act(async () => { await vi.advanceTimersByTimeAsync(600) })

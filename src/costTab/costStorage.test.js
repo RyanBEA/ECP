@@ -17,7 +17,7 @@ describe('costStorage', () => {
     saveCost({ answers: ANSWERS, ownPrices: OWN })
     expect(localStorage.length).toBe(1)
     const raw = JSON.parse(localStorage.getItem(COST_STORAGE_KEY))
-    expect(raw.version).toBe(1)
+    expect(raw.version).toBe(2)
     expect(loadCost()).toEqual({ answers: ANSWERS, ownPrices: OWN })
   })
 
@@ -50,7 +50,9 @@ describe('storage holding something unusable behaves as a first visit', () => {
 
   it.each([
     ['an older version', { version: 0, answers: ANSWERS, ownPrices: OWN }],
-    ['a newer version', { version: 2, answers: ANSWERS, ownPrices: OWN }],
+    // Version 1 filed own prices by list position: its keys no longer name an item.
+    ['version 1, own prices by list position', { version: 1, answers: ANSWERS, ownPrices: OWN }],
+    ['a newer version', { version: 3, answers: ANSWERS, ownPrices: OWN }],
     ['no version', { answers: ANSWERS, ownPrices: OWN }],
     ['malformed JSON', '{"version":1,'],
     ['not JSON at all', 'hello'],
@@ -63,12 +65,12 @@ describe('storage holding something unusable behaves as a first visit', () => {
   })
 
   it('does not throw on, nor keep, values that are not answers', () => {
-    put({ version: 1, answers: { houseType: 'castle', storeys: 9, windowsBand: 'typical', heatPump: {}, baselineId: 'codeMinimum' }, ownPrices: 'x' })
+    put({ version: 2, answers: { houseType: 'castle', storeys: 9, windowsBand: 'typical', heatPump: {}, baselineId: 'codeMinimum' }, ownPrices: 'x' })
     expect(loadCost()).toEqual({ answers: { windowsBand: 'typical', baselineId: 'codeMinimum' }, ownPrices: [] })
   })
 
   it('drops own prices that are not usable and keeps the rest', () => {
-    put({ version: 1, answers: {}, ownPrices: [{ option: 'ok', unit: '$/sqft', total: 3, typedOn: '2026-12-18' }, { option: 'bad', unit: '$/sqft', total: -1 }, { total: 2 }, 'x', null, { option: 'nan', unit: '$/sqft', total: 'a' }] })
+    put({ version: 2, answers: {}, ownPrices: [{ option: 'ok', unit: '$/sqft', total: 3, typedOn: '2026-12-18' }, { option: 'bad', unit: '$/sqft', total: -1 }, { total: 2 }, 'x', null, { option: 'nan', unit: '$/sqft', total: 'a' }] })
     expect(loadCost().ownPrices).toEqual([{ option: 'ok', unit: '$/sqft', total: 3, typedOn: '2026-12-18' }])
   })
 

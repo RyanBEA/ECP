@@ -242,6 +242,10 @@ function checkItemLists(file, where, data, reference) {
     const at = where ? `${where}.${key}` : key
     if (!Array.isArray(list)) throw new Error(`${file}: "${at}" must be a list of items`)
     list.forEach((row, i) => checkRow(file, `${at}[${i}]`, row, reference, 'item'))
+    // An own price is filed under the option and the slot, so a slot names one row of its list.
+    const slots = list.map((row) => row.slot)
+    const twice = slots.find((slot, i) => slots.indexOf(slot) !== i)
+    if (twice !== undefined) throw new Error(`${file}: slot "${twice}" appears twice in "${at}"`)
   }
 }
 
@@ -415,7 +419,7 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
     quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping', nothing_priced_words: 'string',
-    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping', not_finished_note: 'string',
+    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping', not_finished_note: 'string', own_price_words: 'mapping',
   })
   checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
@@ -489,8 +493,9 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'house_words.storeys.', h.storeys, { one: 'string', other: 'string' })
   checkObject(file, 'house_words.size_band.', h.size_band, { under2000: 'string', atLeast2000: 'string' })
   checkObject(file, 'house_words.windows_band.', h.windows_band, { fewer: 'string', typical: 'string', more: 'string' })
+  checkObject(file, 'own_price_words.', data.own_price_words, { needsBoth: 'string', wrongUnit: 'string' })
   checkPlaceholders(file, 'not_finished_note', data.not_finished_note, data)
-  for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words']) {
+  for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words', 'own_price_words']) {
     for (const [key, v] of Object.entries(data[section])) checkPlaceholders(file, `${section}.${key}`, v, data)
   }
 }

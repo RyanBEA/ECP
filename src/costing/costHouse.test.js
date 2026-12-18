@@ -56,7 +56,8 @@ describe('a wall picked by RSI level only', () => {
     const r = await run(rsi(3.96))
     expect(r.differences.aboveGroundWalls.exact.value).toBe(0)
     expect(r.houses.design.aboveGroundWalls.assumedWall.rsiLevel).toBe(3.96)
-    expect(r.houses.design.aboveGroundWalls.assumedWall.from).toBe('data/cost/assumed-walls.yaml#3.96')
+    // The row of assumed-walls.yaml (a list) for RSI 3.96.
+    expect(r.houses.design.aboveGroundWalls.assumedWall.from).toBe('data/cost/assumed-walls.yaml#[4]')
     expect(r.houses.baseline.aboveGroundWalls.assumedWall).toBe(false)
   })
 
@@ -216,7 +217,7 @@ describe('the record', () => {
       count += 1
       expect(KINDS).toContain(o.kind)
       if (o.kind === 'calculated') {
-        expect(o.formula).toMatch(/^M(1|2|3|4|8|9)$/)
+        expect(o.formula).toMatch(/^M(1|2|3|4|5|6|7|8|9)$/)
         expect(Array.isArray(o.of)).toBe(true)
       }
       if (o.kind === 'builtIn') {

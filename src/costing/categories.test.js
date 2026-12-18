@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { prepareCategories, categoryRequests, calculateCategories } from './engine.js'
 import { ownPriceKey } from './steps/ownPrices.js'
 import { getUnitCosts } from '../costSystem/index.js'
+import { costHouse } from './index.js'
 
 const details = { houseType: 'singleDetached', storeys: 2, sizeBand: 'under2000', windowsBand: 'typical', foundation: 'basement' }
 const CATS = ['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating']
@@ -127,11 +128,14 @@ describe('calculateCategories', () => {
       answers[category][house] = await getUnitCosts(items)
     }
     const done = calculateCategories(p, answers, {})
-    for (const c of CATS) expect(['costed', 'notCosted']).toContain(done[c].status)
+    // Above-ground walls are costed by the wall record, not here.
+    expect(done.aboveGroundWalls).toBeUndefined()
+    for (const c of CATS.filter((x) => x !== 'aboveGroundWalls')) expect(['costed', 'notCosted']).toContain(done[c].status)
     expect(done.windowsDoors.status).toBe('costed')
   })
 })
 
+// Walls are costed by the wall record (costHouse), so own prices on a wall option are checked there.
 describe('an own price on a wall option across both houses', () => {
   const xps = (t) => ({
     kind: 'built', wall: {
@@ -139,40 +143,35 @@ describe('an own price on a wall option across both houses', () => {
       contInsType: 'XPS', contInsThickness: t, sheathingId: 'osb_11', claddingId: 'vinyl_siding',
     },
   })
-  it('XPS 2 in: the own price is used in design and baseline, with the returned value beside it', () => {
-    const p = prep({ designPicks: { aboveGroundWalls: xps('2"') } })
-    // baseline: make it XPS 2 in too, by using a baseline wall with XPS 2 in on the design side only
-    const layerOf = (h) => p.categories.aboveGroundWalls[h].items.find((i) => i.slot === 'continuousInsulation')
-    const key = ownPriceKey(layerOf('design'))
-    const done = calculateCategories(p, answer(p, () => flat(2)), { [key]: { material: 1, labour: 0.5 } })
-    const d = done.aboveGroundWalls.houses.design.items.find((i) => i.slot === 'continuousInsulation')
+  const cost = (picks, ownPrices = []) => costHouse({ houseDetails: details, designPicks: picks, baselineId: 'typicalTier2', ownPrices })
+  const ci = (r, h) => r.houses[h].aboveGroundWalls.layers.find((i) => i.slot === 'continuousInsulation')
+  const ownFor = (layer, prices) => [{ option: layer.from.value, context: layer.item.value.context, unit: '$/sqft', ...prices }]
+  it('XPS 2 in: the own price is used in design and baseline, with the returned value beside it', async () => {
+    const base = await cost({ aboveGroundWalls: xps('2"') })
+    const done = await cost({ aboveGroundWalls: xps('2"') }, ownFor(ci(base, 'design'), { material: 1, labour: 0.5 }))
+    const d = ci(done, 'design')
     expect(d.unitCost.own.value).toMatchObject({ material: 1, labour: 0.5, total: 1.5 })
-    expect(d.unitCost.returned.value).toBe(2)
+    expect(d.unitCost.returned.value).toBe(ci(base, 'design').unitCost.returned.value)
     expect(d.unitCost.used.value).toBe(1.5)
-    const b = done.aboveGroundWalls.houses.baseline.items.find((i) => i.slot === 'continuousInsulation')
-    expect(b.unitCost.own).toBeUndefined() // Typical Tier 2 has 1 in XPS, another option
+    expect(ci(done, 'baseline').unitCost.own).toBeUndefined() // Typical Tier 2 has 1 in XPS, another option
   })
-  it('XPS 2 in in both houses: one own price applies in both, returned beside own', () => {
-    const p = prep({ designPicks: { aboveGroundWalls: xps('2"') } })
-    p.categories.aboveGroundWalls.baseline = p.categories.aboveGroundWalls.design // baseline on the same wall
-    const item = p.categories.aboveGroundWalls.design.items.find((i) => i.slot === 'continuousInsulation')
-    const done = calculateCategories(p, answer(p, () => flat(2)), { [ownPriceKey(item)]: { material: 1, labour: 0.5 } })
+  it('XPS in both houses: one own price applies in both, returned beside own', async () => {
+    const base = await cost({})
+    const done = await cost({}, ownFor(ci(base, 'baseline'), { material: 1, labour: 0.5 }))
     for (const h of ['design', 'baseline']) {
-      const r = done.aboveGroundWalls.houses[h].items.find((i) => i.slot === 'continuousInsulation')
+      const r = ci(done, h)
       expect(r.unitCost.own.value).toMatchObject({ total: 1.5 })
-      expect(r.unitCost.returned.value).toBe(2)
+      expect(r.unitCost.returned.value).toBe(ci(base, h).unitCost.returned.value)
       expect(r.unitCost.used.value).toBe(1.5)
     }
   })
-  it('the same option in the baseline is priced by the same own price', () => {
+  it('the same option in the baseline is priced by the same own price', async () => {
     // Design and baseline both on the baseline wall (unpicked): one price, both houses.
-    const p = prep({ designPicks: {} })
-    const item = p.categories.aboveGroundWalls.baseline.items.find((i) => i.slot === 'continuousInsulation')
-    const done = calculateCategories(p, answer(p, () => flat(2)), { [ownPriceKey(item)]: { total: 7 } })
+    const base = await cost({})
+    const done = await cost({}, ownFor(ci(base, 'baseline'), { total: 7 }))
     for (const h of ['design', 'baseline']) {
-      const r = done.aboveGroundWalls.houses[h].items.find((i) => i.slot === 'continuousInsulation')
-      expect(r.unitCost.used.value).toBe(7)
-      expect(r.unitCost.returned.value).toBe(2)
+      expect(ci(done, h).unitCost.used.value).toBe(7)
+      expect(ci(done, h).unitCost.returned.value).toBe(ci(base, h).unitCost.returned.value)
     }
   })
   it('a non-finite returned amount is treated as no estimate, never NaN', () => {

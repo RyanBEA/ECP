@@ -70,6 +70,12 @@
           "from": "data/cost/house-defaults.yaml#houses.worked.floorAreaSqFt"
         }
       },
+      "areaPerDoorSqFt": {
+        "value": 20,
+        "unit": "sqft",
+        "kind": "builtIn",
+        "from": "data/cost/house-defaults.yaml#areaPerDoorSqFt"
+      },
       "houseType": {
         "value": "singleDetached",
         "unit": null,
@@ -241,7 +247,7 @@
         "value": 345.56,
         "unit": "sqft",
         "kind": "calculated",
-        "formula": "M1",
+        "formula": "M5",
         "of": [
           "quantities.working.openingsSqFt",
           "quantities.working.doorAreaSqFt"
@@ -251,19 +257,31 @@
         "value": 40,
         "unit": "sqft",
         "kind": "calculated",
-        "formula": "M1",
+        "formula": "M5",
         "of": [
-          "inputs.houseDetails.storedHouse.exteriorDoors"
+          "inputs.houseDetails.storedHouse.exteriorDoors",
+          "inputs.houseDetails.areaPerDoorSqFt"
         ]
       },
       "belowGradeWallSqFt": {
         "value": 1008,
         "unit": "sqft",
         "kind": "calculated",
-        "formula": "M1",
+        "formula": "M6",
         "of": [
           "quantities.working.perimeterFt",
           "inputs.houseDetails.storedHouse.basementWallHeightFt"
+        ]
+      },
+      "hrvSizeClassLs": {
+        "value": 45,
+        "unit": "L/s",
+        "kind": "calculated",
+        "formula": "M7",
+        "of": [
+          "inputs.houseDetails.storedHouse.bedrooms",
+          "settings.hrvMaxAirflowLsByBedrooms",
+          "settings.hrvSizeClassesLs"
         ]
       }
     }
@@ -1192,7 +1210,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -1280,7 +1298,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -1387,7 +1405,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -1494,7 +1512,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -1601,7 +1619,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -1730,7 +1748,7 @@
               "kind": "sent"
             },
             "from": {
-              "value": "windowsDoors.1.61[0]",
+              "value": "windowsDoors.1.61.windows",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#windowsDoors.1.61[0]"
@@ -1739,7 +1757,7 @@
               "value": 345.56,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M5",
               "of": [
                 "quantities.working.windowAreaSqFt"
               ]
@@ -1840,7 +1858,7 @@
               "kind": "sent"
             },
             "from": {
-              "value": "windowsDoors.1.61[1]",
+              "value": "windowsDoors.1.61.doors",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#windowsDoors.1.61[1]"
@@ -1849,7 +1867,7 @@
               "value": 2,
               "unit": "openings",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M5",
               "of": [
                 "inputs.houseDetails.storedHouse.exteriorDoors"
               ]
@@ -2034,8 +2052,11 @@
               "unit": null,
               "kind": "sent"
             },
+            "contextFrom": {
+              "airflow_ls": "quantities.working.hrvSizeClassLs"
+            },
             "from": {
-              "value": "ventilation.65[0]",
+              "value": "ventilation.65.hrv",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#ventilation.65[0]"
@@ -2044,7 +2065,7 @@
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -2145,8 +2166,11 @@
               "unit": null,
               "kind": "sent"
             },
+            "contextFrom": {
+              "tank_size_gal": "inputs.houseDetails.storedHouse.tankSizeGal"
+            },
             "from": {
-              "value": "waterHeating.electricTank[0]",
+              "value": "waterHeating.electricTank.waterHeater",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#waterHeating.electricTank[0]"
@@ -2155,7 +2179,7 @@
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -2254,13 +2278,13 @@
               "value": "water-heater-parts.circuit240v",
               "unit": null,
               "kind": "builtIn",
-              "from": "data/cost/water-heater-parts.yaml#circuit240v"
+              "from": "data/cost/water-heater-parts.yaml#electricTank[0]"
             },
             "quantity": {
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -3185,7 +3209,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -3273,7 +3297,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -3380,7 +3404,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -3487,7 +3511,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -3594,7 +3618,7 @@
               "value": 1008,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M6",
               "of": [
                 "quantities.working.belowGradeWallSqFt"
               ]
@@ -3723,7 +3747,7 @@
               "kind": "sent"
             },
             "from": {
-              "value": "windowsDoors.1.61[0]",
+              "value": "windowsDoors.1.61.windows",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#windowsDoors.1.61[0]"
@@ -3732,7 +3756,7 @@
               "value": 345.56,
               "unit": "sqft",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M5",
               "of": [
                 "quantities.working.windowAreaSqFt"
               ]
@@ -3833,7 +3857,7 @@
               "kind": "sent"
             },
             "from": {
-              "value": "windowsDoors.1.61[1]",
+              "value": "windowsDoors.1.61.doors",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#windowsDoors.1.61[1]"
@@ -3842,7 +3866,7 @@
               "value": 2,
               "unit": "openings",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M5",
               "of": [
                 "inputs.houseDetails.storedHouse.exteriorDoors"
               ]
@@ -4027,8 +4051,11 @@
               "unit": null,
               "kind": "sent"
             },
+            "contextFrom": {
+              "airflow_ls": "quantities.working.hrvSizeClassLs"
+            },
             "from": {
-              "value": "ventilation.65[0]",
+              "value": "ventilation.65.hrv",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#ventilation.65[0]"
@@ -4037,7 +4064,7 @@
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -4138,8 +4165,11 @@
               "unit": null,
               "kind": "sent"
             },
+            "contextFrom": {
+              "tank_size_gal": "inputs.houseDetails.storedHouse.tankSizeGal"
+            },
             "from": {
-              "value": "waterHeating.electricTank[0]",
+              "value": "waterHeating.electricTank.waterHeater",
               "unit": null,
               "kind": "builtIn",
               "from": "data/cost/taxonomy-lookup.yaml#waterHeating.electricTank[0]"
@@ -4148,7 +4178,7 @@
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -4247,13 +4277,13 @@
               "value": "water-heater-parts.circuit240v",
               "unit": null,
               "kind": "builtIn",
-              "from": "data/cost/water-heater-parts.yaml#circuit240v"
+              "from": "data/cost/water-heater-parts.yaml#electricTank[0]"
             },
             "quantity": {
               "value": 1,
               "unit": "dwelling units",
               "kind": "calculated",
-              "formula": "M1",
+              "formula": "M7",
               "of": []
             },
             "unitCost": {
@@ -7137,6 +7167,28 @@
       "unit": "$",
       "kind": "builtIn",
       "from": "data/cost/settings.yaml#detail_rounding_unit_dollars"
+    },
+    "hrvMaxAirflowLsByBedrooms": {
+      "value": {
+        "1": 24,
+        "2": 28,
+        "3": 32,
+        "4": 38,
+        "5": 45
+      },
+      "unit": "L/s",
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#hrv_max_airflow_ls_by_bedrooms"
+    },
+    "hrvSizeClassesLs": {
+      "value": [
+        30,
+        45,
+        75
+      ],
+      "unit": "L/s",
+      "kind": "builtIn",
+      "from": "data/cost/settings.yaml#hrv_size_classes_ls"
     }
   },
   "display": {
@@ -8724,8 +8776,8 @@
         },
         "prices": [
           {
-            "key": "windowsDoors.1.61[0]|frame_material=vinyl|glazing=double|usi=1.61",
-            "option": "windowsDoors.1.61[0]",
+            "key": "windowsDoors.1.61.windows|frame_material=vinyl|glazing=double|usi=1.61",
+            "option": "windowsDoors.1.61.windows",
             "context": {
               "glazing": "double",
               "frame_material": "vinyl",
@@ -8786,8 +8838,8 @@
             }
           },
           {
-            "key": "windowsDoors.1.61[1]|usi=1.61",
-            "option": "windowsDoors.1.61[1]",
+            "key": "windowsDoors.1.61.doors|usi=1.61",
+            "option": "windowsDoors.1.61.doors",
             "context": {
               "usi": 1.61
             },
@@ -8995,8 +9047,8 @@
         },
         "prices": [
           {
-            "key": "ventilation.65[0]|airflow_ls=45|sensible_recovery_pct=65",
-            "option": "ventilation.65[0]",
+            "key": "ventilation.65.hrv|airflow_ls=45|sensible_recovery_pct=65",
+            "option": "ventilation.65.hrv",
             "context": {
               "sensible_recovery_pct": 65,
               "airflow_ls": 45
@@ -9169,8 +9221,8 @@
         },
         "prices": [
           {
-            "key": "waterHeating.electricTank[0]|tank_size_gal=50",
-            "option": "waterHeating.electricTank[0]",
+            "key": "waterHeating.electricTank.waterHeater|tank_size_gal=50",
+            "option": "waterHeating.electricTank.waterHeater",
             "context": {
               "tank_size_gal": 50
             },

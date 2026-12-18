@@ -116,5 +116,9 @@
     "wallNotFinished": "Wall not finished on the Points tab",
     "noPrice": "Prices for this are not available yet."
   },
-  "not_finished_note": "Not finished on the Points tab, taken as the same as {baseline}"
+  "not_finished_note": "Not finished on the Points tab, taken as the same as {baseline}",
+  "own_price_words": {
+    "needsBoth": "Type both material and labour, or a total: no split into material and labour was found for this item.",
+    "wrongUnit": "This price was kept for another unit, so it isn't used. Type it again."
+  }
 }

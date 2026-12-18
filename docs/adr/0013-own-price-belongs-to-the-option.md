@@ -26,7 +26,11 @@ for every wall, house or depth it appears in.
 
 An own price is filed under the tool's option plus the context that changes its unit cost (for example XPS 2 in; a
 fill per inch of depth per sq ft; HRV 75% SRE at its size class; a water heater part by the part, whatever heater it
-serves). It replaces the returned unit cost of that option wherever it appears, in either house. Typed as material
+serves). The option is named by a stable key, never a list position: a wall layer by its lookup key, an item of a
+list by its option and slot (`windowsDoors.1.22.windows`), a water heater part by its slot. A price is kept with the
+unit it was typed in and is ignored, with the reason in the record, on an item priced in another unit. It replaces
+the returned unit cost of that option wherever it appears, in either house, an item the cost system has no estimate
+for included. Typed as material
 and labour, the total follows; typing one keeps the other's split value; an item with no split needs both or a
 total. The record keeps the returned value beside the own price, labelled `user`, and which was used. A made-of row
 is "the same" only when both houses have the same item at the same unit cost used. Own prices are kept in the

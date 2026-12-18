@@ -5,7 +5,7 @@
 import { QUESTION_FIELDS, ANSWER_VALUES, MINI_HOME_FIXED, answer } from './houseAnswers'
 
 export const COST_STORAGE_KEY = 'ecp.cost'
-export const COST_STORAGE_VERSION = 1
+export const COST_STORAGE_VERSION = 2
 
 const FIRST_VISIT = () => ({ answers: {}, ownPrices: [] })
 const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)

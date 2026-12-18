@@ -41,8 +41,8 @@ export const INPUTS = {
     designPicks: { ...NONE, aboveGroundWalls: { kind: 'rsiLevel', rsi: 3.96 }, windowsDoors: { u: 1.22 }, airtightness: { ach: 2.5 }, ventilation: { sre: 75 } },
     baselineId: 'typicalTier2',
     ownPrices: [
-      { option: 'windowsDoors.1.22[0]', context: { glazing: 'triple', frame_material: 'vinyl', usi: 1.22 }, material: 38.5, labour: 9.25, unit: '$/sqft', typedOn: '2026-12-17' },
-      { option: 'ventilation.75[0]', context: { sensible_recovery_pct: 75, airflow_ls: 30 }, total: 4200, unit: '$/dwelling unit', typedOn: '2026-12-17' },
+      { option: 'windowsDoors.1.22.windows', context: { glazing: 'triple', frame_material: 'vinyl', usi: 1.22 }, material: 38.5, labour: 9.25, unit: '$/sqft', typedOn: '2026-12-17' },
+      { option: 'ventilation.75.hrv', context: { sensible_recovery_pct: 75, airflow_ls: 30 }, total: 4200, unit: '$/dwelling unit', typedOn: '2026-12-17' },
     ],
   },
 }

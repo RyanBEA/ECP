@@ -14,11 +14,6 @@ import { houseQuantities, hrvSizeClass } from './quantities.js'
 
 const wallKind = (wall, wallType) => (wallType === 'wood' ? (wall.assemblyType === 'doubleStud' ? 'doubleStud' : 'singleStud') : wallType)
 
-const NO_BELOW_GRADE = {
-  slab: 'No below-grade wall on a slab',
-  crawlSpace: 'No below-grade wall on a vented crawl space',
-}
-
 // The quantity an item is costed for, by its takeoff unit.
 function quantityFor(takeoffUnit, q) {
   switch (takeoffUnit) {
@@ -35,6 +30,12 @@ function quantityFor(takeoffUnit, q) {
 const HOUSE_VALUES = {
   airflow_ls: (stored, builtIn) => hrvSizeClass(stored.house.bedrooms, builtIn.settings),
   tank_size_gal: (stored) => stored.house.tankSizeGal,
+}
+
+// The record path each house value is read from (M7), for the record to cite.
+export const HOUSE_CONTEXT_FROM = {
+  airflow_ls: 'quantities.working.hrvSizeClassLs',
+  tank_size_gal: 'inputs.houseDetails.storedHouse.tankSizeGal',
 }
 
 function itemOf(row, stored, builtIn) {
@@ -57,7 +58,12 @@ function lookupList(builtIn, category, key) {
 export default function categoryItems(category, pick, stored, builtIn) {
   const q = houseQuantities(stored, builtIn)
   const withQuantity = (entry) => ({ ...entry, ...quantityFor(entry.item.takeoffUnit, q) })
-  const fromRow = (row, from) => withQuantity({ slot: row.slot, description: row.description, item: itemOf(row, stored, builtIn), from })
+  // from: the key an own price is filed under (never a list position); source: the YAML row the item was read
+  // from; houseContext: the context names taken from the stored house.
+  const fromRow = (row, from, source) => withQuantity({
+    slot: row.slot, description: row.description, item: itemOf(row, stored, builtIn), from, source,
+    ...(row.house_context && { houseContext: row.house_context }),
+  })
 
   switch (category) {
     case 'aboveGroundWalls': {
@@ -79,7 +85,7 @@ export default function categoryItems(category, pick, stored, builtIn) {
       }
     }
     case 'belowGradeWalls': {
-      if (stored.foundation !== 'basement') return { status: 'notApplicable', reason: NO_BELOW_GRADE[stored.foundation] }
+      if (stored.foundation !== 'basement') return { status: 'notApplicable', reason: builtIn.displayWords.pick_words.noBelowGrade[stored.foundation] }
       const wall = builtIn.assumedFoundations.find((w) => w.rsiLevel === pick.rsi)
       if (!wall) {
         const levels = builtIn.assumedFoundations.map((w) => w.rsiLevel).join(', ')
@@ -98,13 +104,17 @@ export default function categoryItems(category, pick, stored, builtIn) {
     case 'ventilation': {
       const value = { windowsDoors: pick.u, airtightness: pick.ach, ventilation: pick.sre }[category]
       const key = value === null ? 'untested' : String(value)
-      return { status: 'ok', items: lookupList(builtIn, category, key).map((row, i) => fromRow(row, `${category}.${key}[${i}]`)) }
+      return {
+        status: 'ok',
+        items: lookupList(builtIn, category, key).map((row, i) => fromRow(row, `${category}.${key}.${row.slot}`, builtIn.source('taxonomy-lookup', `${category}.${key}[${i}]`))),
+      }
     }
     case 'waterHeating': {
-      const heater = lookupList(builtIn, 'waterHeating', pick.type).map((row, i) => fromRow(row, `waterHeating.${pick.type}[${i}]`))
+      const heater = lookupList(builtIn, 'waterHeating', pick.type)
+        .map((row, i) => fromRow(row, `waterHeating.${pick.type}.${row.slot}`, builtIn.source('taxonomy-lookup', `waterHeating.${pick.type}[${i}]`)))
       // A part is filed under the part itself (its slot), so one typed price serves it whichever heater it comes with.
       const parts = builtIn.waterHeaterParts[pick.type]
-        .map((row) => ({ ...fromRow(row, `water-heater-parts.${row.slot}`), part: true }))
+        .map((row, i) => ({ ...fromRow(row, `water-heater-parts.${row.slot}`, builtIn.source('water-heater-parts', `${pick.type}[${i}]`)), part: true }))
       return { status: 'ok', items: [...heater, ...parts] }
     }
     default:

@@ -222,6 +222,7 @@ export default function buildDisplay(record, words, assumed) {
         perInch: depth === undefined ? undefined : {
           depthIn: sent(depth, 'in'),
           used: at2(cents(used.value / depth), `${used.unit}/in`, [`${at}.used`]),
+          returned: line.unitCost.returned === null ? null : at2(cents(line.unitCost.returned.value / depth), `${used.unit}/in`, [`${at}.returned`]),
           material: perInchPair && at2(perInchPair[0], `${used.unit}/in`, [`${at}.split.material`, `${at}.used`]),
           labour: perInchPair && at2(perInchPair[1], `${used.unit}/in`, [`${at}.split.labour`, `${at}.used`]),
         },
