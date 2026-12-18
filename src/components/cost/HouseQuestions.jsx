@@ -1,7 +1,7 @@
 import React from 'react'
-import FieldGroup from '../FieldGroup'
+import FieldGroup from './CostFieldGroup'
 import Tip from './Tip'
-import { ChartDots } from './icons'
+import { ChartDots, Chevron, Info } from './icons'
 import { baselineContents } from '../../costing/index.js'
 import { QUESTION_FIELDS, isFixed, unanswered, partialHouseOf } from '../../costTab/houseAnswers'
 
@@ -32,10 +32,10 @@ function Question({ field, answers, onAnswer, isNext }) {
       data-answered={String(answered)} data-fixed={String(fixed)}>
       <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
       <span className="cost-q-label">
-        {q.label}
+        {field === 'baselineId' ? null : q.label}
         {isNext && <span className="cost-q-next">Next</span>}
       </span>
-      <div className="cost-q-buttons" role="group" aria-label={q.label}>
+      <div className="cost-q-buttons" data-cols={options.length} role="group" aria-label={q.label}>
         {options.map(([value, text]) => (
           <button
             key={String(value)} type="button" className="cost-q-button"
@@ -46,7 +46,7 @@ function Question({ field, answers, onAnswer, isNext }) {
           </button>
         ))}
       </div>
-      {field === 'heatPump' && <p className="cost-q-note">Doesn't change the costs on this tab</p>}
+      {field === 'heatPump' && <p className="cost-q-note"><Info />Doesn't change the costs on this tab</p>}
     </div>
     {/* Outside the row's own element: the row holds the answer buttons and nothing else a builder can press. */}
     {q.tip && <Tip term={q.tip} className="cost-q-tip" />}
@@ -54,8 +54,9 @@ function Question({ field, answers, onAnswer, isNext }) {
   )
 }
 
-// The three numbered boxes of questions. answers and onAnswer are App's; this holds no state.
-export default function HouseQuestions({ answers, onAnswer }) {
+// The three numbered boxes of questions. answers and onAnswer are App's; this holds no state. onDone, when given
+// (the questions are reopened over a complete house), adds the Done button as the last child.
+export default function HouseQuestions({ answers, onAnswer, onDone }) {
   const next = unanswered(answers)[0]
   const contents = baselineContents('typicalTier2', partialHouseOf(answers))
   const boxes = [
@@ -66,13 +67,13 @@ export default function HouseQuestions({ answers, onAnswer }) {
   return (
     <div className="cost-questions">
       {boxes.map(({ number, title }) => (
-        <FieldGroup key={number} number={number} title={title}>
+        <FieldGroup key={number} number={number} title={title} aside={`${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number && answers[f] !== undefined).length} of ${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).length}`}>
           {QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).map((field) => (
             <Question key={field} field={field} answers={answers} onAnswer={onAnswer} isNext={field === next} />
           ))}
           {number === 3 && (
             <details className="cost-baseline-contents">
-              <summary>What Typical Tier 2 includes</summary>
+              <summary><Chevron />What Typical Tier 2 includes</summary>
               <ul>
                 {contents.map((c) => (
                   <li key={c.category}><strong>{c.name}</strong> <span>{c.description}</span></li>
@@ -82,6 +83,7 @@ export default function HouseQuestions({ answers, onAnswer }) {
           )}
         </FieldGroup>
       ))}
+      {onDone && <button type="button" className="cost-done" onClick={onDone}>Done</button>}
     </div>
   )
 }

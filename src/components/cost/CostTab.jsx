@@ -52,10 +52,7 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
               <figcaption>Builds up as you answer</figcaption>
             </figure>
           </section>
-          <HouseQuestions answers={answers} onAnswer={onAnswer} />
-          {complete && reopened && (
-            <button type="button" className="cost-done" onClick={() => setReopened(false)}>Done</button>
-          )}
+          <HouseQuestions answers={answers} onAnswer={onAnswer} onDone={complete && reopened ? () => setReopened(false) : undefined} />
           {!complete && <CostPlaceholder answers={answers} />}
         </>
       )}
