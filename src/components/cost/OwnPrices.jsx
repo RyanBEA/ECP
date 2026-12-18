@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useId } from 'react'
 import { typedFor, setTyped } from '../../costTab/ownPriceList'
 import { money2, perUnit, wordOf } from './format'
+import Tip from './Tip'
+import Described from './Described'
 
 // What a typed text means: undefined for an empty field (clears it), a number of 0 or more, or null for text that is not one.
 export function parsePrice(text) {
@@ -58,14 +60,14 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
         const typed = typedFor(ownPrices, price)
         // Per inch, the record holds only the price in use per inch: it is the price we found until one is typed.
         const found = perInch ? (price.own === undefined ? perInch.used : null) : price.returned
-        const commit = (field) => (number) => onChange(setTyped(ownPrices, { option: price.option, context: price.context, unit: price.used.unit }, field, number, today()))
+        const commit = (field) => (number) => onChange(setTyped(ownPrices, { option: price.option, context: price.context, unit: (perInch ? perInch.used : price.used).unit }, field, number, today()))
         const fields = split ? ['material', 'labour'] : ['total']
         return (
           <div className="cost-own-row" key={price.key}>
             <div className="cost-own-head">
-              <span className="cost-own-desc" id={itemId}>{price.description}</span>
+              <span className="cost-own-desc" id={itemId}>{price.description}</span><Described text={price.description} />
               <small>{housesWords(price.houses, wordOf(baselineName))}</small>
-              {price.own !== undefined && <span className="cost-your-price">your price</span>}
+              {price.own !== undefined && <><span className="cost-your-price">your price</span><Tip term="yourPrice" /></>}
             </div>
             <div className="cost-own-fields">
               {fields.map((field) => (

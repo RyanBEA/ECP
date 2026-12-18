@@ -1,5 +1,6 @@
 import React from 'react'
 import FieldGroup from '../FieldGroup'
+import Tip from './Tip'
 import { baselineContents } from '../../costing/index.js'
 import { QUESTION_FIELDS, isFixed, unanswered, partialHouseOf } from '../../costTab/houseAnswers'
 
@@ -7,12 +8,12 @@ import { QUESTION_FIELDS, isFixed, unanswered, partialHouseOf } from '../../cost
 // comes from the words functions of src/costing/.
 const QUESTIONS = {
   houseType: { label: 'Type', box: 1, options: [['singleDetached', 'Single detached'], ['rowEnd', 'Row end or semi'], ['rowMiddle', 'Row middle'], ['miniHome', 'Mini-home']] },
-  storeys: { label: 'Storeys above ground', box: 1, options: [[1, 'One'], [2, 'Two']] },
-  sizeBand: { label: 'Floor area above ground', box: 1, options: [['under2000', 'Under 2,000 sq ft'], ['atLeast2000', '2,000 sq ft and over']] },
-  windowsBand: { label: 'Windows', box: 1, options: [['fewer', 'Fewer'], ['typical', 'Typical'], ['more', 'More']] },
+  storeys: { label: 'Storeys above ground', tip: 'storeys', box: 1, options: [[1, 'One'], [2, 'Two']] },
+  sizeBand: { label: 'Floor area above ground', tip: 'floorArea', box: 1, options: [['under2000', 'Under 2,000 sq ft'], ['atLeast2000', '2,000 sq ft and over']] },
+  windowsBand: { label: 'Windows', tip: 'windows', box: 1, options: [['fewer', 'Fewer'], ['typical', 'Typical'], ['more', 'More']] },
   foundation: { label: 'Foundation', box: 1, options: [['basement', 'Basement'], ['crawlSpace', 'Crawl space'], ['slab', 'Slab']] },
   heatPump: { label: 'Will you install a heat pump for space heating?', box: 2, options: [['no', 'No'], ['yes', 'Yes']] },
-  baselineId: { label: 'Compared with', box: 3, options: [['codeMinimum', 'Code minimum'], ['typicalTier2', 'Typical Tier 2']] },
+  baselineId: { label: 'Compared with', tip: 'comparedWith', box: 3, options: [['codeMinimum', 'Code minimum'], ['typicalTier2', 'Typical Tier 2']] },
 }
 const MINI_HOME_SIZE = ['miniHome', 'Mini-home']
 
@@ -30,6 +31,7 @@ function Question({ field, answers, onAnswer, isNext }) {
       <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
       <span className="cost-q-label">
         {q.label}
+        {q.tip && <Tip term={q.tip} />}
         {isNext && <span className="cost-q-next">Next</span>}
       </span>
       <div className="cost-q-buttons" role="group" aria-label={q.label}>

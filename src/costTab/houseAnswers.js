@@ -6,6 +6,17 @@
 export const HOUSE_FIELDS = ['houseType', 'storeys', 'sizeBand', 'windowsBand', 'foundation']
 export const QUESTION_FIELDS = [...HOUSE_FIELDS, 'heatPump', 'baselineId']
 
+// The values each question can hold (the buttons of HouseQuestions), for checking answers read back from storage.
+export const ANSWER_VALUES = {
+  houseType: ['singleDetached', 'rowEnd', 'rowMiddle', 'miniHome'],
+  storeys: [1, 2],
+  sizeBand: ['under2000', 'atLeast2000', 'miniHome'],
+  windowsBand: ['fewer', 'typical', 'more'],
+  foundation: ['basement', 'crawlSpace', 'slab'],
+  heatPump: ['no', 'yes'],
+  baselineId: ['codeMinimum', 'typicalTier2'],
+}
+
 // A mini-home has one value for each of these, and they cannot be changed while it is the type.
 export const MINI_HOME_FIXED = { storeys: 1, sizeBand: 'miniHome', foundation: 'crawlSpace' }
 

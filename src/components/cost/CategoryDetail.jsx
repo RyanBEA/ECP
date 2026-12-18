@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import OwnPrices from './OwnPrices'
+import Tip from './Tip'
+import Described from './Described'
 import { money, money2, signedMoney, signedMoney2, perUnit, wordOf } from './format'
 
-const Mark = ({ on }) => (on ? <span className="cost-your-price">your price</span> : null)
+const Mark = ({ on }) => (on ? <><span className="cost-your-price">your price</span><Tip term="yourPrice" /></> : null)
 
 // The two houses, each with its words (and what a level-only wall was costed as).
 function Houses({ detail, baselineName }) {
@@ -13,7 +15,7 @@ function Houses({ detail, baselineName }) {
           <span className={square} aria-hidden="true" />
           <div>
             <strong>{label}</strong>
-            <div>{detail.pickDescriptions[house]}</div>
+            <div>{detail.pickDescriptions[house]}<Described text={detail.pickDescriptions[house]} /></div>
             {detail.costedAs?.[house] && <small>{detail.costedAs[house]}</small>}
           </div>
         </div>
@@ -27,12 +29,13 @@ function Totals({ detail, baselineName }) {
   return (
     <section className="cost-totals" aria-label="Totals for this category">
       <h4>Totals for this category</h4>
+      <p className="cost-totals-written">{money(totals.design)} {'\u2212'} {money(totals.baseline)} = {signedMoney(totals.difference, totals.sign)} {wordOf(totals.signWord)}</p>
       <dl>
         <div><dt>This design</dt><dd>{money(totals.design)}<Mark on={totals.ownPrice.design} /></dd></div>
         <div><dt>{baselineName}</dt><dd>{money(totals.baseline)}<Mark on={totals.ownPrice.baseline} /></dd></div>
         <div className="cost-totals-difference"><dt>Difference</dt><dd>{signedMoney(totals.difference, totals.sign)} {wordOf(totals.signWord)}</dd></div>
       </dl>
-      {quantityLine && <small className="cost-quantity">{quantityLine.text}</small>}
+      {quantityLine && <small className="cost-quantity">{quantityLine.text}<Tip term="quantityLine" /></small>}
       {split.available ? (
         <dl className="cost-split">
           {['material', 'labour'].map((part) => (
@@ -58,6 +61,7 @@ function Row({ row }) {
     <li className="cost-change-row">
       <span className="cost-change-desc">
         {change ? `${row.baselineDescription} \u2192 ${row.designDescription}` : row.description}
+        <Described text={change ? `${row.baselineDescription} ${row.designDescription}` : row.description} />
         {row.onlyIn && <small> only in {row.onlyIn === 'design' ? 'this design' : 'the baseline'}</small>}
         <Mark on={row.ownPrice.design || row.ownPrice.baseline} />
       </span>

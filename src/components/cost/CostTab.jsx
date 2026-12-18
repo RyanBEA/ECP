@@ -6,6 +6,7 @@ import { unanswered, houseDetailsOf } from '../../costTab/houseAnswers'
 import { useCosting } from './useCosting'
 import Unavailable from './Unavailable'
 import Result from './Result'
+import HouseGraphic from './HouseGraphic'
 
 // The Cost tab's content: the house questions, folded into one line once all are answered. answers and onAnswer
 // are App's (all cost state lives there); this holds only whether the builder has reopened the questions.
@@ -24,13 +25,18 @@ export default function CostTab({ answers = {}, onAnswer = () => {}, active = tr
   return (
     <div className="cost-tab">
       {folded ? (
-        <FoldedHouse summary={houseSummary(houseDetailsOf(answers))} onChange={() => setReopened(true)} />
+        <FoldedHouse summary={houseSummary(houseDetailsOf(answers))} answers={answers} onChange={() => setReopened(true)} />
       ) : (
         <>
           <section className="cost-intro">
-            <h2>First, tell us about the house</h2>
-            <p>Costs change a lot with the house, so we need these before showing any price. Your answers apply to both houses.</p>
-            <span className="cost-house-graphic" aria-hidden="true" />
+            <div className="cost-intro-text">
+              <h2>First, tell us about the house</h2>
+              <p>Costs change a lot with the house, so we need these before showing any price. Your answers apply to both houses.</p>
+            </div>
+            <figure className="cost-house-graphic">
+              <HouseGraphic answers={answers} />
+              <figcaption>Builds up as you answer</figcaption>
+            </figure>
           </section>
           <HouseQuestions answers={answers} onAnswer={onAnswer} />
           {complete && reopened && (

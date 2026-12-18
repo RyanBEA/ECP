@@ -8,6 +8,7 @@ import CostTab from './components/cost/CostTab'
 import CostErrorBoundary from './components/cost/CostErrorBoundary'
 import { picksFromPoints } from './costTab/picksFromPoints'
 import { answer as answerHouse } from './costTab/houseAnswers'
+import { loadCost, saveCost } from './costTab/costStorage'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
 import { buildPrintEvent, sendPrintEvent } from './utils/printEvent'
 
@@ -41,9 +42,12 @@ export default function App() {
   const [wallSelection, setWallSelection] = useState({})
 
   // The Cost tab's answers: the house, the heat pump and the baseline compared with (nothing answered at first)
-  const [costAnswers, setCostAnswers] = useState({})
-  // The builder's own prices, in the shape costHouse takes (storage is added later); Reset all empties it.
-  const [ownPrices, setOwnPrices] = useState([])
+  // What the last visit kept (costStorage.js) is the start; a first visit, or storage that cannot be read, is nothing.
+  const [kept] = useState(loadCost)
+  const [costAnswers, setCostAnswers] = useState(kept.answers)
+  // The builder's own prices, in the shape costHouse takes; Reset all empties it.
+  const [ownPrices, setOwnPrices] = useState(kept.ownPrices)
+  useEffect(() => { saveCost({ answers: costAnswers, ownPrices }) }, [costAnswers, ownPrices])
   const handleCostAnswer = (field, value) => setCostAnswers(prev => answerHouse(prev, field, value))
 
   const designPicks = useMemo(() => picksFromPoints({ selections, wallSelection }), [selections, wallSelection])
