@@ -58,8 +58,10 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
         const split = perInch ? Boolean(perInch.material) : price.material !== undefined
         const unit = perUnit((perInch ? perInch.used : price.used).unit)
         const typed = typedFor(ownPrices, price)
-        // Per inch, the record holds only the price in use per inch: it is the price we found until one is typed.
-        const found = perInch ? (price.own === undefined ? perInch.used : null) : price.returned
+        // The price we found per unit (per inch for a fill priced by depth), and, where the item has a split, the
+        // material and labour in use per unit: what a typed price replaces, and what stays when one part is typed.
+        const found = perInch ? perInch.returned : price.returned
+        const inUse = split ? (perInch ? { material: perInch.material, labour: perInch.labour } : { material: price.material, labour: price.labour }) : null
         const commit = (field) => (number) => onChange(setTyped(ownPrices, { option: price.option, context: price.context, unit: (perInch ? perInch.used : price.used).unit }, field, number, today()))
         const fields = split ? ['material', 'labour'] : ['total']
         return (
@@ -76,6 +78,17 @@ export default function OwnPrices({ prices, baselineName, ownPrices, onChange })
               ))}
             </div>
             {found && <small className="cost-own-returned">Price we found: {money2(found)}{perUnit(found.unit)}</small>}
+            {inUse && (
+              <small className="cost-own-in-use">
+                {' '}In use: {['material', 'labour'].map((field, i) => (
+                  <React.Fragment key={field}>
+                    {i > 0 && ' · '}
+                    {field === 'material' ? 'Material' : 'Labour'} {money2(inUse[field])}{perUnit(inUse[field].unit)}
+                    {price.own?.value?.[field] !== undefined && ' (your price)'}
+                  </React.Fragment>
+                ))}
+              </small>
+            )}
             {price.noEstimate && <small className="cost-own-returned">No price found</small>}
             {price.ownIgnored && <small className="cost-own-warning" role="status">{wordOf(price.ownIgnored)}</small>}
           </div>

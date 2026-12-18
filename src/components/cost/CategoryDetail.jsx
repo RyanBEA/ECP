@@ -57,14 +57,14 @@ function Totals({ detail, baselineName }) {
   )
 }
 
-function Row({ row }) {
+function Row({ row, baselineName }) {
   const change = row.onlyIn === null && row.baselineDescription !== row.designDescription
   return (
     <li className="cost-change-row">
       <span className="cost-change-desc">
         {change ? `${row.baselineDescription} \u2192 ${row.designDescription}` : row.description}
         <Described text={change ? `${row.baselineDescription} ${row.designDescription}` : row.description} />
-        {row.onlyIn && <small> only in {row.onlyIn === 'design' ? 'this design' : 'the baseline'}</small>}
+        {row.onlyIn && <small> only in {row.onlyIn === 'design' ? 'this design' : baselineName}</small>}
         <Mark on={row.ownPrice.design || row.ownPrice.baseline} />
       </span>
       <span className="cost-unit-diff">{signedMoney2(row.unitDifference, row.sign)}{perUnit(row.unitDifference.unit)}</span>
@@ -73,11 +73,11 @@ function Row({ row }) {
   )
 }
 
-function WhatChanged({ madeOf }) {
+function WhatChanged({ madeOf, baselineName }) {
   return (
     <section className="cost-what-changed" aria-label="What changed">
       <h4>What changed</h4>
-      <ul>{madeOf.rows.map((row) => <Row key={`${row.slot}-${row.instance ?? 0}`} row={row} />)}</ul>
+      <ul>{madeOf.rows.map((row) => <Row key={`${row.slot}-${row.instance ?? 0}`} row={row} baselineName={baselineName} />)}</ul>
       {madeOf.unchanged.length > 0 && (
         <details className="cost-unchanged">
           <summary>{madeOf.unchanged.length} the same in both houses</summary>
@@ -98,7 +98,7 @@ export default function CategoryDetail({ detail, baselineName, ownPrices, onOwnP
     <div className="cost-detail" data-testid="category-detail">
       <Houses detail={detail} baselineName={baselineName} />
       <Totals detail={detail} baselineName={baselineName} />
-      <WhatChanged madeOf={detail.madeOf} />
+      <WhatChanged madeOf={detail.madeOf} baselineName={baselineName} />
       <button type="button" className="cost-own-toggle" aria-expanded={editing} onClick={() => setEditing((e) => !e)}>Use my own prices</button>
       {editing && <OwnPrices prices={detail.prices} baselineName={baselineName} ownPrices={ownPrices} onChange={onOwnPricesChange} />}
     </div>

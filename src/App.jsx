@@ -4,9 +4,8 @@ import CategoryCard from './components/CategoryCard'
 import WallBuilder from './components/WallBuilder'
 import PointsCounter from './components/PointsCounter'
 import PrintSummary from './components/PrintSummary'
-import CostTab from './components/cost/CostTab'
+import { CostTabFromPoints } from './components/cost/CostTab'
 import CostErrorBoundary from './components/cost/CostErrorBoundary'
-import { picksFromPoints } from './costTab/picksFromPoints'
 import { answer as answerHouse } from './costTab/houseAnswers'
 import { loadCost, saveCost } from './costTab/costStorage'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
@@ -54,7 +53,6 @@ export default function App() {
   }, [costAnswers, ownPrices])
   const handleCostAnswer = (field, value) => setCostAnswers(prev => answerHouse(prev, field, value))
 
-  const designPicks = useMemo(() => picksFromPoints({ selections, wallSelection }), [selections, wallSelection])
 
   // Optional project details — blank on screen, printed on the summary
   const [projectInfo, setProjectInfo] = useState({ project: '', permit: '', applicant: '' })
@@ -129,6 +127,17 @@ export default function App() {
   // Which tab shows. Both panels stay mounted; the other is hidden.
   const [activeTab, setActiveTab] = useState('points')
   const tabRefs = useRef({})
+  // "What does this cost?" sits at the foot of the Points panel, which it hides: focus moves to the Cost panel and
+  // the panel scrolls into view, once it is showing.
+  const costPanelRef = useRef(null)
+  const focusCostPanel = useRef(false)
+  const openCost = () => { focusCostPanel.current = true; setActiveTab('cost') }
+  useEffect(() => {
+    if (!focusCostPanel.current || activeTab !== 'cost') return
+    focusCostPanel.current = false
+    costPanelRef.current?.focus()
+    costPanelRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [activeTab])
   const handleTabKeyDown = (e) => {
     const i = TABS.findIndex(t => t.id === activeTab)
     let next = null
@@ -315,7 +324,7 @@ export default function App() {
       <p className="app-version">v{APP_VERSION} — Updated {APP_UPDATED}</p>
 
       <div className="cost-cta-row">
-        <button type="button" className="cost-cta" onClick={() => setActiveTab('cost')}>
+        <button type="button" className="cost-cta" onClick={openCost}>
           What does this cost?
         </button>
       </div>
@@ -323,13 +332,15 @@ export default function App() {
 
       <div
         id="cost-panel"
+        ref={costPanelRef}
+        tabIndex={-1}
         className="tab-panel cost-panel"
         role="tabpanel"
         aria-labelledby="cost-tab"
         hidden={activeTab !== 'cost'}
       >
         <CostErrorBoundary>
-        <CostTab answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} designPicks={designPicks}
+        <CostTabFromPoints answers={costAnswers} onAnswer={handleCostAnswer} active={activeTab === 'cost'} selections={selections} wallSelection={wallSelection}
           ownPrices={ownPrices} onOwnPricesChange={setOwnPrices} onResetOwnPrices={() => setOwnPrices([])} />
         </CostErrorBoundary>
       </div>

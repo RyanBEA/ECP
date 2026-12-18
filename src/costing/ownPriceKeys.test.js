@@ -102,6 +102,13 @@ describe('the stored unit must be the item\'s unit', () => {
   })
 })
 
+describe('builder words', () => {
+  it('no word the Cost tab shows from display-words.yaml names the cost system', () => {
+    const strings = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : [])
+    for (const text of strings(builtIn.displayWords)) expect(text).not.toMatch(/cost system/i)
+  })
+})
+
 describe('one result per category', () => {
   it('calculateCategories leaves above-ground walls to the wall record', async () => {
     const prepared = prepareCategories(INPUTS.worked)

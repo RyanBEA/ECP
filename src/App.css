@@ -31,6 +31,10 @@
   --answer-bg: #4F3D63;
   --answer-text: #ffffff;
   --own-line-bg: #ede7f5;
+  /* Cost tab links and marks: text colour for links and own-price marks, the answered check's glyph, the Next pill. */
+  --link: var(--primary);
+  --check-text: #ffffff;
+  --next-bg: var(--primary);
   /* The house graphic (Cost tab): purples darker toward the roof, gold windows, teal heat pump, grey neighbours */
   --house-roof: #4F3D63;
   --house-upper: #7D6F8C;
@@ -69,6 +73,9 @@
   --answer-bg: #5b4872;
   --answer-text: #ffffff;
   --own-line-bg: #3d2f4d;
+  --link: #c4b5d9;
+  --check-text: #052e16;
+  --next-bg: #5b4872;
   --house-roof: #B8A8CB;
   --house-upper: #9886AD;
   --house-ground: #7A6890;
@@ -166,6 +173,8 @@ h1, h2, h3, h4, h5, h6 {
   color: white;
 }
 
+/* The Cost panel takes focus when "What does this cost?" opens it; the panel is not a control, so no ring. */
+.cost-panel:focus { outline: none; }
 /* Cost tab: house questions (Task 14). Colours come from the theme variables, so dark mode follows. */
 .cost-tab { display: flex; flex-direction: column; gap: 1rem; }
 .cost-intro { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; }
@@ -205,9 +214,9 @@ h1, h2, h3, h4, h5, h6 {
 .cost-q-tip { grid-row: 1; grid-column: 2; justify-self: end; margin-left: 0; }
 .cost-q-tip .cost-tip-text { left: auto; right: 0; }
 .cost-q-mark { width: 1.2rem; height: 1.2rem; border: 2px solid var(--gray-300); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
-.cost-q-check { background: var(--success); border-color: var(--success); color: white; }
+.cost-q-check { background: var(--success); border-color: var(--success); color: var(--check-text); }
 .cost-q-label { font-weight: 600; }
-.cost-q-next { margin-left: 0.5rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--primary); color: white; font-size: 0.7rem; }
+.cost-q-next { margin-left: 0.5rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--next-bg); color: white; font-size: 0.7rem; }
 .cost-q-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .cost-q-button { padding: 0.4rem 0.9rem; border: 2px solid var(--border-color); border-radius: var(--radius); background: var(--card-bg); color: var(--text-primary); font: inherit; cursor: pointer; }
 .cost-q-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: white; }
@@ -219,7 +228,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-placeholder { border: 2px dashed var(--gray-300); border-radius: var(--radius); padding: 1.25rem; color: var(--text-secondary); }
 .cost-placeholder h2 { margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--text-primary); }
 .cost-placeholder p { margin: 0.25rem 0; }
-.cost-placeholder-left a { margin-left: 0.6rem; }
+.cost-placeholder-left a { margin-left: 0.6rem; color: var(--link); }
 .cost-folded { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 0.75rem 1rem; }
 .cost-folded-text { display: flex; flex-direction: column; flex: 1; }
 .cost-folded-text span { color: var(--text-secondary); }
@@ -248,7 +257,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-bar-hollow { background: transparent; }
 .cost-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.25rem 1rem; font-size: 1.1rem; }
 .cost-own-line { margin: 0; padding: 0.6rem 1rem; background: var(--own-line-bg); border-radius: var(--radius); font-size: 0.9rem; }
-.cost-own-line button, .cost-own-toggle { background: none; border: none; padding: 0; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
+.cost-own-line button, .cost-own-toggle { background: none; border: none; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
 .cost-detail { display: flex; flex-direction: column; gap: 0.9rem; padding: 0.75rem 0.6rem 0.9rem; border: 2px solid var(--primary); border-top: none; border-radius: 0 0 var(--radius) var(--radius); }
 .cost-houses { display: flex; flex-direction: column; gap: 0.5rem; }
 .cost-house-line { display: flex; gap: 0.6rem; align-items: flex-start; }
@@ -267,7 +276,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-row-total { font-weight: 600; text-align: right; }
 .cost-unchanged { margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.9rem; }
 .cost-unchanged summary { cursor: pointer; }
-.cost-your-price { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--own-line-bg); color: var(--primary); font-size: 0.7rem; font-weight: 600; }
+.cost-your-price { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--own-line-bg); color: var(--link); font-size: 0.7rem; font-weight: 600; }
 .cost-own-prices { display: flex; flex-direction: column; gap: 0.75rem; }
 .cost-own-row { display: flex; flex-direction: column; gap: 0.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border-color); }
 .cost-own-head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
@@ -276,6 +285,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-price-field input { width: 6rem; padding: 0.3rem 0.4rem; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--card-bg); color: var(--text-primary); font: inherit; }
 .cost-price-field input[aria-invalid="true"] { border-color: var(--danger); }
 .cost-price-unit, .cost-own-returned { color: var(--text-secondary); font-size: 0.85rem; }
+.cost-own-in-use { color: var(--text-secondary); font-size: 0.85rem; }
 .cost-own-warning { color: var(--danger); font-size: 0.85rem; }
 /* Cost tab on a phone (below 900 px): questions stack over their buttons, the graphic sits beside the sentence,
    the folded line wraps under Change, the totals read as a subtraction, each changed row is its own block. */
