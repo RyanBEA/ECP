@@ -54,7 +54,7 @@ The two houses are this design (what the builder picked on the Points tab) and a
 
 ## 4. Each seam, with examples
 
-The examples come from the worked example house (`src/costing/records/worked-example.record.json`): a single detached house whose above-ground wall is 2x6 at 16 in, R24 batt, 2 in XPS, 7/16 in OSB and vinyl siding, compared with Typical Tier 2.
+The examples come from the worked example (`src/costing/records/worked-example.record.json`): an above-ground wall of 2x6 at 16 in, R24 batt, 2 in XPS, 7/16 in OSB and vinyl siding, compared with Typical Tier 2's wall. The worked example uses a fixed test house with 2,134.44 sq ft of opaque wall; the stored single detached house in the Seam A example below has 2,077.74.
 
 ### Seam A: a tab and costing
 
@@ -101,7 +101,7 @@ That is the design house's wall: seven layers, with strapping added by rule beca
 
 This is where Volta's API plugs in.
 
-**Down (step iv): the request.** One per house and category, so twelve per costing at most.
+**Down (step iv): the request.** One per house and category, so up to twelve per costing, sent one after another. The tool costs again (with no cache) about 300 ms after any change: an answer, a Points pick or a builder's own price.
 
 ```json
 { "region": "CA-NS",
@@ -112,7 +112,7 @@ This is where Volta's API plugs in.
     "... one per item" ] }
 ```
 
-Region, year and construction context come from `data/cost/settings.yaml`. The takeoff units in use are `per_sqft_wall`, `per_sqft_basement_wall`, `per_sqft_window`, `per_opening` and `per_dwelling_unit`.
+Region, year and construction context come from `data/cost/settings.yaml`; each target's takeoff unit comes with its item from `data/cost/taxonomy-lookup.yaml`. The takeoff units in use are `per_sqft_wall`, `per_sqft_basement_wall`, `per_sqft_window`, `per_opening` and `per_dwelling_unit`.
 
 Some targets carry a `context` with the ratings or sizes we thought might scale the price. It is our guess at what matters; use what is useful and ignore the rest.
 
@@ -155,6 +155,7 @@ A fill priced by depth (loose-fill cellulose, for example) carries `context.inst
 - `amount_material` and `amount_labour` may be `null`. Where they don't add up to the overall amount, the tool splits the overall amount by the shares of the two (methodology M8).
 - `resolution_applied.target_match` is one of `exact`, `adjacent_option`, `context_band` or `backstop`. An answer drawn from something close says so, and the record keeps it. For example, 2.5 in XPS answered from all XPS of 2 in and over: `{ "target_match": "context_band", "band": "2in_plus", "drawn_from": [ ... ] }`.
 - A target with no data is answered `{ "target_id": ..., "no_estimate": true, "derivation": "why" }`. The tool counts it as not costed and says so; it never invents a price.
+- Answers are matched to targets by position, so the estimates must come back in the order asked; a different count is an error. The tool does not check `currency`, `year_used` or `certainty` yet.
 
 **The swap.** Today `src/costSystem/transport.js` is one line that points the client at the stand-in. When the API exists, that line points at the API instead, and nothing above seam C changes. The stand-in answers from `src/costSystemStandIn/table.json`, a table of invented unit costs; it knows nothing about houses or walls.
 
@@ -215,7 +216,7 @@ Written up, each worked through on an example house, in `docs/methodology/cost-l
 - **M1** Opaque wall area (rim joists included)
 - **M2** Cost of an item and of a category: unit cost × quantity, summed
 - **M3** Difference: this design − the baseline
-- **M4** Rounding for display, once, at the end
+- **M4** Rounding for display: the headline and the category list to $500 (figures inside an opened category to $50)
 - **M5** Window and door quantities
 - **M6** Below-grade wall area
 - **M7** Items costed once per house (an HRV, a water heater, a blower door test)
@@ -230,4 +231,6 @@ The methodology also states the rules that are not formulas. The one that matter
 - **The contract.** `docs/cost-system-contract.md` describes the request and response above in more detail. It was written against D1 and Volta's September draft taxonomy and is being brought in line with the measures list. Where it and the code differ, the code and this document are current.
 - **Placeholders.** The stored houses' dimensions, the baselines' contents and the rounding units are placeholders, marked as such in their files.
 - **The Optimize tab** (next piece, not started) will ask for all the unit costs it needs once, then price thousands of packages with the same formulas. Its requests will look the same; there will be more targets per costing.
-- **What the API looks like.** Everything at seam C is our assumption. If Volta's API works differently, the client (`src/costSystem/`) absorbs the change and nothing above it moves.
+- **What the API looks like.** Everything at seam C is our assumption. Today costing reads the response's field names (`amount_overall`, `amount_material`, `amount_labour`, `resolution_applied`) directly and the client passes estimates through untranslated. If Volta's API works differently, the plan is for the client (`src/costSystem/`) to translate, so nothing above it moves; that translation is not written yet.
+- **Not built yet:** an HTTP transport to a real API (authentication, timeouts, error responses) and a way to run the contract suite against a live API. The transport is one function, so whichever form the API takes, only that part is written.
+- **The target IDs.** 133 of the IDs on the measures list are BEA's proposals where the draft taxonomy had no item; they are Volta's to accept or rename.
