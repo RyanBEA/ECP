@@ -11,8 +11,8 @@ import { loadCost, saveCost } from './costTab/costStorage'
 import { DISCLAIMER, USAGE_NOTICE } from './data/disclaimer'
 import { buildPrintEvent, sendPrintEvent } from './utils/printEvent'
 
-const APP_VERSION = '1.2.3'
-const APP_UPDATED = '2026-12-10'
+const APP_VERSION = '1.2.4'
+const APP_UPDATED = '2026-12-18'
 
 const TABS = [
   { id: 'points', label: 'Points' },
