@@ -25,7 +25,7 @@ The framing memo is the starting point for any cost-layer work: `docs/superpower
 | Branch | Where it runs | Rule |
 |---|---|---|
 | `dev` | this machine, and `origin/dev` on GitHub (backup and sharing; deploys nothing) | All cost-layer work happens here. Pushed to `origin/dev` (Ryan, 2026-12-18). |
-| `staging` | Railway test site | Pushed when there is something to test in a browser. |
+| `staging` | Railway test site, https://ecp-staging.up.railway.app | Pushed when there is something to test in a browser. First pushed 2026-12-18 (v1.2.4, Cost tab restyled). |
 | `main` | Railway production, ecp.baselineenergy.ca | Auto-deploys on push. Gets no cost-layer code until the cost system's API exists. |
 
 A builder who ignores costing must see the tool exactly as it is on `main` today.
