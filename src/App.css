@@ -42,6 +42,8 @@
   --link: var(--primary);
   --check-text: #ffffff;
   --next-bg: var(--primary);
+  --press-bg: var(--primary);
+  --bar-fill: var(--primary);
   /* The house graphic (Cost tab): purples darker toward the roof, gold windows, teal heat pump, grey neighbours */
   --house-roof: #4F3D63;
   --house-upper: #7D6F8C;
@@ -89,6 +91,8 @@
   --link: #c4b5d9;
   --check-text: #052e16;
   --next-bg: #5b4872;
+  --press-bg: #5b4872;
+  --bar-fill: #b8a8cb;
   --house-roof: #B8A8CB;
   --house-upper: #9886AD;
   --house-ground: #7A6890;
@@ -242,7 +246,7 @@ h1, h2, h3, h4, h5, h6 {
 .cost-q-buttons[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 470px; }
 .cost-q-buttons[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cost-q-button { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.45rem 0.4rem; min-height: 2.4rem; border: 2px solid var(--gray-300); border-radius: var(--radius); background: var(--card-bg); color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
-.cost-q-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: white; }
+.cost-q-button[aria-pressed="true"] { background: var(--press-bg); border-color: var(--press-bg); color: white; }
 .cost-q-button:disabled { cursor: not-allowed; opacity: 0.8; }
 .cost-q-note { grid-column: 3; display: flex; gap: 0.35rem; align-items: flex-start; margin: 0; font-size: 0.76rem; color: var(--cost-quiet); }
 .cost-q-note svg { flex-shrink: 0; margin-top: 0.17rem; }
@@ -321,12 +325,12 @@ h1, h2, h3, h4, h5, h6 {
 .cost-cat-plain .cost-cat-figure { font-size: 0.9rem; font-weight: 600; }
 .cost-uncosted-tag { padding: 0.05rem 0.5rem; border: 1px dashed var(--gray-500); border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--cost-quiet); }
 .cost-bar-track { display: block; height: 6px; margin-top: 0.4rem; background: var(--cost-rule); border-radius: 3px; overflow: hidden; }
-.cost-bar { display: block; height: 100%; width: calc(var(--share) * 100%); min-width: 4px; background: var(--primary); border: 2px solid var(--primary); border-radius: 3px; box-sizing: border-box; }
+.cost-bar { display: block; height: 100%; width: calc(var(--share) * 100%); min-width: 4px; background: var(--bar-fill); border: 2px solid var(--bar-fill); border-radius: 3px; box-sizing: border-box; }
 .cost-bar-hollow { background: transparent; }
 .cost-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.8rem 1rem 0.9rem; border-top: 3px solid var(--primary); }
 .cost-total-label { font-size: 0.98rem; font-weight: 800; }
 .cost-total .cost-money { width: 150px; }
-.cost-total .cost-cat-figure { font-size: 1.5rem; color: var(--primary); }
+.cost-total .cost-cat-figure { font-size: 1.5rem; color: var(--link); }
 .cost-result-foot { margin: -0.35rem 0 0; padding: 0 0.25rem; font-size: 0.76rem; color: var(--cost-quiet); }
 /* Prices unavailable (Design D frame 2): the card keeps the mock-up's grey left bar */
 .cost-unavailable { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 0.9rem; align-items: start; padding: 1.25rem 1.5rem 1.35rem; background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color); border-left: 6px solid var(--gray-500); }

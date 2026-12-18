@@ -53,6 +53,26 @@ describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {
   })
 })
 
+describe.each([['light', light], ['dark', dark]])('%s theme: dark-pass pairs', (_, theme) => {
+  it('the total figure reads on its card', () => {
+    const fg = colourOf(theme, ruleValue('.cost-total .cost-cat-figure', 'color'))
+    expect(contrast(fg, colourOf(theme, 'var(--card-bg)')), fg).toBeGreaterThanOrEqual(4.5)
+  })
+  it('the bar mark shows on its track (WCAG 1.4.11)', () => {
+    const fg = colourOf(theme, ruleValue('.cost-bar', 'background'))
+    const bg = colourOf(theme, ruleValue('.cost-bar-track', 'background'))
+    expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(3)
+  })
+  it('a pressed answer button reads', () => {
+    const bg = colourOf(theme, ruleValue('.cost-q-button[aria-pressed="true"]', 'background'))
+    expect(contrast('#ffffff', bg), bg).toBeGreaterThanOrEqual(4.5)
+  })
+  it('the Next pill reads', () => {
+    const bg = colourOf(theme, ruleValue('.cost-q-next', 'background'))
+    expect(contrast('#ffffff', bg), bg).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 describe.each([['light', light], ['dark', dark]])('%s theme: opened category', (_, theme) => {
   it('"Use my own prices" reads on its lavender fill', () => {
     const fg = colourOf(theme, ruleValue('.cost-own-toggle', 'color'))
