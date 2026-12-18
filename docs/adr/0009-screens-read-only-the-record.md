@@ -9,7 +9,7 @@ governs:
 enforced_by:
   - src/structure.test.js
   - src/costing/words.test.js
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 ---
 # 0009 — The record is the only thing a screen reads about cost
 
@@ -44,3 +44,17 @@ answers). So a screen may also call `baselineContents(baselineId, partialHouseDe
 a screen shows about a costed house comes from the record's `display` section, which holds every figure and word the
 Cost tab shows, already rounded so lists add up (ADR 0014). Screens (`src/components/`, `src/costTab/`,
 `src/App.jsx`) import from `src/costing/` only through `src/costing/index.js`; `src/structure.test.js` checks it.
+
+## Amended 2026-12-18: the words functions a screen may call
+
+The Cost tab's restyle added more words that exist before a figure does. The words functions a screen may call,
+all exported from `src/costing/index.js`, all returning words and never figures:
+
+- `baselineContents(baselineId, partialHouseDetails)`: what a baseline contains, one line per costed card.
+- `houseSummary(houseDetails, { heatPump, baselineId })`: the folded line of the answers. It looks the baseline's
+  name up itself, so a screen passes the id and never fetches the name first.
+- `houseDescription(houseDetails)`: the five house choices in plain words, for the house graphic's screen-reader label.
+- `baselineName(baselineId)`: a baseline's name, for a screen that names one before there is a record.
+
+The What changed rows' words (a layer's name, and "1 in to 2 in XPS") are part of the record's `display` section,
+built from `data/cost/display-words.yaml` (`row_words`).

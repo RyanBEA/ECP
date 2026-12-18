@@ -125,9 +125,9 @@ Cost layer (pieces 1 and 2; `dev` only):
 
 | File | Role |
 |------|------|
-| `src/costing/index.js` | `costHouse({ houseDetails, designPicks, baselineId, ownPrices })`, `baselineContents`, `houseSummary`: the only functions a screen calls (ADR 0009) |
+| `src/costing/index.js` | `costHouse({ houseDetails, designPicks, baselineId, ownPrices })`, and the words functions `baselineContents`, `houseSummary`, `houseDescription`, `baselineName`: the only functions a screen calls (ADR 0009) |
 | `src/costing/engine.js` | `costResolvedHouse`: asks one request per category per house, then builds the record in one place (inner entry, tests only) |
-| `src/costing/words.js` | `baselineContents`, `houseSummary`: words for the Cost tab, from `data/cost/display-words.yaml` |
+| `src/costing/words.js` | `baselineContents(baselineId, partialHouse)`, `houseSummary(houseDetails, { heatPump, baselineId })`, `houseDescription(houseDetails)`, `baselineName(baselineId)`: words for the Cost tab, from `data/cost/display-words.yaml` |
 | `src/costing/steps/*.js` | One formula or rule per file: `storedHouse`, `quantities` (M1, M5, M6, M10), `categoryItems` (M7), `costWall` (M2), `difference` (M3), `roundForDisplay` (M4), `split` (M8), `ownPrices` |
 | `src/costing/steps/roundToAddUp.js`, `steps/display.js` | M9, and the record's `display` section: every figure and word the Cost tab shows, built from the record alone |
 | `src/costSystem/index.js` | `getUnitCosts(items)`: the tool's side of the cost-system seam; `transport.js` is the one wiring line |

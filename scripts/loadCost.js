@@ -22,7 +22,7 @@ const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 const isString = (v) => typeof v === 'string' && v.length > 0
 
 // A schema is { key: type } where every key is required. Types: 'string' | 'integer' | 'number'.
-const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, wall: isObject, mapping: isObject, list: Array.isArray }
+const TYPE_CHECKS = { string: isString, integer: isInteger, number: isNumber, boolean: (v) => typeof v === 'boolean', wall: isObject, mapping: isObject, list: Array.isArray }
 
 function checkObject(file, where, value, schema) {
   if (!isObject(value)) throw new Error(`${file}: ${where} must be a mapping`)
@@ -419,7 +419,7 @@ const TAKEOFF_UNITS = ['per_sqft_wall', 'per_sqft_basement_wall', 'per_sqft_wind
 function validateDisplayWords(file, data) {
   checkObject(file, '', data, {
     quantity_words: 'mapping', sign_words: 'mapping', not_costed_words: 'mapping', nothing_priced_words: 'string',
-    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping', short_words: 'mapping', summary_words: 'mapping', same_words: 'mapping', not_finished_note: 'string', own_price_words: 'mapping',
+    baseline_names: 'mapping', category_names: 'mapping', split_words: 'mapping', not_costed_reasons: 'mapping', pick_words: 'mapping', foundation_words: 'mapping', house_words: 'mapping', short_words: 'mapping', summary_words: 'mapping', same_words: 'mapping', row_words: 'mapping', not_finished_note: 'string', own_price_words: 'mapping',
   })
   checkObject(file, 'category_names.', data.category_names, Object.fromEntries(['aboveGroundWalls', 'belowGradeWalls', 'windowsDoors', 'airtightness', 'ventilation', 'waterHeating', 'heatedVolume'].map((c) => [c, 'string'])))
   checkObject(file, 'not_costed_words.', data.not_costed_words, { heatedVolume: 'string' })
@@ -461,6 +461,7 @@ const TEMPLATE_PLACEHOLDERS = {
   'short_words.wall.sameWith': ['part'],
   'short_words.wall.sameWithout': ['part'],
   'summary_words.compared_with': ['baseline'],
+  'row_words.between': ['from', 'to'],
   'same_words.layers': ['n'],
   'same_words.parts': ['n'],
   'same_words.layersOne': ['n'],
@@ -520,9 +521,13 @@ function validateDisplayWordsMore(file, data) {
   checkObject(file, 'summary_words.foundation.', sw.foundation, { basement: 'string', crawlSpace: 'string', slab: 'string' })
   checkObject(file, 'summary_words.heat_pump.', sw.heat_pump, { withHeatPump: 'string', noHeatPump: 'string' })
   checkObject(file, 'same_words.', data.same_words, { layers: 'string', layersOne: 'string', parts: 'string', partsOne: 'string' })
+  checkObject(file, 'row_words.', data.row_words, { between: 'string', none: 'string', layer_names: 'mapping' })
+  for (const [slot, layer] of Object.entries(data.row_words.layer_names)) {
+    checkObject(file, `row_words.layer_names.${slot}.`, layer, { name: 'string', compact: 'boolean' })
+  }
   checkObject(file, 'own_price_words.', data.own_price_words, { needsBoth: 'string', wrongUnit: 'string' })
   checkPlaceholders(file, 'not_finished_note', data.not_finished_note, data)
-  for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words', 'short_words', 'summary_words', 'same_words', 'own_price_words']) {
+  for (const section of ['baseline_names', 'split_words', 'not_costed_reasons', 'pick_words', 'foundation_words', 'house_words', 'short_words', 'summary_words', 'same_words', 'row_words', 'own_price_words']) {
     for (const [key, v] of Object.entries(data[section])) checkPlaceholders(file, `${section}.${key}`, v, data)
   }
 }

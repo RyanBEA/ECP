@@ -110,13 +110,13 @@ describe('baselineContents: names and every partial answer', () => {
 })
 
 describe('houseSummary', () => {
-  const T2 = { heatPump: 'no', baselineName: 'Typical Tier 2' }
+  const T2 = { heatPump: 'no', baselineId: 'typicalTier2' }
   it('writes the answers in the mock-up\'s words', () => {
     expect(houseSummary(full, T2))
       .toBe('Single detached · Two storeys · Under 2,000 sq ft · Typical windows · Basement · No heat pump · Compared with Typical Tier 2')
   })
   it('one storey, a larger house, fewer windows, a slab, a heat pump, the other baseline', () => {
-    expect(houseSummary({ houseType: 'rowEnd', storeys: 1, sizeBand: 'atLeast2000', windowsBand: 'fewer', foundation: 'slab' }, { heatPump: 'yes', baselineName: 'Code minimum' }))
+    expect(houseSummary({ houseType: 'rowEnd', storeys: 1, sizeBand: 'atLeast2000', windowsBand: 'fewer', foundation: 'slab' }, { heatPump: 'yes', baselineId: 'codeMinimum' }))
       .toBe('Row end · One storey · 2,000 sq ft and over · Fewer windows · Slab · Heat pump · Compared with Code minimum')
   })
   it('a mini-home leaves out its fixed size', () => {
@@ -124,7 +124,7 @@ describe('houseSummary', () => {
       .toBe('Mini-home · One storey · More windows · Crawl space · No heat pump · Compared with Typical Tier 2')
   })
   it('row middle with a heat pump, and the baseline names come from the words file', () => {
-    expect(houseSummary({ ...full, houseType: 'rowMiddle' }, { heatPump: 'yes', baselineName: baselineName('codeMinimum') }))
+    expect(houseSummary({ ...full, houseType: 'rowMiddle' }, { heatPump: 'yes', baselineId: 'codeMinimum' }))
       .toMatch(/^Row middle · .* · Heat pump · Compared with Code minimum$/)
     expect(baselineName('typicalTier2')).toBe('Typical Tier 2')
     expect(() => baselineName('nope')).toThrow(/no words for baselineId/)
@@ -177,11 +177,11 @@ describe('words fail loudly', () => {
     ['windowsBand', { windowsBand: undefined }],
     ['foundation', { foundation: 'stilts' }],
   ])('houseSummary throws on an unknown %s', (field, bad) => {
-    expect(() => houseSummary({ ...full, ...bad }, { heatPump: 'no', baselineName: 'Typical Tier 2' })).toThrow(new RegExp(`houseSummary: no words for ${field}`))
+    expect(() => houseSummary({ ...full, ...bad }, { heatPump: 'no', baselineId: 'typicalTier2' })).toThrow(new RegExp(`houseSummary: no words for ${field}`))
   })
 
   it('houseSummary still omits a mini-home\'s size band', () => {
-    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'typical', foundation: 'crawlSpace' }, { heatPump: 'no', baselineName: 'Typical Tier 2' }))
+    expect(houseSummary({ houseType: 'miniHome', storeys: 1, sizeBand: 'miniHome', windowsBand: 'typical', foundation: 'crawlSpace' }, { heatPump: 'no', baselineId: 'typicalTier2' }))
       .toBe('Mini-home · One storey · Typical windows · Crawl space · No heat pump · Compared with Typical Tier 2')
   })
 

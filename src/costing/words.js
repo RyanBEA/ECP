@@ -69,15 +69,16 @@ export function baselineContents(baselineId, partialHouseDetails = {}) {
   })
 }
 
+const word = (map, key, field) => {
+  if (!Object.hasOwn(map, key)) throw new Error(`houseSummary: no words for ${field} ${JSON.stringify(key)}; valid: ${Object.keys(map).join(', ')}`)
+  return map[key]
+}
+
 // houseDescription(houseDetails) -> "Single detached · 2 storeys · under 2,000 sq ft · typical windows · basement":
 // the five choices in plain words, for the house graphic's screen-reader label.
 export function houseDescription({ houseType, storeys, sizeBand, windowsBand, foundation }) {
   const w = builtIn.displayWords.house_words
   const storeysWords = storeys === 1 ? w.storeys.one : fill(w.storeys.other, { n: storeys })
-  const word = (map, key, field) => {
-    if (!Object.hasOwn(map, key)) throw new Error(`houseSummary: no words for ${field} ${JSON.stringify(key)}; valid: ${Object.keys(map).join(', ')}`)
-    return map[key]
-  }
   // A mini-home's one size is not a choice, so its size band has no words and is left out of the summary.
   const size = sizeBand === 'miniHome' ? [] : [word(w.size_band, sizeBand, 'sizeBand')]
   return [
@@ -89,20 +90,15 @@ export function houseDescription({ houseType, storeys, sizeBand, windowsBand, fo
   ].join(w.separator)
 }
 
-const word = (map, key, field) => {
-  if (!Object.hasOwn(map, key)) throw new Error(`houseSummary: no words for ${field} ${JSON.stringify(key)}; valid: ${Object.keys(map).join(', ')}`)
-  return map[key]
-}
-
 // baselineName(baselineId) -> "Typical Tier 2": how the Cost tab names a baseline before there is a record.
 export function baselineName(baselineId) {
   return word(builtIn.displayWords.baseline_names, baselineId, 'baselineId')
 }
 
-// houseSummary(houseDetails, { heatPump, baselineName }) -> "Single detached · Two storeys · Under 2,000 sq ft ·
+// houseSummary(houseDetails, { heatPump, baselineId }) -> "Single detached · Two storeys · Under 2,000 sq ft ·
 // Typical windows · Basement · No heat pump · Compared with Typical Tier 2": the folded line of the answers.
 // heatPump is the answer 'yes' or 'no'; a mini-home leaves out its size.
-export function houseSummary({ houseType, storeys, sizeBand, windowsBand, foundation }, { heatPump, baselineName: baseline }) {
+export function houseSummary({ houseType, storeys, sizeBand, windowsBand, foundation }, { heatPump, baselineId }) {
   const w = builtIn.displayWords.summary_words
   const size = sizeBand === 'miniHome' ? [] : [word(w.size_band, sizeBand, 'sizeBand')]
   return [
@@ -112,6 +108,6 @@ export function houseSummary({ houseType, storeys, sizeBand, windowsBand, founda
     word(w.windows_band, windowsBand, 'windowsBand'),
     word(w.foundation, foundation, 'foundation'),
     word(w.heat_pump, heatPump === 'yes' ? 'withHeatPump' : 'noHeatPump', 'heatPump'),
-    fill(w.compared_with, { baseline }),
+    fill(w.compared_with, { baseline: baselineName(baselineId) }),
   ].join(w.separator)
 }

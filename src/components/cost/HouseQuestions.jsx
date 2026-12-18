@@ -21,7 +21,7 @@ const MINI_HOME_SIZE = ['miniHome', 'Mini-home']
 // The short names the placeholder's links use.
 const LINK_NAMES = { houseType: 'Type', storeys: 'Storeys', sizeBand: 'Floor area', windowsBand: 'Windows', foundation: 'Foundation', heatPump: 'Heat pump', baselineId: 'Compared with' }
 
-function Question({ field, answers, onAnswer, isNext }) {
+function Question({ field, answers, onAnswer, isNext, children }) {
   const q = QUESTIONS[field]
   const fixed = isFixed(answers, field)
   const options = fixed && field === 'sizeBand' ? [MINI_HOME_SIZE] : q.options
@@ -33,7 +33,7 @@ function Question({ field, answers, onAnswer, isNext }) {
       <span className={`cost-q-mark${answered ? ' cost-q-check' : ''}`} aria-hidden="true">{answered ? '✓' : ''}</span>
       <span className="cost-q-label">
         {field === 'baselineId' ? null : q.label}
-        {q.tip && <Tip term={q.tip} className="cost-q-tip" />}
+        {q.tip && <Tip term={q.tip} />}
         {isNext && <span className="cost-q-next">Next</span>}
       </span>
       <div className="cost-q-buttons" data-cols={options.length} role="group" aria-label={q.label}>
@@ -48,6 +48,7 @@ function Question({ field, answers, onAnswer, isNext }) {
         ))}
       </div>
       {field === 'heatPump' && <p className="cost-q-note"><Info />Doesn't change the costs on this tab.</p>}
+      {children}
     </div>
     </div>
   )
@@ -65,23 +66,28 @@ export default function HouseQuestions({ answers, onAnswer, onDone }) {
   ]
   return (
     <div className="cost-questions">
-      {boxes.map(({ number, title }) => (
-        <FieldGroup key={number} number={number} title={title} titleTip={number === 3 ? <Tip term="comparedWith" className="cost-title-tip" /> : undefined} aside={`${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number && answers[f] !== undefined).length} of ${QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).length}`}>
-          {QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number).map((field) => (
-            <Question key={field} field={field} answers={answers} onAnswer={onAnswer} isNext={field === next} />
-          ))}
-          {number === 3 && (
-            <details className="cost-baseline-contents">
-              <summary><Chevron />What Typical Tier 2 includes</summary>
-              <ul>
-                {contents.map((c) => (
-                  <li key={c.category}><strong>{c.name}</strong> <span>{c.description}</span></li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </FieldGroup>
-      ))}
+      {boxes.map(({ number, title }) => {
+        const fields = QUESTION_FIELDS.filter((f) => QUESTIONS[f].box === number)
+        const answered = fields.filter((f) => answers[f] !== undefined).length
+        return (
+          <FieldGroup key={number} number={number} title={title} titleTip={number === 3 ? <Tip term="comparedWith" /> : undefined} aside={`${answered} of ${fields.length}`}>
+            {fields.map((field) => (
+              <Question key={field} field={field} answers={answers} onAnswer={onAnswer} isNext={field === next}>
+                {field === 'baselineId' && (
+                  <details className="cost-baseline-contents">
+                    <summary>What Typical Tier 2 includes<Chevron /></summary>
+                    <ul>
+                      {contents.map((c) => (
+                        <li key={c.category}><strong>{c.name}</strong> <span>{c.description}</span></li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </Question>
+            ))}
+          </FieldGroup>
+        )
+      })}
       {onDone && <button type="button" className="cost-done" onClick={onDone}>Done</button>}
     </div>
   )

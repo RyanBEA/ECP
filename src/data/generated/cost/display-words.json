@@ -185,6 +185,24 @@
     },
     "compared_with": "Compared with {baseline}"
   },
+  "row_words": {
+    "between": "{from} to {to}",
+    "none": "none",
+    "layer_names": {
+      "continuousInsulation": {
+        "name": "Continuous insulation",
+        "compact": true
+      },
+      "strapping": {
+        "name": "Strapping",
+        "compact": false
+      },
+      "interiorInsulation": {
+        "name": "Interior insulation",
+        "compact": true
+      }
+    }
+  },
   "same_words": {
     "layers": "{n} layers are the same in both houses",
     "layersOne": "{n} layer is the same in both houses",

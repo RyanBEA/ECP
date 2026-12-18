@@ -34,6 +34,33 @@ function quantityLine(lines, words) {
   return { text: [...byUnit.keys()].map((u) => words.quantity_words[u].text).join(' and '), of: [] }
 }
 
+// A row's words as the mock-up writes them: { layerName?, changeWords? }. Words only (display-words.yaml, row_words).
+function rowWords(row, words) {
+  const r = words.row_words
+  const layer = r.layer_names[row.slot]
+  const out = {}
+  if (layer) out.layerName = layer.name
+  const strip = (text) => {
+    if (!layer) return text
+    const rest = text.replace(new RegExp(`\\s*\\b${layer.name.split(' ').pop().toLowerCase()}\\b`, 'i'), '').trim()
+    return rest === '' ? text : rest
+  }
+  const inch = (text) => text.replaceAll('"', words.short_words.wall.inch)
+  const [from, to] = [row.baseline?.description, row.design?.description]
+  if (from === undefined || to === undefined) {
+    out.changeWords = fill(r.between, { from: from === undefined ? r.none : inch(strip(from)), to: to === undefined ? r.none : inch(strip(to)) })
+  } else if (from !== to) {
+    const a = from.split(' ')
+    const b = to.split(' ')
+    const at = a.length === b.length ? a.map((t, i) => (t === b[i] ? -1 : i)).filter((i) => i >= 0) : []
+    if (layer?.compact && at.length === 1) {
+      const shared = a.filter((_, i) => i !== at[0]).join(' ')
+      out.changeWords = inch(`${fill(r.between, { from: a[at[0]], to: b[at[0]] })} ${shared}`)
+    } else out.changeWords = fill(r.between, { from: inch(from), to: inch(to) })
+  }
+  return out
+}
+
 const signOf = (value) => (value > 0 ? 'more' : value < 0 ? 'less' : 'same')
 
 // record: the record without its display; words: data/cost/display-words.yaml; assumed: { walls: the assumed
@@ -159,6 +186,7 @@ export default function buildDisplay(record, words, assumed) {
         description: row.description,
         designDescription: row.design?.description,
         baselineDescription: row.baseline?.description,
+        ...rowWords(row, words),
         ...(row.noEstimate && { noEstimate: true }),
         onlyIn: row.design && row.baseline ? null : row.design ? 'design' : 'baseline',
         ...signed(rounded[i]),

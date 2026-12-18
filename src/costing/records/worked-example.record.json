@@ -7648,6 +7648,8 @@
               "description": "XPS 2\"",
               "designDescription": "XPS 2\"",
               "baselineDescription": "XPS 1\"",
+              "layerName": "Continuous insulation",
+              "changeWords": "1 in to 2 in XPS",
               "onlyIn": null,
               "sign": "more",
               "signWord": {
@@ -7691,6 +7693,8 @@
               "instance": 1,
               "description": "1x3 strapping",
               "designDescription": "1x3 strapping",
+              "layerName": "Strapping",
+              "changeWords": "none to 1x3",
               "onlyIn": "design",
               "sign": "more",
               "signWord": {

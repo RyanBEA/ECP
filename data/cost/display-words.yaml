@@ -178,6 +178,17 @@ summary_words:
     withHeatPump: Heat pump
     noHeatPump: No heat pump
   compared_with: "Compared with {baseline}"
+# row_words: how a What changed row reads (Ryan 2026-12-18: as the mock-up). A layer in layer_names is written
+# "<name>:" first, and is the same wording whether it differs in size ("1 in to 2 in XPS": `compact` writes
+# the words both houses share once, at the end) or exists in one house only ("none to 1x3": the layer's own
+# name is dropped from its description). {from} and {to} are the baseline's and the design's words.
+row_words:
+  between: "{from} to {to}"
+  none: none
+  layer_names:
+    continuousInsulation: { name: Continuous insulation, compact: true }
+    strapping: { name: Strapping, compact: false }
+    interiorInsulation: { name: Interior insulation, compact: true }
 # same_words: the opened category's folded line of what did not change; {n} is the count, the noun depends on
 # the category (a wall is made of layers, anything else of parts).
 same_words:
