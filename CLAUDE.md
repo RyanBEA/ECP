@@ -138,7 +138,7 @@ Cost layer (pieces 1 and 2; `dev` only):
 | `docs/methodology/cost-layer.md` | The formulas M1 to M10 and the rules behind every cost figure |
 | `docs/cost-system-contract.md` | What the tool assumes of the cost system's API; the document Volta is shown |
 | `src/costTab/` | Screen-side helpers: `picksFromPoints` (Points state → design picks), `houseAnswers`, `costStorage` (versioned browser storage), `ownPriceList` |
-| `src/components/cost/` | The Cost tab: `CostTab`, `HouseQuestions`, `FoldedHouse`, `useCosting` (runs costing, drops late answers), `Result`, `CategoryDetail`, `OwnPrices`, `HouseGraphic`, `Tip`, `Unavailable`, `CostErrorBoundary`. Reads only the record's `display` and the two words functions (ADR 0009). Its look must match the board mock-ups (Design D in the R2 Reveal flow); check screenshots against them, not only tests |
+| `src/components/cost/` | The Cost tab: `CostTab`, `HouseQuestions`, `FoldedHouse`, `useCosting` (runs costing, drops late answers), `Result`, `CategoryDetail`, `OwnPrices`, `HouseGraphic`, `Tip`, `Unavailable`, `CostErrorBoundary`. Reads only the record's `display` and the two words functions (ADR 0009). Its design of record (Ryan, 2026-12-22) is the polish round's combined build: local tag `design-of-record/cost-tab-2026-12-22`, screenshots and notes in `docs/superpowers/tmp/cost-tab-polish/design-of-record/`. Until it is built on `dev`, `dev` shows the earlier look (Design D in the R2 Reveal flow). Check screenshots against the design of record, not only tests |
 
 ## Wall Types
 
